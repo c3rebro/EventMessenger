@@ -47,7 +47,7 @@
 	<Grid>
 		<DataGrid
 			x:Name="MainWindowDataGridControl"
-			ItemsSource="{Binding DataGridSource, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+			ItemsSource="{Binding DataGridSource.Collection, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
 			AutoGenerateColumns="False"
 			SelectedItem="{Binding SelectedDataGridItem, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
 			CanUserReorderColumns="True"
@@ -74,14 +74,14 @@
 					Converter={StaticResource Localization},
 					ConverterParameter='dataGridHeaderMainWindowEventName',
 					Source={StaticResource proxy}}"
-					Binding="{Binding Path=EventName, UpdateSourceTrigger=PropertyChanged}" />
+					Binding="{Binding Path=Name, UpdateSourceTrigger=PropertyChanged}" />
 				<DataGridTextColumn
 					Header="{Binding Data.LocalizationResourceSet,
 					Converter={StaticResource Localization},
 					ConverterParameter='dataGridHeaderMainWindowEventType',
 					Source={StaticResource proxy}}"
 					IsReadOnly="True"
-					Binding="{Binding Path=EventType, Converter={StaticResource Localization}, ConverterParameter={x:Type local:DoorMonEventType}, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" />
+					Binding="{Binding Path=Type, Converter={StaticResource Localization}, ConverterParameter={x:Type local:DoorMonEventType}, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" />
 				<DataGridTemplateColumn
 					Header="{Binding Data.LocalizationResourceSet,
 					Converter={StaticResource Localization},

@@ -4,9 +4,10 @@
  * Time: 21:22
  * 
  */
-using EventMessenger;
+using EventMessenger._3rdParty;
 using EventMessenger.Model;
 using EventMessenger.Model.ResponseObjects;
+using EventMessenger.Service;
 
 using GalaSoft.MvvmLight.Messaging;
 
@@ -15,27 +16,33 @@ using Hardcodet.Wpf.TaskbarNotification;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Input;
 using System.Xml.Serialization;
 
 namespace EventMessenger.EventObjects
 {
-	/// <summary>
-	/// Contains 'dynamic' events as well as manually created 'static' events and handles the list of Responses.
-	/// </summary>
-	/// <remarks>EventObjectHandler creates and destroys events that occur from outside (lsm software) through pipeserver
-	/// and static "eventobjects" that are created manually through Editor. It compares if
-	/// a static event fits a "live" event from pipeserver and fires each response object in the list of responses.
-	/// </remarks>
-	[XmlRootAttribute("EventHandler", IsNullable = false)]
-	public class EventObjectHandler
+    /// <summary>
+    /// Contains 'dynamic' events as well as manually created 'static' events and handles the list of Responses.
+    /// </summary>
+    /// <remarks>EventObjectHandler creates and destroys events that occur from outside (lsm software) through pipeserver
+    /// and static "eventobjects" that are created manually through Editor. It compares if
+    /// a static event fits a "live" event from pipeserver and fires each response object in the list of responses.
+    /// </remarks>
+    [XmlRootAttribute("EventsNode", IsNullable = true)]
+    public class EventObjectHandler
 	{
 		#region fields and properties
 
 		private EventObjectModel dynamicEventObject; // temporary event from pipeserver
 		private readonly List<ResponseObjectModel> responseQueue; // temporary list of all responses to execute after pipe message
-		
+		private string[] msgFromPipe;
+
+
 		private TaskbarIcon tb;
 		private Version Version = Assembly.GetExecutingAssembly().GetName().Version;
 		
@@ -74,13 +81,14 @@ namespace EventMessenger.EventObjects
 		/// <summary>
 		/// Register to PipeServer enableing to receive messages from lsm
 		/// </summary>
-		public void Register()
+		public async Task Register()
 		{
 			Messenger.Default.Register<NotificationMessage<string>>(
-				this, nm => {
+				this, async nm => {
 					string[] cmdLineArgs = nm.Notification.Split(';');
-					
-					/* Processing the Message from LSM.Basic.Online
+
+                    msgFromPipe = cmdLineArgs;
+					/* Processing the Message from LSM Or WNGetStatCMD
 					 
 					possible contents (copy of pipeserver):
 					 
@@ -100,113 +108,118 @@ namespace EventMessenger.EventObjects
 					
 					try
 					{
-						switch (nm.Content) {
-							case "PipeServerMessage":
-								switch (Enum.GetName(typeof(EventType), Convert.ToInt32(cmdLineArgs[1])))
-								{
-										
-										
-										
-										
-									case "UnlockingEvent":
-										dynamicEventObject = new EventObjectModel(null,
-										                                          Enum.GetName(typeof(EventType),
-										                                                       Convert.ToInt32(cmdLineArgs[1])),
-										                                          cmdLineArgs[8],
-										                                          string.IsNullOrWhiteSpace(cmdLineArgs[10].Replace("/",string.Empty).Replace("\"",string.Empty)) ?
-										                                          string.Format("G1 TID: {0}",cmdLineArgs[6]) :
-										                                          cmdLineArgs[10].Remove(
-										                                          	(cmdLineArgs[10].IndexOf('/') >= 0 ? cmdLineArgs[10].IndexOf('/') : 0),
-										                                          	(cmdLineArgs[10].Length - (cmdLineArgs[10].IndexOf('/') >= 0 ? cmdLineArgs[10].IndexOf('/') : cmdLineArgs[10].Length))),
-										                                          
-										                                          cmdLineArgs[9].Remove(
-										                                          	(cmdLineArgs[9].IndexOf('/') >= 0 ? cmdLineArgs[9].IndexOf('/') : 0),
-										                                          	(cmdLineArgs[9].Length - (cmdLineArgs[9].IndexOf('/') >= 0 ? cmdLineArgs[9].IndexOf('/') : cmdLineArgs[9].Length))),
-										                                          
-										                                          Convert.ToInt32(cmdLineArgs[5]),
-										                                          
-										                                          string.IsNullOrWhiteSpace(cmdLineArgs[10].Replace("/",string.Empty).Replace("\"",string.Empty)) ?
-										                                          string.Format("G1 TID: {0}",cmdLineArgs[6]) :
-										                                          cmdLineArgs[10].Remove(0,cmdLineArgs[10].IndexOf('/') >= 0 ? cmdLineArgs[10].IndexOf('/') : 0),
-										                                          cmdLineArgs[9].Remove(0,cmdLineArgs[9].IndexOf('/') >= 0 ? cmdLineArgs[9].IndexOf('/') : 0),
-										                                          
-										                                          Enum.GetName(typeof(AccessType), Convert.ToInt32(cmdLineArgs[7])));
-										
+                        await Task.Run(async () =>
+                         {
+                            switch (nm.Content) {
+							    case "PipeServerMessage":
+								    switch (Enum.GetName(typeof(EventType), Convert.ToInt32(cmdLineArgs[1])))
+								    {
+									    case "GenericPipeEvent":
+                                            dynamicEventObject = new EventObjectModel("GenericPipeEvent", "GenericPipeEvent", cmdLineArgs);
+                                            await EventComparer();
+                                            break;
 
+                                        case "UnlockingEvent":
+										    dynamicEventObject = new EventObjectModel(null,
+										                                                Enum.GetName(typeof(EventType),
+										                                                            Convert.ToInt32(cmdLineArgs[1])),
+										                                                cmdLineArgs[8],
+										                                                string.IsNullOrWhiteSpace(cmdLineArgs[10].Replace("/",string.Empty).Replace("\"",string.Empty)) ?
+										                                                string.Format("G1 TID: {0}",cmdLineArgs[6]) :
+										                                                cmdLineArgs[10].Remove(
+										                                          	    (cmdLineArgs[10].IndexOf('/') >= 0 ? cmdLineArgs[10].IndexOf('/') : 0),
+										                                          	    (cmdLineArgs[10].Length - (cmdLineArgs[10].IndexOf('/') >= 0 ? cmdLineArgs[10].IndexOf('/') : cmdLineArgs[10].Length))),
+										                                          
+										                                                cmdLineArgs[9].Remove(
+										                                          	    (cmdLineArgs[9].IndexOf('/') >= 0 ? cmdLineArgs[9].IndexOf('/') : 0),
+										                                          	    (cmdLineArgs[9].Length - (cmdLineArgs[9].IndexOf('/') >= 0 ? cmdLineArgs[9].IndexOf('/') : cmdLineArgs[9].Length))),
+										                                          
+										                                                Convert.ToInt32(cmdLineArgs[5]),
+										                                          
+										                                                string.IsNullOrWhiteSpace(cmdLineArgs[10].Replace("/",string.Empty).Replace("\"",string.Empty)) ?
+										                                                string.Format("G1 TID: {0}",cmdLineArgs[6]) :
+										                                                cmdLineArgs[10].Remove(0,cmdLineArgs[10].IndexOf('/') >= 0 ? cmdLineArgs[10].IndexOf('/') : 0),
+										                                                cmdLineArgs[9].Remove(0,cmdLineArgs[9].IndexOf('/') >= 0 ? cmdLineArgs[9].IndexOf('/') : 0),
+
+                                                                                        Enum.GetName(typeof(AccessType), Convert.ToInt32(cmdLineArgs[7])));
+
+
+
+                                            EventComparer();
+										    break;
 										
-										EventComparer();
-										break;
+									    case "InputEvent":
 										
-									case "InputEvent":
+										    string inputNum;
+										    string edgeType;
 										
-										string inputNum;
-										string edgeType;
-										
-										if(cmdLineArgs[7] != "0")
-										{
-											inputNum = Enum.GetName(typeof(InputsByName),InputsByName.Input3);
-											edgeType = Enum.GetName(typeof(InputEdgeTriggerType), Convert.ToInt32(cmdLineArgs[7]));
+										    if(cmdLineArgs[7] != "0")
+										    {
+											    inputNum = Enum.GetName(typeof(InputsByName),InputsByName.Input3);
+											    edgeType = Enum.GetName(typeof(InputEdgeTriggerType), Convert.ToInt32(cmdLineArgs[7]));
 											
-										}
+										    }
 
 										
-										else if(cmdLineArgs[6] != "0")
-										{
-											inputNum = Enum.GetName(typeof(InputsByName),InputsByName.Input2);
-											edgeType = Enum.GetName(typeof(InputEdgeTriggerType), Convert.ToInt32(cmdLineArgs[6]));
-										}
+										    else if(cmdLineArgs[6] != "0")
+										    {
+											    inputNum = Enum.GetName(typeof(InputsByName),InputsByName.Input2);
+											    edgeType = Enum.GetName(typeof(InputEdgeTriggerType), Convert.ToInt32(cmdLineArgs[6]));
+										    }
 
 										
-										else
-										{
-											inputNum = Enum.GetName(typeof(InputsByName),InputsByName.Input1);
-											edgeType = Enum.GetName(typeof(InputEdgeTriggerType), Convert.ToInt32(cmdLineArgs[5]));
-										}
+										    else
+										    {
+											    inputNum = Enum.GetName(typeof(InputsByName),InputsByName.Input1);
+											    edgeType = Enum.GetName(typeof(InputEdgeTriggerType), Convert.ToInt32(cmdLineArgs[5]));
+										    }
 
 										
 										
-										dynamicEventObject = new EventObjectModel(null,
-										                                          Enum.GetName(typeof(EventType), Convert.ToInt32(cmdLineArgs[1])),
-										                                          cmdLineArgs[3],
-										                                          inputNum,
-										                                          edgeType);
+										    dynamicEventObject = new EventObjectModel(null,
+										                                                Enum.GetName(typeof(EventType), Convert.ToInt32(cmdLineArgs[1])),
+										                                                cmdLineArgs[3],
+										                                                inputNum,
+										                                                edgeType);
 										
-										EventComparer();
-										break;
+										    EventComparer();
+										    break;
 										
-									case "DoorHasBeenOpened":
-									case "DoorStaysOpenTooLong":
-									case "DoorHasBeenClosed":
-									case "DoorHasBeenLocked":
-									case "DoorHasBeenSecured":
-									case "DoorHasBeenManipulated":
-									case "DoorSensorError":
-									case "DoorHasBeenClosedAfterTooLongOpened":
+									    case "DoorHasBeenOpened":
+									    case "DoorStaysOpenTooLong":
+									    case "DoorHasBeenClosed":
+									    case "DoorHasBeenLocked":
+									    case "DoorHasBeenSecured":
+									    case "DoorHasBeenManipulated":
+									    case "DoorSensorError":
+									    case "DoorHasBeenClosedAfterTooLongOpened":
 										
-										dynamicEventObject = new EventObjectModel( null,
-										                                          Enum.GetName(typeof(EventType), Convert.ToInt32(cmdLineArgs[1])),
-										                                          cmdLineArgs[8],
-										                                          cmdLineArgs[9].Remove(
-										                                          	(cmdLineArgs[9].IndexOf('/') >= 0 ? cmdLineArgs[9].IndexOf('/') : 0),
-										                                          	(cmdLineArgs[9].Length - (cmdLineArgs[9].IndexOf('/') >= 0 ? cmdLineArgs[9].IndexOf('/') : cmdLineArgs[9].Length))),
+										    dynamicEventObject = new EventObjectModel( null,
+										                                                Enum.GetName(typeof(EventType), Convert.ToInt32(cmdLineArgs[1])),
+										                                                cmdLineArgs[8],
+										                                                cmdLineArgs[9].Remove(
+										                                          	    (cmdLineArgs[9].IndexOf('/') >= 0 ? cmdLineArgs[9].IndexOf('/') : 0),
+										                                          	    (cmdLineArgs[9].Length - (cmdLineArgs[9].IndexOf('/') >= 0 ? cmdLineArgs[9].IndexOf('/') : cmdLineArgs[9].Length))),
 										                                          
-										                                          Convert.ToInt32(cmdLineArgs[5]),
+										                                                Convert.ToInt32(cmdLineArgs[5]),
 										                                          
-										                                          cmdLineArgs[9].Remove(0,cmdLineArgs[9].IndexOf('/') >= 0 ? cmdLineArgs[9].IndexOf('/') : 0));
+										                                                cmdLineArgs[9].Remove(0,cmdLineArgs[9].IndexOf('/') >= 0 ? cmdLineArgs[9].IndexOf('/') : 0));
 										
-										EventComparer();
+										    EventComparer();
 										
-										break;
+										    break;
 
 										
-								}
+								    }
 
 								
-								break;
+								    break;
 								
-							default:
-								break;
-						}
+							    default:
+								    break;
+						    }
+                        });
+						
 					}catch(Exception e)
 					{
 						LogWriter.CreateLogEntry(string.Format("Unable to Parse Message: {0}; {1}; {2}",DateTime.Now,e.Message, e.InnerException != null ? e.InnerException.Message : ""));
@@ -219,7 +232,7 @@ namespace EventMessenger.EventObjects
 		/// <summary>
 		/// This method compares a 'dynamic' event object with all 'static' events in the user created list and fires the accociated responses.
 		/// </summary>
-		private void EventComparer()
+		private async Task EventComparer()
 		{
 			try{
 				
@@ -232,9 +245,9 @@ namespace EventMessenger.EventObjects
 						if(staticEventObject.IsEnabled)
 						{
 							//TODO: consider using enums instead
-							if(staticEventObject.EventType == "UnlockingEvent")
+							if(staticEventObject.Type == "UnlockingEvent")
 							{
-								if(dynamicEventObject.EventType == staticEventObject.EventType)
+								if(dynamicEventObject.Type == staticEventObject.Type)
 								{
 									//overwrite 'dynamic' event fields with fields from 'static' events if $dontcare flag is set
 									var TransponderNameCopy = staticEventObject.TransponderModel.TransponderName == "$dont care" ? staticEventObject.TransponderModel.TransponderName : dynamicEventObject.TransponderModel.TransponderName;
@@ -274,9 +287,9 @@ namespace EventMessenger.EventObjects
 								}
 							}
 							
-							else if(staticEventObject.EventType == "InputEvent")
+							else if(staticEventObject.Type == "InputEvent")
 							{
-								if(dynamicEventObject.EventType == staticEventObject.EventType)
+								if(dynamicEventObject.Type == staticEventObject.Type)
 								{
 									if(staticEventObject.Equals(dynamicEventObject))
 									{
@@ -293,9 +306,9 @@ namespace EventMessenger.EventObjects
 
 							}
 							
-							else if(staticEventObject.EventType == "DoorMonitoringEvent")
+							else if(staticEventObject.Type == "DoorMonitoringEvent")
 							{
-								if(Enum.IsDefined(typeof(DoorMonEventType),dynamicEventObject.EventType))
+								if(Enum.IsDefined(typeof(DoorMonEventType),dynamicEventObject.Type))
 								{
 									foreach(LockModel lm in staticEventObject.TransponderModel.LockModels)
 									{
@@ -319,7 +332,24 @@ namespace EventMessenger.EventObjects
 								}
 
 							}
-						}
+
+                            else if (staticEventObject.Type == "GenericPipeEvent")
+                            {
+                                if (dynamicEventObject.Type == staticEventObject.Type)
+                                {
+                                    staticEventObject.LastSeenDataGridRowContent = DateTime.Now.ToString();
+
+                                    if (tb != null)
+                                        tb.ShowBalloonTip(resMan.getResource("taskBarIconBalloonHeaderNewDoorMonitoringEvent"), resMan.getResource("taskBarIconBalloonMessageNewDoorMonitoringEvent"), BalloonIcon.Info);
+
+                                    foreach (ResponseObjectModel rom in staticEventObject.ResponseCollection)
+                                    {
+                                        responseQueue.Add(rom);
+                                    }
+                                }
+
+                            }
+                        }
 						#endregion
 						
 						#region fire responses
@@ -346,52 +376,64 @@ namespace EventMessenger.EventObjects
 										canExecute = false;
 								}
 								
-								if(response.ResponseObject as TelegramMessageObjectModel != null && canExecute && response.IsEnabled && (response.ResponseObject as TelegramMessageObjectModel).Bot2Use.IsReceiving)
+								if(response.ResponseObject as TelegramBotObjectModel != null && canExecute && response.IsEnabled)
 								{
-									if(string.IsNullOrEmpty
-									   ((response.ResponseObject as TelegramMessageObjectModel).MessageToSend))
+                                    TelegramBotService telegramBotService = new TelegramBotService((response.ResponseObject as TelegramBotObjectModel).Token);
+
+                                    telegramBotService.Bot = new Telegram.Bot.TelegramBotClient((response.ResponseObject as TelegramBotObjectModel).Token);
+                                    telegramBotService.TelegramUsers = (response.ResponseObject as TelegramBotObjectModel).TelegramUsers;
+
+                                    if (string.IsNullOrEmpty
+									   ((response.ResponseObject as TelegramBotObjectModel).MessageToSend))
 									{
-										switch(staticEventObject.EventType)
+										switch(staticEventObject.Type)
 										{
 											case "UnlockingEvent":
-												(response.ResponseObject as TelegramMessageObjectModel)
-													.SendTextMessageToChat(
-														string.Format(resMan.getResource("defaultMessageTelegramMessageUnlockingEventMessage"),
-														              dynamicEventObject.TransponderModel.TransponderName,
-														              dynamicEventObject.TransponderModel.TransponderPHI,
-														              dynamicEventObject.TransponderModel.LockModels[0].LockName,
-														              dynamicEventObject.TransponderModel.LockModels[0].LockPHI,
-														              DateTime.Now, resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.TransponderModel.SelectedTransponderTriggerType))),
-														(response.ResponseObject as TelegramMessageObjectModel).Bot2Use);
+                                                /*
+												if(true)
+												{
+                                                    await CallForWNStats("0x0048");
+                                                }
+                                                */
+                                                telegramBotService.CreateBot();
+                                                telegramBotService.SendTextMessageToChat(
+                                                    string.Format(resMan.getResource("defaultMessageTelegramMessageUnlockingEventMessage"),
+                                                                      dynamicEventObject.TransponderModel.TransponderName,
+                                                                      dynamicEventObject.TransponderModel.TransponderPHI,
+                                                                      dynamicEventObject.TransponderModel.LockModels[0].LockName,
+                                                                      dynamicEventObject.TransponderModel.LockModels[0].LockPHI,
+                                                                      DateTime.Now, resMan.getResource(string.Format("ENUM.{0}", dynamicEventObject.TransponderModel.SelectedTransponderTriggerType))
+                                                                      ));
+			
 												break;
 												
 											case "DoorMonitoringEvent":
 
-												(response.ResponseObject as TelegramMessageObjectModel)
-													.SendTextMessageToChat(
-														string.Format(resMan.getResource("defaultMessageTelegramMessageDoorMonitoringMessage"),
+                                                telegramBotService.CreateBot();
+                                                telegramBotService.SendTextMessageToChat(
+                                                        string.Format(resMan.getResource("defaultMessageTelegramMessageDoorMonitoringMessage"),
 														              dynamicEventObject.TransponderModel.LockModels[0].LockName,
 														              dynamicEventObject.TransponderModel.LockModels[0].LockPHI,
-														              DateTime.Now, resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.EventType))),
-														(response.ResponseObject as TelegramMessageObjectModel).Bot2Use);
+														              DateTime.Now, resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.Type))));
+                                                
 												break;
 												
 											case "InputEvent":
 
-												(response.ResponseObject as TelegramMessageObjectModel)
-													.SendTextMessageToChat(
-														string.Format(resMan.getResource("defaultMessageTelegramMessageInputEventMessage"),
+                                                telegramBotService.CreateBot();
+                                                telegramBotService.SendTextMessageToChat(
+                                                        string.Format(resMan.getResource("defaultMessageTelegramMessageInputEventMessage"),
 														              resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.InputModel.InputName)),
 														              resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.InputModel.InputTriggerType)),
 														              dynamicEventObject.InputModel.Address,
-														              DateTime.Now, resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.EventType))),
-														(response.ResponseObject as TelegramMessageObjectModel).Bot2Use);
+														              DateTime.Now, resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.Type))));
+                                                
 												break;
 										}
 									}
 									else
 									{
-										string message = (response.ResponseObject as TelegramMessageObjectModel).MessageToSend;
+										string message = (response.ResponseObject as TelegramBotObjectModel).MessageToSend;
 										
 										if(message.IndexOf("$lockname",StringComparison.CurrentCultureIgnoreCase) != -1)
 											message = message.Replace("$lockname",dynamicEventObject.TransponderModel.LockModels[0].LockName);
@@ -403,7 +445,22 @@ namespace EventMessenger.EventObjects
 											message = message.Replace("$transponderphi",dynamicEventObject.TransponderModel.TransponderPHI);
 										if(message.IndexOf("$datetime",StringComparison.CurrentCultureIgnoreCase) != -1)
 											message = message.Replace("$datetime",DateTime.Now.ToString());
-									}
+
+                                        foreach (var item in msgFromPipe)
+                                        {
+                                            var s = item.Insert(0, "$");
+                                            var foundAt = message.IndexOf(s.Split(':')[0], StringComparison.CurrentCultureIgnoreCase);
+                                            if (foundAt != -1)
+                                            {
+                                                message = message.Replace(s.Split(':')[0], "");
+                                                message = message.Insert(foundAt, s.Split(':')[1]);
+                                            }
+                                                
+                                        }
+                                        await telegramBotService.CreateBot();
+                                        await telegramBotService.SendTextMessageToChat(message);
+
+                                    }
 									
 								}
 								
@@ -412,7 +469,7 @@ namespace EventMessenger.EventObjects
 									
 									if(string.IsNullOrEmpty((response.ResponseObject as EMailResponseObjectModel).MessageBody))
 									{
-										switch(staticEventObject.EventType)
+										switch(staticEventObject.Type)
 										{
 											case "UnlockingEvent":
 												(response.ResponseObject as EMailResponseObjectModel).MessageBody = string.Format(
@@ -430,7 +487,7 @@ namespace EventMessenger.EventObjects
 													resMan.getResource("defaultMessageTelegramMessageDoorMonitoringMessage"),
 													dynamicEventObject.TransponderModel.LockModels[0].LockName,
 													dynamicEventObject.TransponderModel.LockModels[0].LockPHI,
-													DateTime.Now, resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.EventType)));
+													DateTime.Now, resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.Type)));
 												break;
 										}
 										
@@ -479,7 +536,7 @@ namespace EventMessenger.EventObjects
 					}
 					responseQueue.Clear();
 				}
-				
+
 				dynamicEventObject = null;
 				
 			}
@@ -490,6 +547,20 @@ namespace EventMessenger.EventObjects
 			}
 		}
 		
-		#endregion
-	}
+		private async Task CallForWNStats(string addr)
+		{
+			await ProcessAsyncHelper.ExecuteShellCommand(
+				"WNGetStatCMD.exe",
+				string.Format(
+					"InputFile=wntop.csv Addr={0}", addr),
+				5000
+				);
+		}
+
+        private void P_Exited(object sender, EventArgs e)
+        {
+            throw new NotImplementedException();
+        }
+        #endregion
+    }
 }

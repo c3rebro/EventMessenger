@@ -2,7 +2,7 @@
 using EventMessenger.Model;
 using EventMessenger.Model.ResponseObjects;
 using EventMessenger.ViewModel;
-
+using RFiDGear.Model;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -24,9 +24,10 @@ namespace EventMessenger
 		private readonly Version Version = Assembly.GetExecutingAssembly().GetName().Version;
 		
 		private const string databaseFileName = "database.xml";
+
 		private string appDataPath;
 		
-		public ObservableCollection<EventObjectModel> eventObjects;
+		public EventAndTaskService EventAndTasks { get; set; }
 		
 		#endregion
 		
@@ -39,17 +40,17 @@ namespace EventMessenger
 			if(!Directory.Exists(appDataPath))
 				Directory.CreateDirectory(appDataPath);
 			
-			eventObjects = new ObservableCollection<EventObjectModel>();
+			EventAndTasks = new EventAndTaskService();
 			
 			if (!File.Exists(Path.Combine(appDataPath,databaseFileName))) {
 				
 				var tm = new TransponderModel("","",new LockModel());
 				
-				XmlSerializer serializer = new XmlSerializer(typeof(EventObjectHandler));
+				XmlSerializer serializer = new XmlSerializer(typeof(EventAndTaskService));
 				
 				TextWriter writer = new StreamWriter(Path.Combine(appDataPath, databaseFileName));
 				
-				serializer.Serialize(writer, new EventObjectHandler());
+				serializer.Serialize(writer, new EventAndTaskService());
 
 				writer.Close();
 			}
@@ -64,8 +65,7 @@ namespace EventMessenger
 			TextReader reader;
 			int verInfo;
 			
-			if (!string.IsNullOrWhiteSpace(_fileName) && !File.Exists(_fileName)) {
-				
+			if (!string.IsNullOrWhiteSpace(_fileName) && !File.Exists(_fileName)) {	
 				return false;
 			}
 			
@@ -74,10 +74,8 @@ namespace EventMessenger
 				//Path.Combine(appDataPath,databaseFileName)
 				XmlDocument doc = new XmlDocument();
 
-				
-				
 				try {
-					XmlSerializer serializer = new XmlSerializer(typeof(EventObjectHandler));
+					XmlSerializer serializer = new XmlSerializer(typeof(EventAndTaskService));
 					
 					if(string.IsNullOrWhiteSpace(_fileName) && File.Exists(Path.Combine(appDataPath,databaseFileName)))
 					{
@@ -109,7 +107,7 @@ namespace EventMessenger
 						);
 					}
 					
-					eventObjects = (serializer.Deserialize(reader) as EventObjectHandler).StaticEvents;
+					EventAndTasks = (serializer.Deserialize(reader) as EventAndTaskService);
 					
 				} catch(Exception e) {
 					LogWriter.CreateLogEntry(string.Format("{0}\n{1}",e.Message, e.InnerException != null ? e.InnerException.Message : ""));
@@ -122,11 +120,11 @@ namespace EventMessenger
 			return true;
 		}
 		
-		public void WriteDatabase(EventObjectHandler objModel, string _path = "")
+		public void WriteDatabase(EventAndTaskService objModel, string _path = "")
 		{
 			try {
 				TextWriter writer;
-				XmlSerializer serializer = new XmlSerializer(typeof(EventObjectHandler));
+				XmlSerializer serializer = new XmlSerializer(typeof(EventAndTaskService));
 				
 				if(!string.IsNullOrEmpty(_path))
 				{

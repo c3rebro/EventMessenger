@@ -70,8 +70,7 @@
 					Canvas.Left="106">
 					<TextBox.Resources>
 						<Style
-							TargetType="TextBox"
-							x:Name="startTimeTextBox">
+							TargetType="TextBox">
 							<Style.Triggers>
 								<DataTrigger
 									Binding="{Binding StartTimeHasWrongFormat}"
@@ -147,8 +146,7 @@
 					Canvas.Left="107">
 					<TextBox.Resources>
 						<Style
-							TargetType="TextBox"
-							x:Name="endTimeTextBox">
+							TargetType="TextBox">
 							<Style.Triggers>
 								<DataTrigger
 									Binding="{Binding EndTimeHasWrongFormat}"

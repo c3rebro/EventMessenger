@@ -81,17 +81,27 @@ namespace EventMessenger
 	/// </summary>
 	public enum GeneralResponseTypes
 	{
-		DeviceKNX = 1,
-		DeviceKMTronic = 2,
-		MessageEMAIL = 3,
-		MessageTELEGRAM = 4
+        ResponseRunApp = 0,
+        ResponseDeviceKNX = 1,
+        ResponseDeviceKMTronic = 2,
+        ResponseMessageEMAIL = 3,
+        ResponseMessageTELEGRAM = 4
 	}
-	
-	/// <summary>
-	/// 
-	/// </summary>
-	public enum GeneralEventTypes
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public enum GeneralTaskTypes
+    {
+        TaskTimerTick = 0
+    }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public enum GeneralEventTypes
 	{
+        GenericPipeEvent = 0,
 		InputEvent = 1,
 		DoorMonitoringEvent = 2,
 		UnlockingEvent = 3
@@ -131,14 +141,16 @@ namespace EventMessenger
 		DoorSensorError = 8,
 		DoorHasBeenClosedAfterTooLongOpened = 10
 	}
-	
-	/// <summary>
-	/// Lists all possible Events that may occur
-	/// </summary>
-	public enum EventType
+
+    /// <summary>
+    /// Lists all possible Events that may occur
+    /// </summary>
+    public enum EventType
 	{
-		/// <summary> An Input Change Event: LockNode or Router</summary>
-		InputEvent = 1,
+        /// <summary> An Input Change Event: LockNode or Router</summary>
+        GenericPipeEvent = 0,
+        /// <summary> An Input Change Event: LockNode or Router</summary>
+        InputEvent = 1,
 		/// <summary> Door Monitoring Event: Door has been Opened</summary>
 		DoorHasBeenOpened = 2,
 		/// <summary> Door Monitoring Event: Door stays open too Long</summary>

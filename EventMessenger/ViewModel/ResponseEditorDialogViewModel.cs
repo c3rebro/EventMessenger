@@ -9,10 +9,6 @@ using EventMessenger.ViewModel;
 using EventMessenger.EventObjects;
 using EventMessenger.Model.ResponseObjects;
 
-using GalaSoft.MvvmLight;
-using GalaSoft.MvvmLight.Command;
-using GalaSoft.MvvmLight.Messaging;
-
 using MvvmDialogs.ViewModels;
 
 using System;
@@ -23,6 +19,11 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Controls;
 using System.Linq;
+using EventMessenger.TaskObjects;
+using System.Collections;
+
+using GalaSoft.MvvmLight.Command;
+using GalaSoft.MvvmLight;
 
 namespace EventMessenger.ViewModel
 {
@@ -54,9 +55,9 @@ namespace EventMessenger.ViewModel
 		/// <summary>
 		/// 
 		/// </summary>
-		/// <param name="_selectedEventObjectModel"></param>
+		/// <param name="_selectedObjectModel"></param>
 		/// <param name="_staticEvents"></param>
-		public ResponseEditorDialogViewModel(ObservableCollection<EventObjectModel> _staticEvents, EventObjectModel _selectedEventObjectModel)
+		public ResponseEditorDialogViewModel(ObservableCollection<object> _staticEvents, object _selectedObjectModel)
 		{
 			//responseObjectModels = objModels;
 			//ResponseTypeList  = new ObservableCollection<string>(Constants.responseTypeList);
@@ -98,13 +99,19 @@ namespace EventMessenger.ViewModel
 			                        	Command = _cmdDeleteEntry
 			                        });
 			
-			if(_selectedEventObjectModel.ResponseCollection != null && _selectedEventObjectModel.ResponseCollection.Count > 0)
+			if((_selectedObjectModel as EventObjectModel)?.ResponseCollection != null && (_selectedObjectModel as EventObjectModel)?.ResponseCollection.Count > 0)
 			{
-				ResponseCollection = _selectedEventObjectModel.ResponseCollection;
-				ResponseObjectModel = _selectedEventObjectModel.ResponseCollection[0];
+				ResponseCollection = (_selectedObjectModel as EventObjectModel).ResponseCollection;
+				ResponseObjectModel = (_selectedObjectModel as EventObjectModel).ResponseCollection[0];
 				SelectedDataGridItem = ResponseObjectModel;
 			}
-			else
+            else if ((_selectedObjectModel as TaskObjectModel)?.ResponseCollection != null && (_selectedObjectModel as TaskObjectModel)?.ResponseCollection.Count > 0)
+            {
+                ResponseCollection = (_selectedObjectModel as TaskObjectModel).ResponseCollection;
+                ResponseObjectModel = (_selectedObjectModel as TaskObjectModel).ResponseCollection[0];
+                SelectedDataGridItem = ResponseObjectModel;
+            }
+            else
 			{
 				ResponseCollection = new ObservableCollection<ResponseObjectModel>();
 				ResponseObjectModel = new ResponseObjectModel();
@@ -112,7 +119,7 @@ namespace EventMessenger.ViewModel
 				ResponseName = resLoader.getResource("textBoxResponseEditorWindowResponseName");;
 				ResponseDescription = resLoader.getResource("textBoxResponseEditorWindowResponseDescription");
 				
-				SelectedResponseType =  Enum.GetName(typeof(GeneralResponseTypes), GeneralResponseTypes.MessageTELEGRAM);
+				SelectedResponseType =  Enum.GetName(typeof(GeneralResponseTypes), GeneralResponseTypes.ResponseMessageTELEGRAM);
 			}
 			
 			this.IsModal = true;
@@ -153,7 +160,7 @@ namespace EventMessenger.ViewModel
 		/// <summary>
 		/// 
 		/// </summary>
-		public ObservableCollection<EventObjectModel> StaticEvents { get; set; }
+		public ObservableCollection<object> StaticEvents { get; set; }
 		
 		/// <summary>
 		/// 
@@ -226,7 +233,7 @@ namespace EventMessenger.ViewModel
 				if(selectedDataGridItem == null)
 				{
 					ResponseObjectModel = new ResponseObjectModel();
-					SelectedResponseType =  Enum.GetName(typeof(GeneralResponseTypes), GeneralResponseTypes.MessageTELEGRAM);
+					SelectedResponseType =  Enum.GetName(typeof(GeneralResponseTypes), GeneralResponseTypes.ResponseMessageTELEGRAM);
 					ResponseName = resLoader.getResource("textBoxResponseEditorWindowResponseName");;
 					ResponseDescription = resLoader.getResource("textBoxResponseEditorWindowResponseDescription");
 					ResponseObjectModel.ResponseType = SelectedResponseType;
@@ -284,31 +291,59 @@ namespace EventMessenger.ViewModel
 		{
 			switch(this.SelectedResponseType)
 			{
-				case "MessageTELEGRAM":
-					
-					this.Dialogs.Add(new ResponseConfigurationDialogTelegramMessageResponseViewModel(StaticEvents, ResponseCollection, SelectedDataGridItem)
-					                 {
-					                 	OnOk = (sender) =>
-					                 	{
-					                 		ResponseObjectModel.ResponseObject = sender.ResponseObjectModel.ResponseObject;
-					                 		ResponseObjectModel.HasConfiguration = sender.ResponseObjectModel.HasConfiguration;
-					                 		//TODO: Check and Clean if abortion
-					                 		
-					                 		sender.Close();
-					                 	},
+                case "ResponseRunApp":
 
-					                 	OnCancel = (sender) =>
-					                 	{
-					                 		sender.Close();
-					                 	},
-					                 	
-					                 	OnCloseRequest = (sender) => {
-					                 		sender.Close();
-					                 	}
-					                 });
+                    this.Dialogs.Add(new ResponseConfigurationDialogRunAppResponseViewModel(ResponseCollection, SelectedDataGridItem)
+                    {
+                        OnOk = (sender) =>
+                        {
+                            ResponseObjectModel.ResponseObject = sender.ResponseObjectModel.ResponseObject;
+                            ResponseObjectModel.HasConfiguration = sender.ResponseObjectModel.HasConfiguration;
+                            //TODO: Check and Clean if abortion
+
+                            sender.Close();
+                        },
+
+                        OnCancel = (sender) =>
+                        {
+                            sender.Close();
+                        },
+
+                        OnCloseRequest = (sender) => {
+                            sender.Close();
+                        }
+                    });
+
+                    break;
+
+                case "ResponseMessageTELEGRAM":
+
+                    this.Dialogs.Add(new RespConfDlgTelegramBotVM(StaticEvents, SelectedDataGridItem)
+                    {
+
+
+                        OnOk = (sender) =>
+                        {
+                            ResponseObjectModel.ResponseObject = sender.TelegramBot;
+                            ResponseObjectModel.HasConfiguration = sender.HasConfiguration;
+                            //TODO: Check and Clean if abortion
+
+                            sender.Close();
+                        },
+
+                        OnCancel = (sender) =>
+                        {
+                            sender.Close();
+                        },
+
+                        OnCloseRequest = (sender) =>
+                        {
+                            sender.Close();
+                        }
+                    });
 					break;
 					
-				case "MessageEMAIL":
+				case "ResponseMessageEMAIL":
 					this.Dialogs.Add(new ResponseConfigurationDialogEMailMessageResponseViewModel(ResponseCollection, SelectedDataGridItem)
 					                 {
 					                 	OnOk = (sender) =>
@@ -363,10 +398,10 @@ namespace EventMessenger.ViewModel
 					                 });
 					break;
 					
-				case "DeviceKNX":
+				case "ResponseDeviceKNXResponse":
 					break;
 					
-				case "DeviceKMTronic":
+				case "ResponseDeviceKMTronic":
 					this.Dialogs.Add(new ResponseConfigurationDialogKMTronicDeviceConfigurationViewModel(ResponseCollection, SelectedDataGridItem)
 					                 {
 					                 	OnOk = (sender) =>
@@ -435,7 +470,7 @@ namespace EventMessenger.ViewModel
 		/// <summary>
 		/// 
 		/// </summary>
-		public ICommand AddResponseCommand { get { return new GalaSoft.MvvmLight.Command.RelayCommand(OnNewAddOrEditResponseCommand); } }
+		public ICommand AddResponseCommand { get { return new RelayCommand(OnNewAddOrEditResponseCommand); } }
 		private void OnNewAddOrEditResponseCommand()
 		{
 			if(!ResponseCollection.Contains(ResponseObjectModel))

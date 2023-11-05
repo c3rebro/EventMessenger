@@ -10,7 +10,6 @@ using EventMessenger.Model.ResponseObjects;
 
 using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.Command;
-using GalaSoft.MvvmLight.Messaging;
 
 using MvvmDialogs.ViewModels;
 
@@ -22,6 +21,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Controls;
 using System.Linq;
+
 
 namespace EventMessenger.ViewModel
 {
@@ -44,9 +44,7 @@ namespace EventMessenger.ViewModel
 			{
 				Behavior = _responseObject.Behavior;
 				Time = _responseObject.Time.ToString();
-
 				RelayNumber = _responseObject.RelayNumber.ToString();
-				
 			}
 			else
 			{

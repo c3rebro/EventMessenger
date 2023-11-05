@@ -184,7 +184,7 @@
     <value>Event Name</value>
   </data>
   <data name="dataGridHeaderMainWindowEventType" xml:space="preserve">
-    <value>Event Type</value>
+    <value>Type</value>
   </data>
   <data name="dataGridHeaderMainWindowResponses" xml:space="preserve">
     <value>Responses</value>
@@ -349,13 +349,13 @@
   <data name="labelUnlockingEventConfigDialogLockName" xml:space="preserve">
     <value>Lock Name</value>
   </data>
-  <data name="ENUM.DeviceKNX" xml:space="preserve">
+  <data name="ENUM.ResponseDeviceKNX" xml:space="preserve">
     <value>Device: KNX</value>
   </data>
-  <data name="ENUM.MessageEMAIL" xml:space="preserve">
+  <data name="ENUM.ResponseMessageEMAIL" xml:space="preserve">
     <value>Message: EMail</value>
   </data>
-  <data name="ENUM.MessageTELEGRAM" xml:space="preserve">
+  <data name="ENUM.ResponseMessageTELEGRAM" xml:space="preserve">
     <value>Message: Telegram IM</value>
   </data>
   <data name="groupBoxResponseEditorDialogConfigSettings" xml:space="preserve">
@@ -668,7 +668,7 @@ You are already registered and will receive Messages from EventMessenger Applica
 
 A not yet registered user has contacted the EventMessenger application and asks for rights to read all accociated messages from it. Would you like to grant this by adding the user {0} to your list of registered users? Block this user if you do not want him to be able to read any messages.</value>
   </data>
-  <data name="ENUM.DeviceKMTronic" xml:space="preserve">
+  <data name="ENUM.ResponseDeviceKMTronic" xml:space="preserve">
     <value>Device: KMTronic</value>
   </data>
   <data name="taskBarIconBalloonHeaderNewInputEvent" xml:space="preserve">
@@ -825,5 +825,17 @@ A not yet registered user has contacted the EventMessenger application and asks 
   </data>
   <data name="messageBoxDuplicateObjectCaption" xml:space="preserve">
     <value>Duplicate Object</value>
+  </data>
+  <data name="ENUM.TimedEvent" xml:space="preserve">
+    <value>Create Task</value>
+  </data>
+  <data name="ENUM.ResponseRunApp" xml:space="preserve">
+    <value>Run: Application</value>
+  </data>
+  <data name="ENUM.TaskTimerTick" xml:space="preserve">
+    <value>Time Schedule</value>
+  </data>
+  <data name="ENUM.GenericPipeEvent" xml:space="preserve">
+    <value>Piped Event (/.//pipe/GenericPipe)</value>
   </data>
 </root>

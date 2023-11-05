@@ -181,10 +181,10 @@
     <value>Fallende Flanke</value>
   </data>
   <data name="dataGridHeaderMainWindowEventName" xml:space="preserve">
-    <value>Ereignisbezeichnung</value>
+    <value>Beschreibung</value>
   </data>
   <data name="dataGridHeaderMainWindowEventType" xml:space="preserve">
-    <value>Ereignistyp</value>
+    <value>Typ</value>
   </data>
   <data name="dataGridHeaderMainWindowResponses" xml:space="preserve">
     <value>Reaktionen</value>
@@ -355,13 +355,13 @@ meldet foldendes Ereignis:
   <data name="labelUnlockingEventConfigDialogLockName" xml:space="preserve">
     <value>Türbezeichnung</value>
   </data>
-  <data name="ENUM.MessageEMAIL" xml:space="preserve">
+  <data name="ENUM.ResponseMessageEMAIL" xml:space="preserve">
     <value>Nachricht: EMail</value>
   </data>
-  <data name="ENUM.DeviceKNX" xml:space="preserve">
+  <data name="ENUM.ResponseDeviceKNX" xml:space="preserve">
     <value>Gerät: KNX-Bus</value>
   </data>
-  <data name="ENUM.MessageTELEGRAM" xml:space="preserve">
+  <data name="ENUM.ResponseMessageTELEGRAM" xml:space="preserve">
     <value>Nachricht: Telegram (AppStore)</value>
   </data>
   <data name="groupBoxResponseEditorDialogConfigSettings" xml:space="preserve">
@@ -463,7 +463,10 @@ der Schließungs-Seriennummer (PHI):
 {3} zu öffnen.
 
 Die Schließung meldet:
-{5}</value>
+{5}
+
+LockNodeStatus:
+{6}</value>
   </data>
   <data name="contextMenuItemEditEvent" xml:space="preserve">
     <value>Ereignis bearbeiten...</value>
@@ -625,7 +628,7 @@ Die Schließung meldet:
     <value>Reaktion hinzufügen...</value>
   </data>
   <data name="contextMenuItemDeleteResponse" xml:space="preserve">
-    <value>Rektion entfernen</value>
+    <value>Reaktion entfernen</value>
   </data>
   <data name="contextMenuItemEditResponse" xml:space="preserve">
     <value>Reaktion bearbeiten...</value>
@@ -667,7 +670,7 @@ Ein neuer Telegrambenutzer hat versucht mit der EventMessenger Applikation eine 
 
 Bitte haben Sie einen Augenblick Geduld, bis der Administrator Ihr Endgerät registriert hat.</value>
   </data>
-  <data name="ENUM.DeviceKMTronic" xml:space="preserve">
+  <data name="ENUM.ResponseDeviceKMTronic" xml:space="preserve">
     <value>Gerät: KMTronic</value>
   </data>
   <data name="taskBarIconBalloonMessageNewInputEvent" xml:space="preserve">
@@ -824,5 +827,17 @@ Bitte haben Sie einen Augenblick Geduld, bis der Administrator Ihr Endgerät reg
   </data>
   <data name="messageBoxDuplicateObjectCaption" xml:space="preserve">
     <value>Doppeldeutigkeit erkannt</value>
+  </data>
+  <data name="ENUM.TimedEvent" xml:space="preserve">
+    <value>Aufgabe erstellen</value>
+  </data>
+  <data name="ENUM.ResponseRunApp" xml:space="preserve">
+    <value>Ausführen: Programm</value>
+  </data>
+  <data name="ENUM.TaskTimerTick" xml:space="preserve">
+    <value>Nach Zeitplan</value>
+  </data>
+  <data name="ENUM.GenericPipeEvent" xml:space="preserve">
+    <value>Pipe Ereignis (/.//pipe/GenericPipe)</value>
   </data>
 </root>

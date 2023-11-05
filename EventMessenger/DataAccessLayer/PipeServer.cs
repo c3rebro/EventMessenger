@@ -4,7 +4,6 @@
  * Time: 15:33
  * 
  */
-using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.Messaging;
 
 using System;
@@ -14,6 +13,8 @@ using System.IO.Pipes;
 using System.Text;
 
 using System.Runtime.InteropServices;
+using System.Linq;
+using System.Collections;
 
 namespace EventMessenger
 {
@@ -72,9 +73,11 @@ namespace EventMessenger
 
 				// Wait for a client to connect
 				pipeServer.WaitForConnection();
-				
-				System.Diagnostics.Trace.WriteLine(string.Format("Client connected."));
-				try
+
+#if DEBUG
+                System.Diagnostics.Trace.WriteLine(string.Format("Client connected."));
+#endif
+                try
 				{
 					// Read the request from the client. Once the client has
 					// written to the pipe its security token will be available.
@@ -84,14 +87,16 @@ namespace EventMessenger
 					// Verify our identity to the connected client using a
 					// string that the client anticipates.
 
-					ss.WriteString("6jEBb4uZ2yLmx39lDESGrhucp6WTUVJKbVdiqySOr4tanvDgGHrBM8OFEFKjDkHmLgTDqYyl0R57RIX0Y61HpjtTJhalzubI4UZhF07HydUckfxGrN5HOk2oLeH62SQj" + '\0');
+					ss.WriteString("6jEBb4uZ2yLmx39lDESGrhucp6WTUVJKbVdiqySOr4tanvDgGHrBM8OFEFKjDkHmLgTDqYyl0R57RIX0Y61HpjtTJhalzubI4UZhF07HydUckfxGrN5HOk2oLeH62SQj");
 					arg.Result = ss.ReadString();
+					
 					tempCmdLineArgs = arg.Result as string;
-
-					// Display the name of the user we are impersonating.
-					System.Diagnostics.Trace.WriteLine(string.Format("Recieved String: {0} as user: {1}.",
+#if DEBUG
+                    // Display the name of the user we are impersonating.
+                    System.Diagnostics.Trace.WriteLine(string.Format("Recieved String: {0} as user: {1}.",
 					                                                 tempCmdLineArgs, pipeServer.GetImpersonationUserName()));
-				}
+#endif
+                }
 				// Catch the IOException that is raised if the pipe is broken
 				// or disconnected.
 				catch (IOException e)
@@ -133,7 +138,7 @@ namespace EventMessenger
 				                  "13 = Door Monitoring Event - Door Secured\n");
 				
 				string consoleInput = Console.ReadLine();
-				string tempInput;
+				string tempInput = "";
 				
 				switch(consoleInput)
 				{
@@ -150,12 +155,7 @@ namespace EventMessenger
 							"\"Event Test\";"+
 							"\"Tuerbezeichnung / 009P7BL\";"+
 							"\"Nachname Vorname / 01UHE7N\";\n\n";
-						
-						Console.WriteLine(tempInput);
-						Messenger.Default.Send<NotificationMessage<string>>(
-							new NotificationMessage<string>(this, "PipeServerMessage", tempInput as string));
-						
-						break;
+                        break;
 						
 					case "2":
 						tempInput = "event_cmd.exe 1;"+
@@ -169,11 +169,6 @@ namespace EventMessenger
 							"\"Event Test\";"+
 							"\"Tuerbezeichnung / 009P7BL\";"+
 							"\"Nachname Vorname / 01UHE7N\";\n\n";
-						
-						Console.WriteLine(tempInput);
-						Messenger.Default.Send<NotificationMessage<string>>(
-							new NotificationMessage<string>(this, "PipeServerMessage", tempInput as string));
-						
 						break;
 						
 					case "3":
@@ -188,11 +183,6 @@ namespace EventMessenger
 							"\"\";"+
 							"\"\";"+
 							"\"\";";
-						
-						Console.WriteLine(tempInput);
-						Messenger.Default.Send<NotificationMessage<string>>(
-							new NotificationMessage<string>(this, "PipeServerMessage", tempInput as string));
-						
 						break;
 						
 					case "4":
@@ -207,11 +197,6 @@ namespace EventMessenger
 							"\"\";"+
 							"\"\";"+
 							"\"\";";
-						
-						Console.WriteLine(tempInput);
-						Messenger.Default.Send<NotificationMessage<string>>(
-							new NotificationMessage<string>(this, "PipeServerMessage", tempInput as string));
-						
 						break;
 						
 					case "5":
@@ -226,11 +211,6 @@ namespace EventMessenger
 							"\"\";"+
 							"\"\";"+
 							"\"\";";
-						
-						Console.WriteLine(tempInput);
-						Messenger.Default.Send<NotificationMessage<string>>(
-							new NotificationMessage<string>(this, "PipeServerMessage", tempInput as string));
-						
 						break;
 						
 					case "6":
@@ -245,11 +225,6 @@ namespace EventMessenger
 							"\"\";"+
 							"\"\";"+
 							"\"\";";
-						
-						Console.WriteLine(tempInput);
-						Messenger.Default.Send<NotificationMessage<string>>(
-							new NotificationMessage<string>(this, "PipeServerMessage", tempInput as string));
-						
 						break;
 						
 					case "7":
@@ -264,11 +239,6 @@ namespace EventMessenger
 							"\"\";"+
 							"\"\";"+
 							"\"\";";
-						
-						Console.WriteLine(tempInput);
-						Messenger.Default.Send<NotificationMessage<string>>(
-							new NotificationMessage<string>(this, "PipeServerMessage", tempInput as string));
-						
 						break;
 						
 					case "8":
@@ -283,11 +253,6 @@ namespace EventMessenger
 							"\"\";"+
 							"\"\";"+
 							"\"\";";
-						
-						Console.WriteLine(tempInput);
-						Messenger.Default.Send<NotificationMessage<string>>(
-							new NotificationMessage<string>(this, "PipeServerMessage", tempInput as string));
-						
 						break;
 						
 					case "9":
@@ -302,11 +267,6 @@ namespace EventMessenger
 							"\"Event Test\";"+
 							"\"Tuerbezeichnung / 009P7BL\";"+
 							"\"\";";
-						
-						Console.WriteLine(tempInput);
-						Messenger.Default.Send<NotificationMessage<string>>(
-							new NotificationMessage<string>(this, "PipeServerMessage", tempInput as string));
-						
 						break;
 						
 					case "10":
@@ -321,11 +281,6 @@ namespace EventMessenger
 							"\"Event Test\";"+
 							"\"Tuerbezeichnung / 009P7BL\";"+
 							"\"\";";
-						
-						Console.WriteLine(tempInput);
-						Messenger.Default.Send<NotificationMessage<string>>(
-							new NotificationMessage<string>(this, "PipeServerMessage", tempInput as string));
-						
 						break;
 						
 					case "11":
@@ -340,11 +295,6 @@ namespace EventMessenger
 							"\"Event Test\";"+
 							"\"Tuerbezeichnung / 009P7BL\";"+
 							"\"\";";
-						
-						Console.WriteLine(tempInput);
-						Messenger.Default.Send<NotificationMessage<string>>(
-							new NotificationMessage<string>(this, "PipeServerMessage", tempInput as string));
-						
 						break;
 						
 					case "12":
@@ -359,11 +309,6 @@ namespace EventMessenger
 							"\"Event Test\";"+
 							"\"Tuerbezeichnung / 009P7BL\";"+
 							"\"\";";
-						
-						Console.WriteLine(tempInput);
-						Messenger.Default.Send<NotificationMessage<string>>(
-							new NotificationMessage<string>(this, "PipeServerMessage", tempInput as string));
-						
 						break;
 						
 					case "13":
@@ -378,10 +323,6 @@ namespace EventMessenger
 							"\"Event Test\";"+
 							"\"Tuerbezeichnung / 009P7BL\";"+
 							"\"\";";
-						
-						Console.WriteLine(tempInput);
-						Messenger.Default.Send<NotificationMessage<string>>(
-							new NotificationMessage<string>(this, "PipeServerMessage", tempInput as string));
 						
 						break;
 						
@@ -399,14 +340,13 @@ namespace EventMessenger
 							"\"Eichenstraße 21\";"+
 							"\"Haustür_00020 / 00FR7LP\";"+
 							"\" / \";\n\n";
-						
-						Console.WriteLine(tempInput);
-						Messenger.Default.Send<NotificationMessage<string>>(
-							new NotificationMessage<string>(this, "PipeServerMessage", tempInput as string));
-						
 						break;
 				}
-			}
+
+                Console.WriteLine(tempInput);
+                Messenger.Default.Send<NotificationMessage<string>>(
+                    new NotificationMessage<string>(this, "PipeServerMessage", tempInput as string));
+            }
 		}
 		
 		private void ServerFinished(object sender, RunWorkerCompletedEventArgs e)
@@ -434,22 +374,23 @@ namespace EventMessenger
 		public StreamString(Stream ioStream)
 		{
 			this.ioStream = ioStream;
-			streamEncoding = new UnicodeEncoding();
+			streamEncoding = new UnicodeEncoding(true, true);
 		}
 
-		public string ReadString()
+        public string ReadString()
 		{
-			try {
-				int len = 0, unicodeDummy;
-				len = ioStream.ReadByte();
-				unicodeDummy = ioStream.ReadByte();
-				len += (256 * (int)ioStream.ReadByte());
-				unicodeDummy = ioStream.ReadByte();
-				
-				byte[] inBuffer = new byte[len];
-				ioStream.Read(inBuffer, 0, len);
+			try {				
+				byte[] inBuffer = new byte[0xffff];
+				ioStream.Read(inBuffer, 0, 0xffff);
+				int len = Array.FindIndex(inBuffer,0,0xffff, x => x == 0x0d); // let \r indicate message end
 
-				return streamEncoding.GetString(inBuffer);
+                string ret = "";
+                for (int i = 0; i < len; i++)
+				{
+					ret += ((char)inBuffer[i]);
+				}
+
+				return ret;
 			}
 			catch (Exception)
 			{
@@ -467,8 +408,10 @@ namespace EventMessenger
 				{
 					len = (int)UInt16.MaxValue;
 				}
+				/* -> from msdn
 				ioStream.WriteByte((byte)(len / 256));
 				ioStream.WriteByte((byte)(len & 255));
+				*/
 				ioStream.Write(outBuffer, 0, len);
 				//ioStream.Flush();
 

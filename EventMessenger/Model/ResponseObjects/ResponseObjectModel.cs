@@ -13,8 +13,8 @@ namespace EventMessenger.Model.ResponseObjects
 	/// <summary>
 	/// Description of ResponseObjectModel.
 	/// </summary>
-	[XmlRootAttribute("ResponseObjectModel", IsNullable = false)]
-	[XmlInclude(typeof(TelegramMessageObjectModel))]
+	[XmlRootAttribute("ResponseObjectModel", IsNullable = true)]
+	[XmlInclude(typeof(TelegramBotObjectModel))]
 	[XmlInclude(typeof(EMailResponseObjectModel))]
 	[XmlInclude(typeof(KNXInterface))]
 	[XmlInclude(typeof(KMTronicModel))]
@@ -53,7 +53,7 @@ namespace EventMessenger.Model.ResponseObjects
 		/// 
 		/// </summary>
 		/// <param name="telegramObj"></param>
-		public ResponseObjectModel(TelegramMessageObjectModel telegramObj)
+		public ResponseObjectModel(TelegramBotObjectModel telegramObj)
 		{
 			ResponseObject = telegramObj;
 			Scheduler = new Scheduler();

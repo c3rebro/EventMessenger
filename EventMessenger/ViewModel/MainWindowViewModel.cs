@@ -1,5 +1,7 @@
 ﻿using EventMessenger;
 using EventMessenger.EventObjects;
+using EventMessenger.TaskObjects;
+using EventMessenger.Model;
 using EventMessenger.Model.ResponseObjects;
 
 using GalaSoft.MvvmLight;
@@ -24,7 +26,11 @@ using System.Windows;
 using System.Windows.Media.Imaging;
 using System.Windows.Input;
 using System.Windows.Controls;
-
+using RFiDGear.Model;
+using System.CodeDom;
+using System.Runtime.Remoting.Channels;
+using System.Windows.Threading;
+using EventMessenger.Service;
 
 namespace EventMessenger.ViewModel
 {
@@ -37,26 +43,30 @@ namespace EventMessenger.ViewModel
 	/// 
 	/// <para>Remarks will only appear in the help file and can be as long as
 	/// necessary.</para></remarks>
-	public class MainWindowViewModel : ViewModelBase
+	public class MainWindowViewModel : ObservableObject
 	{
-		
-		#region fields
-		
-		readonly Version Version = Assembly.GetExecutingAssembly().GetName().Version;
+
+        #region fields
+        private readonly DispatcherTimer taskTimer;
+
+		private readonly Version Version = Assembly.GetExecutingAssembly().GetName().Version;
 		
 		private readonly ObservableCollection<MenuItem> rowContextMenuItems;
 		private readonly ObservableCollection<MenuItem> emptySpaceContextMenuItems;
 		
 		private readonly RelayCommand _cmdDeleteEntry;
 		private readonly RelayCommand _cmdAddNewEvent;
-		private readonly RelayCommand _cmdAddNewResponse;
+        private readonly RelayCommand _cmdAddNewTask;
+        private readonly RelayCommand _cmdAddNewResponse;
 		
 		private readonly ResourceLoader resLoader;
 		private SettingsReaderWriter settingsReaderWriter;
 		private Updater updater;
 		private PipeServer pipeServer;
+        private EventAndTaskService eventAndTaskHandlerModel;
 		private EventObjectHandler eventObjectHandler;
-		private DatabaseReaderWriter dbReaderWriter;
+        private TaskObjectHandler taskObjectHandler;
+        private DatabaseReaderWriter dbReaderWriter;
 		
 		private bool firstRun = true;
 		private bool runSilent = false;
@@ -117,7 +127,9 @@ namespace EventMessenger.ViewModel
 			try{
 				resLoader = new ResourceLoader();
 				pipeServer = new PipeServer();
+                eventAndTaskHandlerModel = new EventAndTaskService();
 				eventObjectHandler = new EventObjectHandler();
+                taskObjectHandler = new TaskObjectHandler();
 				
 				tb = (TaskbarIcon) Application.Current.FindResource("TrayNotifyIcon");
 			}
@@ -133,11 +145,10 @@ namespace EventMessenger.ViewModel
 			
 			tb.IconSource = mainWindowIcon;
 			
-			//logReader = new LogFileReaderWriter(10000, true); // just for testing purposes
-
 			_cmdDeleteEntry = new RelayCommand(DeleteRow);
-			_cmdAddNewEvent = new RelayCommand(AddNewEvent);
-			_cmdAddNewResponse = new RelayCommand(AddNewResponse);
+			_cmdAddNewEvent = new RelayCommand(AddEditEvent);
+            _cmdAddNewTask = new RelayCommand(AddEditTask);
+            _cmdAddNewResponse = new RelayCommand(AddEditResponse);
 			
 			rowContextMenuItems = new ObservableCollection<MenuItem>();
 			emptySpaceContextMenuItems = new ObservableCollection<MenuItem>();
@@ -146,8 +157,15 @@ namespace EventMessenger.ViewModel
 			                               	Header = resLoader.getResource("contextMenuItemAddNewEvent"),
 			                               	Command = _cmdAddNewEvent
 			                               });
-			
-			rowContextMenuItems.Add(new MenuItem(){
+
+            emptySpaceContextMenuItems.Add(new MenuItem()
+            {
+                Header = "Neue Aufgabe...",      //resLoader.getResource("contextMenuItemAddNewEvent"),
+                Command = _cmdAddNewTask,
+                IsEnabled = false
+            });
+
+            rowContextMenuItems.Add(new MenuItem(){
 			                        	Header = resLoader.getResource("contextMenuItemAddOrEditResponse"),
 			                        	Command = _cmdAddNewResponse
 			                        });
@@ -162,15 +180,25 @@ namespace EventMessenger.ViewModel
 			                        	Command = _cmdDeleteEntry
 			                        });
 
-			//dataGridSource = new ObservableCollection<EventObjectModel>();
-
 			Application.Current.MainWindow.Closing += new CancelEventHandler(CloseThreads);
 			Application.Current.MainWindow.Activated += new EventHandler(LoadCompleted);
 			updater.newVersionAvailable += new EventHandler(AskForUpdateNow);
 			tb.TrayLeftMouseDown += new RoutedEventHandler(RestoreMainWindow);
 			tb.MouseDown += new MouseButtonEventHandler(RestoreMainWindow);
-			//any dialog boxes added in the constructor won't appear until DialogBehavior.DialogViewModels gets bound to the Dialogs collection.
-		}
+
+            taskTimer = new DispatcherTimer
+            {
+                Interval = new TimeSpan(0, 0, 0, 20, 0)
+            };
+
+            taskTimer.Tick += TimerTick;
+
+            taskTimer.Start();
+            taskTimer.IsEnabled = false;
+            taskTimer.Tag = taskTimer.IsEnabled;
+
+            //any dialog boxes added in the constructor won't appear until DialogBehavior.DialogViewModels gets bound to the Dialogs collection.
+        }
 		
 		#endregion
 		
@@ -201,44 +229,82 @@ namespace EventMessenger.ViewModel
 			}
 		}
 
-		/// <summary>
-		/// expose row content
-		/// </summary>
-		public ObservableCollection<EventObjectModel> DataGridSource {
-			get {
-				return eventObjectHandler.StaticEvents; }
-			set {
-				eventObjectHandler.StaticEvents = value;
-				RaisePropertyChanged("DataGridSource");
-			}
-		}
-		
-		#endregion
-		
-		#region Localization
+        /// <summary>
+        /// expose row content
+        /// </summary>
+        public EventAndTaskService DataGridSource
+        {
+            get
+            {
+                return eventAndTaskHandlerModel;
+            }
+            set
+            {
+                eventAndTaskHandlerModel = value;
+                RaisePropertyChanged("DataGridSource");
+            }
+        }
 
-		/// <summary>
-		/// Expose translated strings from ResourceLoader
-		/// </summary>
-		public string LocalizationResourceSet { get; set; }
-		
-		#endregion
-		
-		#region Commands
-		
-		private void AddNewResponse()
+        #endregion
+
+        #region Localization
+
+        /// <summary>
+        /// Expose translated strings from ResourceLoader
+        /// </summary>
+        public string LocalizationResourceSet { get; set; }
+
+        #endregion
+
+        #region Commands
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="args"></param>
+        private void TimerTick(object sender, EventArgs args)
+        {
+            foreach (object t in DataGridSource.Collection)
+            {
+                if (t is TaskObjectModel)
+                {
+                    switch ((t as TaskObjectModel).Type)
+                    {
+                        case "TaskTimerTick":
+
+                            break;
+                    }
+
+                }
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+		private void AddEditResponse()
 		{
-			this.Dialogs.Add(new ResponseEditorDialogViewModel(eventObjectHandler.StaticEvents, SelectedDataGridItem)
+			this.Dialogs.Add(new ResponseEditorDialogViewModel(eventAndTaskHandlerModel.Collection, SelectedDataGridItem)
 			                 {
 			                 	OnOk = (sender) =>
 			                 	{
 			                 		if(sender.ResponseCollection != null && sender.ResponseCollection.Count > 0)
 			                 		{
-			                 			SelectedDataGridItem.ResponseCollection = sender.ResponseCollection;
-			                 			SelectedResponse = SelectedDataGridItem.ResponseCollection[0];
-			                 			
-			                 			RaisePropertyChanged("DataGridSource");
-			                 			RaisePropertyChanged("SelectedResponse");
+                                         if (SelectedDataGridItem is EventObjectModel)
+                                         {
+                                             (SelectedDataGridItem as EventObjectModel).ResponseCollection = sender.ResponseCollection;
+                                             SelectedResponse = (SelectedDataGridItem as EventObjectModel).ResponseCollection[0];
+                                         }
+                                         else if (SelectedDataGridItem is TaskObjectModel)
+                                         {
+                                             (SelectedDataGridItem as TaskObjectModel).ResponseCollection = sender.ResponseCollection;
+                                             SelectedResponse = (SelectedDataGridItem as TaskObjectModel).ResponseCollection[0];
+                                         }
+
+
+                                         RaisePropertyChanged("DataGridSource");
+                                         RaisePropertyChanged("SelectedResponse");
 			                 		}
 			                 		
 			                 		
@@ -257,20 +323,23 @@ namespace EventMessenger.ViewModel
 			                 });
 		}
 		
-		private void AddNewEvent()
+        /// <summary>
+        /// 
+        /// </summary>
+		private void AddEditEvent()
 		{
-			this.Dialogs.Add(new EventEditorDialogViewModel(DataGridSource, SelectedDataGridItem)
+			this.Dialogs.Add(new EventEditorDialogViewModel(DataGridSource?.Collection, SelectedDataGridItem)
 			                 {
 			                 	OnOk = (sender) =>
 			                 	{
 			                 		
 			                 		//TODO: Test for Duplicate entrys / Overwrite or create new?
 			                 		
-			                 		if(sender.HasConfiguration && sender.ObjectModel.EventType == sender.SelectedGeneralEventType)
+			                 		if(sender.HasConfiguration && sender.ObjectModel.Type == sender.SelectedGeneralEventType)
 			                 		{
 			                 			if(selectedDataGridItem == null)
 			                 			{
-			                 				if(DataGridSource.Contains(sender.ObjectModel))
+			                 				if((DataGridSource?.Collection != null) && (DataGridSource.Collection.Contains(sender.ObjectModel)))
 			                 				{
 			                 					if (new MessageBoxViewModel {
 			                 					    	Caption = resLoader.getResource("messageBoxEventAlreadyExistCaption"),
@@ -283,14 +352,14 @@ namespace EventMessenger.ViewModel
 			                 				}
 			                 				else
 			                 				{
-			                 					DataGridSource.Add(sender.ObjectModel);
+			                 					DataGridSource.Collection.Add(sender.ObjectModel);
 			                 				}
 
 			                 			}
 			                 			
 			                 			else{
-			                 				SelectedDataGridItem.EventName = sender.EventName;
-			                 				SelectedDataGridItem.EventDescription = sender.EventDescription;
+			                 				(SelectedDataGridItem as EventObjectModel).Name = sender.EventName;
+			                 				(SelectedDataGridItem as EventObjectModel).Description = sender.EventDescription;
 			                 			}
 			                 			sender.Close();
 			                 		}
@@ -318,10 +387,82 @@ namespace EventMessenger.ViewModel
 			                 	}
 			                 });
 		}
-		
-		private void DeleteRow()
+
+        /// <summary>
+        /// 
+        /// </summary>
+        private void AddEditTask()
+        {
+            this.Dialogs.Add(new TaskEditorDialogViewModel(DataGridSource.Collection, SelectedDataGridItem)
+            {
+                OnOk = (sender) =>
+                {
+
+                    //TODO: Test for Duplicate entrys / Overwrite or create new?
+
+                    if (sender.HasConfiguration && sender.ObjectModel.Type == sender.SelectedGeneralTaskType)
+                    {
+                        if (selectedDataGridItem == null)
+                        {
+                            if (DataGridSource.Collection.Contains(sender.ObjectModel))
+                            {
+                                if (new MessageBoxViewModel
+                                {
+                                    Caption = resLoader.getResource("messageBoxEventAlreadyExistCaption"),
+                                    Message = resLoader.getResource("messageBoxEventAlreadyExistMessage"),
+                                    Buttons = MessageBoxButton.OK,
+                                    Image = MessageBoxImage.Information
+                                }
+                                    .Show(this.Dialogs) == MessageBoxResult.OK)
+                                    return;
+                            }
+                            else
+                            {
+                                DataGridSource.Collection.Add(sender.ObjectModel);
+                            }
+
+                        }
+
+                        else
+                        {
+                            (SelectedDataGridItem as TaskObjectModel).Name = sender.TaskName;
+                            (SelectedDataGridItem as TaskObjectModel).Name = sender.TaskDescription;
+                        }
+                        sender.Close();
+                    }
+
+                    else
+                    {
+                        new MessageBoxViewModel
+                        {
+                            Caption = resLoader.getResource("messageBoxMissingConfigCaption"),
+                            Message = resLoader.getResource("messageBoxMissingConfigMessage"),
+                            Buttons = MessageBoxButton.OK,
+                            Image = MessageBoxImage.Information
+                        }
+                        .Show(this.Dialogs);
+                    }
+
+                    RaisePropertyChanged("DataGridSource");
+                },
+
+                OnCancel = (sender) =>
+                {
+                    sender.Close();
+                },
+
+                OnCloseRequest = (sender) => {
+                    sender.Close();
+                }
+            });
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        private void DeleteRow()
 		{
-			DataGridSource.Remove(selectedDataGridItem);
+			DataGridSource.Collection.Remove(selectedDataGridItem);
 		}
 		
 		/// <summary>
@@ -337,7 +478,7 @@ namespace EventMessenger.ViewModel
 			
 			if (dlg.Show(this.Dialogs) && dlg.FileName != null)
 			{
-				dbReaderWriter.WriteDatabase(eventObjectHandler, dlg.FileName);
+				dbReaderWriter.WriteDatabase(DataGridSource, dlg.FileName);
 			}
 		}
 		
@@ -347,7 +488,7 @@ namespace EventMessenger.ViewModel
 		public ICommand SaveToDatabaseCommand { get { return new RelayCommand(OnSaveToDatabaseCommand); } }
 		private void OnSaveToDatabaseCommand()
 		{
-			dbReaderWriter.WriteDatabase(eventObjectHandler);
+			dbReaderWriter.WriteDatabase(DataGridSource);
 		}
 		
 		/// <summary>
@@ -473,8 +614,8 @@ namespace EventMessenger.ViewModel
 			
 			if (dlg.Show(this.Dialogs) && dlg.FileName != null)
 			{
-				if(DataGridSource != null && DataGridSource.Count > 0)
-					DataGridSource.Clear();
+				if(DataGridSource != null && DataGridSource.Collection.Count > 0)
+					DataGridSource.Collection.Clear();
 				
 				dbReaderWriter.ReadDatabase(dlg.FileName);
 				
@@ -509,13 +650,13 @@ namespace EventMessenger.ViewModel
 		/// <summary>
 		/// 
 		/// </summary>
-		public EventObjectModel SelectedDataGridItem {
+		public object SelectedDataGridItem {
 			get { return selectedDataGridItem; }
 			set {selectedDataGridItem = value;
 				RaisePropertyChanged("SelectedDataGridItem");
 				RaisePropertyChanged("ContextMenu");
 			}
-		} private EventObjectModel selectedDataGridItem;
+		} private object selectedDataGridItem;
 		
 		/// <summary>
 		/// 
@@ -695,7 +836,7 @@ namespace EventMessenger.ViewModel
 		private void LoadCompleted(object sender, EventArgs e) {
 			
 			mw = (MainWindow) Application.Current.MainWindow;
-			mw.Title= string.Format("EventMessenger {0}.{1}.{2} {3}", Version.Major, Version.Minor, Version.Build , Version.Major == 0 ? "beta" : "");
+			mw.Title= string.Format("EventMessenger {0}.{1} {3}", Version.Major, Version.Minor, Version.Build , Version.Minor <= 1 ? "beta" : "");
 
 			if(firstRun)
 			{
@@ -738,77 +879,78 @@ namespace EventMessenger.ViewModel
 		
 		private void RestoreFromDB()
 		{
-			EventObjectModel tempModel = new EventObjectModel();
-			
-			foreach(EventObjectModel eo in dbReaderWriter.eventObjects)
-			{
-				foreach(ResponseObjectModel rom in eo.ResponseCollection)
-				{
-					if(rom.ResponseObject is TelegramMessageObjectModel)
-					{
-						var botListQuery = DataGridSource.SelectMany(
-							u => u.ResponseCollection.Where(
-								v => v.ResponseObject is TelegramMessageObjectModel).Select(
-								w => w.ResponseObject as TelegramMessageObjectModel).Select(x => x.Bot2Use).ToList()
-						).ToList();
+            foreach (object o in dbReaderWriter.EventAndTasks.Collection)
+            {
+                if (o is EventObjectModel)
+                {
+                    foreach (ResponseObjectModel rom in (o as EventObjectModel).ResponseCollection)
+                    {
+                        if (rom.ResponseObject is TelegramBotObjectModel)
+                        {
+                            TelegramBotService botService = new TelegramBotService((rom.ResponseObject as TelegramBotObjectModel).Token);
 
-						var selectedBotQuery = DataGridSource.SelectMany(
-							u => u.ResponseCollection.Where(
-								v => v.ResponseObject is TelegramMessageObjectModel).Select(
-								w => w.ResponseObject as TelegramMessageObjectModel).Select(
-								x => x.Bot2Use)
-						).ToList();
-						
-						if((rom.ResponseObject is TelegramMessageObjectModel) &&
-						   !(botListQuery.Select(y => y.Token).Contains((rom.ResponseObject as TelegramMessageObjectModel).Bot2Use.Token)))
-						{
-							try{
-								(rom.ResponseObject as TelegramMessageObjectModel).Bot2Use.CreateBot();
-							}
-							catch(Exception e)
-							{
-								if(e.InnerException.GetType().ToString() == "System.Net.Http.HttpRequestException")
-								{
-									LogWriter.CreateLogEntry(string.Format("{0}\n{1}",e.Message, e.InnerException != null ? e.InnerException.Message : ""));
-									
-									this.Dialogs.Add(new CustomDialogViewModel {
-									                 	Message = e.InnerException.InnerException.Message,
-									                 	Caption = "Error",
+                            var botListQuery = DataGridSource.Collection.SelectMany(
+                                u => (u as EventObjectModel)?.ResponseCollection.Where(
+                                    v => v.ResponseObject is TelegramBotObjectModel).Select(
+                                    w => w.ResponseObject as TelegramBotObjectModel).Select(x => x).ToList()
+                            ).ToList();
 
-									                 	OnOk = (sender2) => {
-									                 		sender2.Close();
-									                 	},
+                            if (!(botListQuery.Select(y => y.Token).Contains((rom.ResponseObject as TelegramBotObjectModel).Token)))
+                            {
+                                try
+                                {
+                                    botService.CreateBot();
+                                }
+                                catch (Exception e)
+                                {
+                                    if (e.InnerException.GetType().ToString() == "System.Net.Http.HttpRequestException")
+                                    {
+                                        LogWriter.CreateLogEntry(string.Format("{0}\n{1}", e.Message, e.InnerException != null ? e.InnerException.Message : ""));
 
-									                 	OnCancel = (sender2) => {
-									                 		sender2.Close();
-									                 	},
+                                        this.Dialogs.Add(new CustomDialogViewModel
+                                        {
+                                            Message = e.InnerException.InnerException.Message,
+                                            Caption = "Error",
 
-									                 	OnCloseRequest = (sender2) => {
-									                 		sender2.Close();
-									                 	}
-									                 });
-								}
-							}
-						}
-						
-						else if(botListQuery.Select(y => y.Token).Contains((rom.ResponseObject as TelegramMessageObjectModel).Bot2Use.Token))
-						{
-							(rom.ResponseObject as TelegramMessageObjectModel).Bot2Use = selectedBotQuery.Where(z => z.Token == (rom.ResponseObject as TelegramMessageObjectModel).Bot2Use.Token).FirstOrDefault();
-						}
-					}
-					
-					else if (rom.ResponseObject is EMailResponseObjectModel)
-					{
+                                            OnOk = (sender2) => {
+                                                sender2.Close();
+                                            },
 
-					}
+                                            OnCancel = (sender2) => {
+                                                sender2.Close();
+                                            },
 
-				}
-				
-				DataGridSource.Add(eo);
-				SelectedDataGridItem = eo;
-				SelectedResponse = SelectedDataGridItem.ResponseCollection.FirstOrDefault();
-			}
-		}
+                                            OnCloseRequest = (sender2) => {
+                                                sender2.Close();
+                                            }
+                                        });
+                                    }
+                                }
+                            }
+                        }
+
+                        else if (rom.ResponseObject is EMailResponseObjectModel)
+                        {
+
+                        }
+
+                    }
+
+                    DataGridSource.Collection.Add(o);
+                    SelectedDataGridItem = o;
+                    SelectedResponse = (SelectedDataGridItem as EventObjectModel).ResponseCollection.FirstOrDefault();
+                }
+                // TODO: Move SelectedResponse to "GeneralObject" 
+                if (o is TaskObjectModel)
+                {
+                    DataGridSource.Collection.Add(o);
+                    SelectedDataGridItem = o;
+                    //SelectedResponse = (SelectedDataGridItem as TaskObjectModel).ResponseCollection.FirstOrDefault();
+                }
+
+                eventObjectHandler.StaticEvents.Add(o as EventObjectModel);
+            }
+        }
 		
 		private void AskForUpdateNow(object sender, EventArgs e)
 		{

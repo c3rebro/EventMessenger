@@ -22,7 +22,6 @@ using System.Windows.Input;
 using System.Windows;
 
 
-
 namespace EventMessenger.ViewModel
 {
 	/// <summary>
@@ -99,7 +98,7 @@ namespace EventMessenger.ViewModel
 			                 {
 			                 	OnOk = (sender) =>
 			                 	{
-			                 		if(!sender.UseDefaultCredentials && sender.Password.Length > 0 && !string.IsNullOrWhiteSpace(sender.ServerName))
+			                 		if(!sender.UseDefaultCredentials && sender.Password?.Length > 0 && !string.IsNullOrWhiteSpace(sender.ServerName))
 			                 		{
 			                 			smtpCredential = new NetworkCredential(sender.Username, sender.Password);
 			                 			smtpCredential.Domain = sender.ServerName;

@@ -13,226 +13,265 @@ using System;
 using System.Text.RegularExpressions;
 using System.Xml.Serialization;
 using System.Collections.ObjectModel;
-
+using System.Linq;
 
 namespace EventMessenger.EventObjects
 {
-	/// <summary>
-	/// Description of EventObjectModel.
-	/// </summary>
-	[XmlRootAttribute("EventObjectModel", IsNullable = false)]
-	public class EventObjectModel : ViewModelBase
-	{
-		/// <summary>
-		/// Default Constructor
-		/// </summary>
-		public EventObjectModel()
-		{
-			responseCollection = new ObservableCollection<ResponseObjectModel>();
-			IsDynamicEvent = false;
-			
-			//selectedResponse = responseCollection[0];
-			
-			EventObjectID = new Random().Next();
-		}
+    /// <summary>
+    /// Description of EventObjectModel.
+    /// </summary>
+    [XmlRootAttribute("EventObjectModel", IsNullable = false)]
+    public class EventObjectModel : ViewModelBase
+    {
+        /// <summary>
+        /// Default Constructor
+        /// </summary>
+        public EventObjectModel()
+        {
+            responseCollection = new ObservableCollection<ResponseObjectModel>();
+            IsDynamicEvent = false;
 
-		/// <summary>
-		/// Constructor for Unlocking Event Model
-		/// </summary>
-		/// <param name="eventName"></param>
-		/// <param name="eventType"></param>
-		/// <param name="lockingPlanName"></param>
-		/// <param name="transponderName"></param>
-		/// <param name="lockName"></param>
-		/// <param name="sID"></param>
-		/// <param name="transponderPHI"></param>
-		/// <param name="lockPHI"></param>
-		public EventObjectModel(string eventName, string eventType, string lockingPlanName, string transponderName, string lockName, int sID, string transponderPHI, string lockPHI, string accessType)
-		{
-			Regex removeNonAlphaNumeric = new Regex("[^a-zA-Z0-9äöü -]");
-			
-			responseCollection = new ObservableCollection<ResponseObjectModel>();
-			//responseList = new ObservableCollection<string>(new String[] {"N/A"});
-			TransponderModel = new TransponderModel(removeNonAlphaNumeric.Replace(transponderName,string.Empty).Trim(),
-			                                        removeNonAlphaNumeric.Replace(transponderPHI, string.Empty).Trim(),
-			                                        new LockModel(
-			                                        	removeNonAlphaNumeric.Replace(lockPHI, string.Empty).Trim(),
-			                                        	removeNonAlphaNumeric.Replace(lockName, string.Empty).Trim()
-			                                        ));
-			
-			TransponderModel.SelectedTransponderTriggerType = accessType;
-			//selectedResponse = responseList[0];
-			
-			EventName = eventName; EventType = eventType;
-			
-			_eventType=eventType;
-			_eventName=eventName;
-			
-			switch(eventType)
-			{
-				case "UnlockingEvent":
-					HasConfiguration = false;
-					IsDynamicEvent = true;
-					break;
-			}
-		}
-		
-		/// <summary>
-		/// Constructor for DoorMonitoring Event Model
-		/// </summary>
-		/// <param name="eventName"></param>
-		/// <param name="eventType"></param>
-		/// <param name="lockingPlanName"></param>
-		/// <param name="lockName"></param>
-		/// <param name="sID"></param>
-		/// <param name="lockPHI"></param>
-		public EventObjectModel(string eventName, string eventType, string lockingPlanName, string lockName, int sID, string lockPHI)
-		{
-			Regex removeNonAlphaNumeric = new Regex("[^a-zA-Z0-9äöü -]");
-			
-			responseCollection = new ObservableCollection<ResponseObjectModel>();
-			//responseList = new ObservableCollection<string>(new String[] {"N/A"});
-			TransponderModel = new TransponderModel("$dont care",
-			                                        "$dont care",
-			                                        new LockModel(
-			                                        	removeNonAlphaNumeric.Replace(lockPHI, string.Empty).Trim(),
-			                                        	removeNonAlphaNumeric.Replace(lockName, string.Empty).Trim(),
-			                                        	eventType
-			                                        ));
-			
-			//selectedResponse = responseList[0];
-			
-			EventName = eventName; EventType = eventType;
-			
-			_eventType=eventType;
-			_eventName=eventName;
-			
-			switch(eventType)
-			{
-				case "UnlockingEvent":
-					HasConfiguration = false;
-					IsDynamicEvent = true;
-					break;
-					
-				case "InputEvent":
-					HasConfiguration = false;
-					IsDynamicEvent = true;
-					break;
-					
-				case "DoorHasBeenOpened":
-				case "DoorStaysOpenTooLong":
-				case "DoorHasBeenClosed":
-				case "DoorHasBeenLocked":
-				case "DoorHasBeenSecured":
-				case "DoorHasBeenManipulated":
-				case "DoorSensorError":
-				case "DoorHasBeenClosedAfterTooLongOpened":
-					HasConfiguration = false;
-					IsDynamicEvent = true;
-					break;
-			}
-		}
-		
-		/// <summary>
-		/// Constructor to create Input Event Model
-		/// </summary>
-		/// <param name="eventName"></param>
-		/// <param name="eventType"></param>
-		/// <param name="addr"></param>
-		/// <param name="inputNumber"></param>
-		/// <param name="edgeType"></param>
-		public EventObjectModel(string eventName, string eventType, string addr, string inputNumber, string edgeType)
-		{
-			InputModel = new InputModel(inputNumber, edgeType, addr);
-			EventName = eventName;
-			EventType = eventType;
-		}
+            EventObjectID = new Random().Next();
+        }
 
-		#region public properties
-		
-		/// <summary>
-		/// Auto Property 'TransponderModel'
-		/// usage:
-		/// 1. injecting nessassary 'dont care' flags into live events to make 'equals' work
-		/// </summary>
-		public TransponderModel TransponderModel { get; set; }
-		
-		/// <summary>
-		/// Auto Property 'InputModel'
-		/// usage:
-		/// 1. injecting nessassary 'dont care' flags into live events to make 'equals' work
-		/// </summary>
-		public InputModel InputModel { get; set; }
-		
-		#endregion
-		
-		#region Event Related Properties
-		
-		/// <summary>
-		/// 
-		/// </summary>
-		public int EventObjectID
-		{
-			get; set;
-		}
-		
-		private bool _hasConfiguration;
-		public bool HasConfiguration
-		{
-			get { return _hasConfiguration; }
-			set { _hasConfiguration = value; }
-		}
-		
-		/// <summary>
-		/// 
-		/// </summary>
-		public bool IsDynamicEvent { get; set; }
-		
-		/// <summary>
-		/// 
-		/// </summary>
-		public bool IsSelected
-		{
-			get { return isSelected; }
-			set {
-				isSelected = value;
-				RaisePropertyChanged("IsSelected");
-			}
-		} private bool isSelected;
-		
-		private bool _isEnabled;
-		public bool IsEnabled
-		{
-			get { return _isEnabled; }
-			set { _isEnabled = value;
-				RaisePropertyChanged("IsEnabled");
-			}
-		}
-		
-		private string _eventName;
-		public string EventName
+        /// <summary>
+        /// Constructor for GenericPipe Event Model
+        /// </summary>
+        /// <param name="eventName"></param>
+        /// <param name="eventType"></param>
+        /// <param name="pipeMsg"></param>
+        public EventObjectModel(string eventName, string eventType, string[] pipeMsg)
+        {
+            responseCollection = new ObservableCollection<ResponseObjectModel>();
+
+            Name = eventName; Type = eventType;
+
+            _eventType = eventType;
+            _eventName = eventName;
+
+            PipeVars = pipeMsg;
+
+            IsDynamicEvent = true;
+        }
+
+
+        /// <summary>
+        /// Constructor for Unlocking Event Model
+        /// </summary>
+        /// <param name="eventName"></param>
+        /// <param name="eventType"></param>
+        /// <param name="lockingPlanName"></param>
+        /// <param name="transponderName"></param>
+        /// <param name="lockName"></param>
+        /// <param name="sID"></param>
+        /// <param name="transponderPHI"></param>
+        /// <param name="lockPHI"></param>
+        public EventObjectModel(string eventName, string eventType, string lockingPlanName, string transponderName, string lockName, int sID, string transponderPHI, string lockPHI, string accessType)
+        {
+            Regex removeNonAlphaNumeric = new Regex("[^a-zA-Z0-9äöü -]");
+
+            responseCollection = new ObservableCollection<ResponseObjectModel>();
+            //responseList = new ObservableCollection<string>(new String[] {"N/A"});
+            TransponderModel = new TransponderModel(removeNonAlphaNumeric.Replace(transponderName, string.Empty).Trim(),
+                                                    removeNonAlphaNumeric.Replace(transponderPHI, string.Empty).Trim(),
+                                                    new LockModel(
+                                                        removeNonAlphaNumeric.Replace(lockPHI, string.Empty).Trim(),
+                                                        removeNonAlphaNumeric.Replace(lockName, string.Empty).Trim()
+                                                    ));
+
+            TransponderModel.SelectedTransponderTriggerType = accessType;
+            //selectedResponse = responseList[0];
+
+            Name = eventName; Type = eventType;
+
+            _eventType = eventType;
+            _eventName = eventName;
+
+            switch (eventType)
+            {
+                case "UnlockingEvent":
+                    HasConfiguration = false;
+                    IsDynamicEvent = true;
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Constructor for DoorMonitoring Event Model
+        /// </summary>
+        /// <param name="eventName"></param>
+        /// <param name="eventType"></param>
+        /// <param name="lockingPlanName"></param>
+        /// <param name="lockName"></param>
+        /// <param name="sID"></param>
+        /// <param name="lockPHI"></param>
+        public EventObjectModel(string eventName, string eventType, string lockingPlanName, string lockName, int sID, string lockPHI)
+        {
+            Regex removeNonAlphaNumeric = new Regex("[^a-zA-Z0-9äöü -]");
+
+            responseCollection = new ObservableCollection<ResponseObjectModel>();
+            //responseList = new ObservableCollection<string>(new String[] {"N/A"});
+            TransponderModel = new TransponderModel("$dont care",
+                                                    "$dont care",
+                                                    new LockModel(
+                                                        removeNonAlphaNumeric.Replace(lockPHI, string.Empty).Trim(),
+                                                        removeNonAlphaNumeric.Replace(lockName, string.Empty).Trim(),
+                                                        eventType
+                                                    ));
+
+            //selectedResponse = responseList[0];
+
+            Name = eventName; Type = eventType;
+
+            _eventType = eventType;
+            _eventName = eventName;
+
+            switch (eventType)
+            {
+                case "UnlockingEvent":
+                    HasConfiguration = false;
+                    IsDynamicEvent = true;
+                    break;
+
+                case "InputEvent":
+                    HasConfiguration = false;
+                    IsDynamicEvent = true;
+                    break;
+
+                case "DoorHasBeenOpened":
+                case "DoorStaysOpenTooLong":
+                case "DoorHasBeenClosed":
+                case "DoorHasBeenLocked":
+                case "DoorHasBeenSecured":
+                case "DoorHasBeenManipulated":
+                case "DoorSensorError":
+                case "DoorHasBeenClosedAfterTooLongOpened":
+                    HasConfiguration = false;
+                    IsDynamicEvent = true;
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Constructor to Create Input Event Model
+        /// </summary>
+        /// <param name="eventName"></param>
+        /// <param name="eventType"></param>
+        /// <param name="addr"></param>
+        /// <param name="inputNumber"></param>
+        /// <param name="edgeType"></param>
+        public EventObjectModel(string eventName, string eventType, string addr, string inputNumber, string edgeType)
+        {
+            InputModel = new InputModel(inputNumber, edgeType, addr);
+            Name = eventName;
+            Type = eventType;
+        }
+
+        #region public properties
+
+        /// <summary>
+        /// Auto Property 'TransponderModel'
+        /// usage:
+        /// 1. injecting nessassary 'dont care' flags into live events to make 'equals' work
+        /// </summary>
+        public TransponderModel TransponderModel { get; set; }
+
+        /// <summary>
+        /// Auto Property 'InputModel'
+        /// usage:
+        /// 1. injecting nessassary 'dont care' flags into live events to make 'equals' work
+        /// </summary>
+        public InputModel InputModel { get; set; }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public RunAppModel AppModel { get; set; }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public Scheduler Scheduler
+        {
+            get; set;
+        }
+        #endregion
+
+        #region Event Related Properties
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public int EventObjectID
+        {
+            get; set;
+        }
+
+        private bool _hasConfiguration;
+        public bool HasConfiguration
+        {
+            get { return _hasConfiguration; }
+            set { _hasConfiguration = value; }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public bool IsDynamicEvent { get; set; }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public bool IsSelected
+        {
+            get { return isSelected; }
+            set {
+                isSelected = value;
+                RaisePropertyChanged("IsSelected");
+            }
+        } private bool isSelected;
+
+        private bool _isEnabled;
+        public bool IsEnabled
+        {
+            get { return _isEnabled; }
+            set { _isEnabled = value;
+                RaisePropertyChanged("IsEnabled");
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public string[] PipeVars
+        {
+            get; set;
+        }
+                
+        private string _eventName;
+		public string Name
 		{
 			get { return _eventName;}
 			set { _eventName = value;
-				RaisePropertyChanged("EventName");
+				RaisePropertyChanged("Name");
 			}
 		}
 
 		private string _eventDescription;
-		public string EventDescription
+		public string Description
 		{
 			get { return _eventDescription;}
 			set { _eventDescription = value;
-				RaisePropertyChanged("EventDescription");
+				RaisePropertyChanged("Description");
 			}
 		}
 		
 		private string _eventType;
-		public string EventType
+		public string Type
 		{
 			get { return _eventType; }
 			set { _eventType = value;
-				RaisePropertyChanged("EventType");
+				RaisePropertyChanged("Type");
 			}
 		}
 		
@@ -262,7 +301,7 @@ namespace EventMessenger.EventObjects
 
 		#endregion
 		
-		#region eyualitycomparer member implementations
+		#region equalitycomparer member implementations
 		
 		/// <summary>
 		/// Provides a Method to Compare Instantiated EventObjectModels with Different ones from a static List
@@ -276,7 +315,7 @@ namespace EventMessenger.EventObjects
 			
 			EventObjectModel tempEventObject = (obj as EventObjectModel);
 			
-			switch(tempEventObject.EventType)
+			switch(tempEventObject.Type)
 			{
 				case "UnlockingEvent":
 					
@@ -351,7 +390,7 @@ namespace EventMessenger.EventObjects
 					else
 					{
 						
-						if(EventName == tempEventObject.EventName && EventDescription == tempEventObject.EventDescription && EventType == tempEventObject.EventType)
+						if(Name == tempEventObject.Name && Description == tempEventObject.Description && Type == tempEventObject.Type)
 							return true;
 						return false;
 					}
@@ -418,7 +457,7 @@ namespace EventMessenger.EventObjects
 					else
 					{
 						
-						if(EventName == tempEventObject.EventName && EventDescription == tempEventObject.EventDescription && EventType == tempEventObject.EventType)
+						if(Name == tempEventObject.Name && Description == tempEventObject.Description && Type == tempEventObject.Type)
 							return true;
 						return false;
 					}

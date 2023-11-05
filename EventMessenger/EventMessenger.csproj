@@ -8,7 +8,7 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>EventMessenger</RootNamespace>
     <AssemblyName>EventMessenger</AssemblyName>
-    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <NoWin32Manifest>False</NoWin32Manifest>
     <AllowUnsafeBlocks>False</AllowUnsafeBlocks>
@@ -23,6 +23,24 @@
     <ApplicationIcon>Resources\logo.ico</ApplicationIcon>
     <RunCodeAnalysis>False</RunCodeAnalysis>
     <SourceAnalysisOverrideSettingsFile>C:\Users\rotts\AppData\Roaming\ICSharpCode\SharpDevelop5\Settings.SourceAnalysis</SourceAnalysisOverrideSettingsFile>
+    <TargetFrameworkProfile />
+    <IsWebBootstrapper>false</IsWebBootstrapper>
+    <PublishUrl>publish\</PublishUrl>
+    <Install>true</Install>
+    <InstallFrom>Disk</InstallFrom>
+    <UpdateEnabled>false</UpdateEnabled>
+    <UpdateMode>Foreground</UpdateMode>
+    <UpdateInterval>7</UpdateInterval>
+    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
+    <UpdatePeriodically>false</UpdatePeriodically>
+    <UpdateRequired>false</UpdateRequired>
+    <MapFileExtensions>true</MapFileExtensions>
+    <ApplicationRevision>0</ApplicationRevision>
+    <ApplicationVersion>0.2.0.%2a</ApplicationVersion>
+    <UseApplicationTrust>false</UseApplicationTrust>
+    <BootstrapperEnabled>true</BootstrapperEnabled>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Platform)' == 'AnyCPU' ">
     <PlatformTarget>x86</PlatformTarget>
@@ -53,6 +71,12 @@
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Platform)' == 'x64' " />
   <PropertyGroup Condition=" '$(Platform)' == 'AnyCPU' " />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="antlr.runtime">
       <HintPath>3rdParty\Itinerary\Expl.Itinerary.Parser\lib\antlr.runtime.dll</HintPath>
@@ -69,20 +93,23 @@
     <Reference Include="Common.Logging">
       <HintPath>3rdParty\Itinerary\Expl.Itinerary.Quartz\lib\Common.Logging.dll</HintPath>
     </Reference>
-    <Reference Include="DotNetZip">
-      <HintPath>..\packages\DotNetZip.1.10.1\lib\net20\DotNetZip.dll</HintPath>
+    <Reference Include="CommonServiceLocator, Version=2.0.5.0, Culture=neutral, PublicKeyToken=489b6accfaf20ef0, processorArchitecture=MSIL">
+      <HintPath>..\packages\CommonServiceLocator.2.0.5\lib\net45\CommonServiceLocator.dll</HintPath>
     </Reference>
-    <Reference Include="GalaSoft.MvvmLight">
-      <HintPath>packages\MvvmLightLibs.5.3.0.0\lib\net45\GalaSoft.MvvmLight.dll</HintPath>
+    <Reference Include="DotNetZip, Version=1.16.0.0, Culture=neutral, PublicKeyToken=6583c7c814667745, processorArchitecture=MSIL">
+      <HintPath>..\packages\DotNetZip.1.16.0\lib\net40\DotNetZip.dll</HintPath>
     </Reference>
-    <Reference Include="GalaSoft.MvvmLight.Extras">
-      <HintPath>packages\MvvmLightLibs.5.3.0.0\lib\net45\GalaSoft.MvvmLight.Extras.dll</HintPath>
+    <Reference Include="GalaSoft.MvvmLight, Version=5.4.1.0, Culture=neutral, PublicKeyToken=e7570ab207bcb616, processorArchitecture=MSIL">
+      <HintPath>..\packages\MvvmLightLibs.5.4.1.1\lib\net45\GalaSoft.MvvmLight.dll</HintPath>
     </Reference>
-    <Reference Include="GalaSoft.MvvmLight.Platform">
-      <HintPath>packages\MvvmLightLibs.5.3.0.0\lib\net45\GalaSoft.MvvmLight.Platform.dll</HintPath>
+    <Reference Include="GalaSoft.MvvmLight.Extras, Version=5.4.1.0, Culture=neutral, PublicKeyToken=669f0b5e8f868abf, processorArchitecture=MSIL">
+      <HintPath>..\packages\MvvmLightLibs.5.4.1.1\lib\net45\GalaSoft.MvvmLight.Extras.dll</HintPath>
     </Reference>
-    <Reference Include="Hardcodet.Wpf.TaskbarNotification">
-      <HintPath>packages\Hardcodet.NotifyIcon.Wpf.1.0.8\lib\net451\Hardcodet.Wpf.TaskbarNotification.dll</HintPath>
+    <Reference Include="GalaSoft.MvvmLight.Platform, Version=5.4.1.0, Culture=neutral, PublicKeyToken=5f873c45e98af8a1, processorArchitecture=MSIL">
+      <HintPath>..\packages\MvvmLightLibs.5.4.1.1\lib\net45\GalaSoft.MvvmLight.Platform.dll</HintPath>
+    </Reference>
+    <Reference Include="Hardcodet.NotifyIcon.Wpf, Version=1.1.0.0, Culture=neutral, PublicKeyToken=682384a853a08aad, processorArchitecture=MSIL">
+      <HintPath>..\packages\Hardcodet.NotifyIcon.Wpf.1.1.0\lib\net472\Hardcodet.NotifyIcon.Wpf.dll</HintPath>
     </Reference>
     <Reference Include="Knx.Bus.Common">
       <HintPath>packages\Falcon\Knx.Bus.Common.dll</HintPath>
@@ -99,15 +126,24 @@
     <Reference Include="log4net">
       <HintPath>packages\Falcon\log4net.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.7.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.CSharp">
       <RequiredTargetFramework>4.0</RequiredTargetFramework>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection, Version=7.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.7.0.0\lib\net462\Microsoft.Extensions.DependencyInjection.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=7.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.Abstractions.7.0.0\lib\net462\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Practices.ServiceLocation">
       <HintPath>packages\CommonServiceLocator.1.3\lib\portable-net4+sl5+netcore45+wpa81+wp8\Microsoft.Practices.ServiceLocation.dll</HintPath>
     </Reference>
     <Reference Include="mscorlib" />
-    <Reference Include="Newtonsoft.Json">
-      <HintPath>packages\Newtonsoft.Json.9.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="PresentationCore">
       <RequiredTargetFramework>3.0</RequiredTargetFramework>
@@ -122,6 +158,13 @@
       <HintPath>3rdParty\Itinerary\Expl.Itinerary.Parser\lib\StringTemplate.dll</HintPath>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.Annotations, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.ComponentModel.Annotations.5.0.0\lib\net461\System.ComponentModel.Annotations.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core">
       <RequiredTargetFramework>3.5</RequiredTargetFramework>
     </Reference>
@@ -131,18 +174,31 @@
     </Reference>
     <Reference Include="System.Drawing" />
     <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
+    </Reference>
     <Reference Include="System.Net.Http" />
-    <Reference Include="System.Net.Http.Formatting">
-      <HintPath>packages\Microsoft.AspNet.WebApi.Client.5.2.3\lib\net45\System.Net.Http.Formatting.dll</HintPath>
+    <Reference Include="System.Net.Http.Formatting, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.7\lib\net45\System.Net.Http.Formatting.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.6.0.0\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
     </Reference>
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
     <Reference Include="System.Text.Encoding" />
     <Reference Include="System.Threading" />
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
     <Reference Include="System.Threading.Timer" />
     <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Windows.Interactivity">
-      <HintPath>packages\MvvmLightLibs.5.3.0.0\lib\net45\System.Windows.Interactivity.dll</HintPath>
+    <Reference Include="System.Windows.Interactivity, Version=4.5.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\MvvmLightLibs.5.4.1.1\lib\net45\System.Windows.Interactivity.dll</HintPath>
     </Reference>
     <Reference Include="System.Xaml">
       <RequiredTargetFramework>4.0</RequiredTargetFramework>
@@ -151,8 +207,8 @@
     <Reference Include="System.Xml.Linq">
       <RequiredTargetFramework>3.5</RequiredTargetFramework>
     </Reference>
-    <Reference Include="Telegram.Bot">
-      <HintPath>packages\Telegram.Bot.10.4.0\lib\net45\Telegram.Bot.dll</HintPath>
+    <Reference Include="Telegram.Bot, Version=16.0.2.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Telegram.Bot.16.0.2\lib\net45\Telegram.Bot.dll</HintPath>
     </Reference>
     <Reference Include="WindowsBase">
       <RequiredTargetFramework>3.0</RequiredTargetFramework>
@@ -186,6 +242,7 @@
     <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Primitive\OneTimeSchedule.cs" />
     <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Primitive\VoidSchedule.cs" />
     <Compile Include="3rdParty\Presenters\SaveFileDialogPresenter.cs" />
+    <Compile Include="3rdParty\ProcessAsyncHelper.cs" />
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
     </Compile>
@@ -206,6 +263,7 @@
     <Compile Include="DataAccessLayer\ResourceLoader.cs" />
     <Compile Include="DataAccessLayer\Security.cs" />
     <Compile Include="DataAccessLayer\SettingsReaderWriter.cs" />
+    <Compile Include="Model\EventAndTaskHandler.cs" />
     <Compile Include="Model\EventObjects\EventObjectHandler.cs" />
     <Compile Include="Model\EventObjects\EventObjectModel.cs" />
     <Compile Include="Model\InputModel.cs" />
@@ -213,15 +271,17 @@
     <Compile Include="Model\ResponseObjects\EMailResponseObjectModel.cs" />
     <Compile Include="Model\ResponseObjects\KMTronicModel.cs" />
     <Compile Include="Model\ResponseObjects\KNXResponseObjectModel.cs" />
-    <Compile Include="Model\ResponseObjects\Period.cs" />
+    <Compile Include="Model\Period.cs" />
     <Compile Include="Model\ResponseObjects\RelayContact.cs" />
     <Compile Include="Model\ResponseObjects\ResponseObjectModel.cs" />
-    <Compile Include="Model\ResponseObjects\Scheduler.cs" />
+    <Compile Include="Model\Scheduler.cs" />
     <Compile Include="Model\ResponseObjects\TelegramBotObjectModel.cs" />
-    <Compile Include="Model\ResponseObjects\TelegramMessageObjectModel.cs" />
+    <Compile Include="Model\TaskObjects\TaskObjectHandler.cs" />
+    <Compile Include="Model\TaskObjects\TaskObjectModel.cs" />
     <Compile Include="Model\TransponderModel.cs" />
     <Compile Include="3rdParty\Presenters\MessageBoxPresenter.cs" />
     <Compile Include="3rdParty\Presenters\OpenFileDialogPresenter.cs" />
+    <Compile Include="Model\ResponseObjects\RunAppModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Properties\WPFAssemblyInfo.cs" />
     <Compile Include="3rdParty\RedCell\RedCell.Diagnostics.Update\Log.cs" />
@@ -230,10 +290,14 @@
     <Compile Include="3rdParty\RedCell\RedCell.Diagnostics.Update\Updater.cs" />
     <Compile Include="3rdParty\RedCell\RedCell.Net\Fetch.cs" />
     <Compile Include="3rdParty\RedCell\RedCell.Net\FetchStream.cs" />
+    <Compile Include="Service\TelegramBotService.cs" />
     <Compile Include="ViewModel\CustomDialogViewModel.cs" />
     <Compile Include="ViewModel\EventConfigurationDialogDoorMonEventViewModel.cs" />
     <Compile Include="ViewModel\EventConfigurationDialogInputEventViewModel.cs" />
+    <Compile Include="ViewModel\EventConfigurationDialogTimedEventViewModel.cs" />
     <Compile Include="ViewModel\EventConfigurationDialogUnlockingEventViewModel.cs" />
+    <Compile Include="ViewModel\ResponseConfigurationDialogRunAppResponseViewModel.cs" />
+    <Compile Include="ViewModel\TaskEditorDialogViewModel.cs" />
     <Compile Include="ViewModel\EventEditorDialogViewModel.cs" />
     <Compile Include="ViewModel\MainWindowViewModel.cs" />
     <Compile Include="ViewModel\MessageBoxViewModel.cs" />
@@ -242,8 +306,8 @@
     <Compile Include="ViewModel\ResponseConfigurationDialogEmailResponseSMTPSettingsViewModel.cs" />
     <Compile Include="ViewModel\ResponseConfigurationDialogKMTronicDeviceConfigurationViewModel.cs" />
     <Compile Include="ViewModel\ResponseConfigurationDialogKMTronicDeviceWebRelayConfigurationDialogViewModel.cs" />
-    <Compile Include="ViewModel\ResponseConfigurationDialogTelegramBotConfigurationDialogViewModel.cs" />
-    <Compile Include="ViewModel\ResponseConfigurationDialogTelegramMessageResponseViewModel.cs" />
+    <Compile Include="ViewModel\RespConfDlgTelegramBotConnVM.cs" />
+    <Compile Include="ViewModel\RespConfDlgTelegramBotVM.cs" />
     <Compile Include="ViewModel\ResponseEditorDialogViewModel.cs" />
     <Compile Include="ViewModel\SaveFileDialogViewModel.cs" />
     <Compile Include="ViewModel\ScheduleConfigurationDialogViewModel.cs" />
@@ -260,6 +324,15 @@
     </Compile>
     <Compile Include="View\EventConfigurationDialogInputEvent.xaml.cs">
       <DependentUpon>EventConfigurationDialogInputEvent.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\TaskEditorDialog.xaml.cs">
+      <DependentUpon>TaskEditorDialog.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\TaskEditorDialogDataGrid.xaml.cs">
+      <DependentUpon>TaskEditorDialogDataGrid.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\TaskConfigurationDialogTimedTask.xaml.cs">
+      <DependentUpon>TaskConfigurationDialogTimedTask.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\EventConfigurationDialogUnlockingEvent.xaml.cs">
       <DependentUpon>EventConfigurationDialogUnlockingEvent.xaml</DependentUpon>
@@ -298,6 +371,9 @@
     <Compile Include="View\ResponseConfigurationDialogTelegramBotConfigurationDialog.xaml.cs">
       <DependentUpon>ResponseConfigurationDialogTelegramBotConfigurationDialog.xaml</DependentUpon>
       <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="View\ResponseConfigurationDialogRunAppResponse.xaml.cs">
+      <DependentUpon>ResponseConfigurationDialogRunAppResponse.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\ResponseConfigurationDialogTelegramMessageResponse.xaml.cs">
       <DependentUpon>ResponseConfigurationDialogTelegramMessageResponse.xaml</DependentUpon>
@@ -338,24 +414,16 @@
     <Resource Include="Resources\logo.ico" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="3rdParty\Itinerary" />
-    <Folder Include="3rdParty\Itinerary\Expl.Itinerary" />
-    <Folder Include="3rdParty\Itinerary\Expl.Itinerary.Parser" />
-    <Folder Include="3rdParty\Itinerary\Expl.Itinerary.Parser\ANTLR" />
-    <Folder Include="3rdParty\Itinerary\Expl.Itinerary.Parser\lib" />
-    <Folder Include="3rdParty\Itinerary\Expl.Itinerary\Auxiliary" />
-    <Folder Include="3rdParty\Itinerary\Expl.Itinerary\Common" />
-    <Folder Include="3rdParty\Itinerary\Expl.Itinerary\Schedule" />
-    <Folder Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Composite" />
-    <Folder Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Filter" />
-    <Folder Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Primitive" />
-    <Folder Include="DataAccessLayer" />
-    <Folder Include="Model" />
-    <Folder Include="Model\EventObjects" />
-    <Folder Include="Model\ResponseObjects" />
-    <Folder Include="Resources" />
-    <Folder Include="View" />
-    <Folder Include="ViewModel" />
+    <BootstrapperPackage Include=".NETFramework,Version=v4.7.2">
+      <Visible>False</Visible>
+      <ProductName>Microsoft .NET Framework 4.7.2 %28x86 und x64%29</ProductName>
+      <Install>true</Install>
+    </BootstrapperPackage>
+    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">
+      <Visible>False</Visible>
+      <ProductName>.NET Framework 3.5 SP1</ProductName>
+      <Install>false</Install>
+    </BootstrapperPackage>
   </ItemGroup>
   <ItemGroup>
     <ApplicationDefinition Include="App.xaml" />
@@ -363,6 +431,16 @@
     <Page Include="View\EventConfigurationDialogDoorMonEvent.xaml" />
     <Page Include="View\EventConfigurationDialogDoorMonEventDataGrid.xaml" />
     <Page Include="View\EventConfigurationDialogInputEvent.xaml" />
+    <Page Include="View\TaskEditorDialog.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\TaskEditorDialogDataGrid.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\TaskConfigurationDialogTimedTask.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="View\EventConfigurationDialogUnlockingEvent.xaml" />
     <Page Include="View\EventConfigurationDialogUnlockingEventLockListDataGrid.xaml" />
     <Page Include="View\EventEditorDialog.xaml" />
@@ -375,6 +453,9 @@
     <Page Include="View\ResponseConfigurationDialogKMTronicDeviceConfigurationDataGrid.xaml" />
     <Page Include="View\ResponseConfigurationDialogKMTronicDeviceWebRelayContactConfiguration.xaml" />
     <Page Include="View\ResponseConfigurationDialogTelegramBotConfigurationDialog.xaml" />
+    <Page Include="View\ResponseConfigurationDialogRunAppResponse.xaml">
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="View\ResponseConfigurationDialogTelegramMessageResponse.xaml" />
     <Page Include="View\ResponseEditorDialog.xaml" />
     <Page Include="View\ResponseEditorDialogDataGrid.xaml" />
@@ -382,8 +463,13 @@
     <Page Include="View\ScheduleConfigurationDataGrid.xaml" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Resources\Manifest.de.resx" />
-    <EmbeddedResource Include="Resources\Manifest.en.resx" />
+    <EmbeddedResource Include="Resources\Manifest.de.resx">
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Manifest.en.resx">
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -90,7 +90,7 @@ namespace EventMessenger.Model.ResponseObjects
 		
 		public string UserName
 		{
-			get { return SMTPCredentials.UserName; }
+			get { return SMTPCredentials?.UserName; }
 			set {
 				if(SMTPCredentials != null)
 					SMTPCredentials.UserName = value;
@@ -105,7 +105,7 @@ namespace EventMessenger.Model.ResponseObjects
 		
 		public string Password
 		{
-			get { return Security.SimpleEncryptWithPassword(SMTPCredentials.Password, "1q2w3e4r5t6z7u"); }
+			get { return Security.SimpleEncryptWithPassword(SMTPCredentials?.Password ?? "0x0", "1q2w3e4r5t6z7u"); }
 			set {
 				SecureString pwd = new SecureString();
 				
@@ -274,7 +274,7 @@ namespace EventMessenger.Model.ResponseObjects
 			
 			catch(Exception e)
 			{
-					LogWriter.CreateLogEntry(string.Format("{0}; {1}; {2}",DateTime.Now, e.Message, e.InnerException.Message));
+					LogWriter.CreateLogEntry(string.Format("{0}; {1}; {2}",DateTime.Now, e?.Message, e?.InnerException?.Message));
 			}
 		}
 	}

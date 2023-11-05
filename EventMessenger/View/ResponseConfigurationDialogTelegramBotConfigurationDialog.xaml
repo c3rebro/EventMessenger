@@ -11,8 +11,7 @@
 	
 	Title="EventMessenger.View"
 	WindowStartupLocation="CenterOwner"
-	Height="187"
-	Width="470">
+	SizeToContent="WidthAndHeight">
 	
 	<Window.Resources>
 		<local:ResourceLoader
@@ -51,7 +50,7 @@
 				Content="{Binding LocalizationResourceSet,
 				Converter={StaticResource Localization},
 				ConverterParameter='buttonResponseEditorConfigDialogTelegramBotDialogConnect' }"
-				Command="{Binding ConnectToBot}"
+				Command="{Binding ConnectCommand}"
 				Height="23"
 				Grid.Column="0"
 				Grid.Row="0"

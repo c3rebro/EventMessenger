@@ -1,5 +1,23 @@
 // event_cmd.cpp : Defines the entry point for the application.
-//
+/*
+
+DEMO Strings send by System3060:
+
+"event_cmd.exe 1;"+
+			"9;"+
+			"2017.02.20-19:11:30;"+
+			"0x0000;"+
+			"009P7BL;"+
+			"9229;"+
+			"3200;"+
+			"0;"+
+			"\"Event Test\";"+
+			"\"Tuerbezeichnung / 009P7BL\";"+
+			"\"Nachname Vorname / 01UHE7N\";\n\n"
+
+"event_cmd.exe 1;9;2017.02.20-19:11:30;0x0000;009P7BL;9229;3200;0;\"Event Test\";\"Tuerbezeichnung / 009P7BL\";\"Nachname Vorname / 01UHE7N\";\n\n"
+
+*/
 
 #include "StdAfx.h"
 #include <string>
@@ -28,8 +46,8 @@ TCHAR  chBuf[BUFSIZE];
 BOOL   fSuccess = FALSE;
 DWORD  cbRead, cbToWrite, cbToRead, cbWritten, dwMode;
 
-bool  ConnectToPipeServer(String serverName);
-bool SendMessageToPipeServer(String msgToSend);
+bool ConnectToPipeServer(CString serverName);
+bool SendMessageToPipeServer(CString msgToSend);
 
 
 CString GetModPath()
@@ -52,7 +70,7 @@ CString GetModPath()
 
 int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
                      _In_opt_ HINSTANCE hPrevInstance,
-                     _In_ LPWSTR     lpCmdLine,
+                     _In_ LPWSTR      lpCmdLine,
                      _In_ int       nCmdShow)
 {
 
@@ -63,7 +81,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 	freopen("CONOUT$", "w", stderr);
 #endif
 
-	String cmdLineArg(lpCmdLine);
+	CString cmdLineArg(lpCmdLine);
 
 #ifdef DEBUG
 	//wcout << cmdLineArg << '\n';
@@ -74,14 +92,15 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
 	CString param[100];
 	
-	int i = cmdLineArg.find(_T(";"));
+	int i = cmdLineArg.Find(_T(";"));
 	int i_prev = -1;
 	int j = 0;
 	while(i>=0)
 	{
-		param[j++] = cmdLineArg.substr(i_prev+1, i-i_prev-1).c_str();
+		String t(cmdLineArg);	
+		param[j++] = t.substr(i_prev+1, i-i_prev-1).c_str();
 		i_prev = i;
-		i = cmdLineArg.find(_T(";"), i+1);
+		i = cmdLineArg.Find(_T(";"), i+1);
 	}
 	int version = _ttoi(param[0]);
 	int eventId = _ttoi(param[1]);
@@ -98,12 +117,12 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 	CString outFile = GetModPath() + _T("event_cmd_exe.txt");
 	try
 	{
-		if (ConnectToPipeServer(L"EA2pipe"))		// only create a logfile if PipeServer is not listening 
+		if (ConnectToPipeServer("EA2pipe"))		// only create a logfile if PipeServer is not listening 
 		{
 			CStdioFile ioFile(outFile, CFile::modeCreate | CFile::modeNoTruncate | CFile::modeWrite);
 			ioFile.SeekToEnd();
 			ioFile.WriteString(CString("ERROR: PIPE SERVER TIMEOUT") + _T("\n"));
-			ioFile.WriteString(CString("event_cmd.exe ") + cmdLineArg.c_str() + _T("\n"));
+			ioFile.WriteString(CString("event_cmd.exe ") + cmdLineArg + _T("\n"));
 
 			CString msg;
 			if (version != 1)
@@ -215,7 +234,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 		}
 		else
 		{			
-			SendMessageToPipeServer(cmdLineArg);
+			SendMessageToPipeServer(LPCSTR((cmdLineArg += '\r')));
 		}
 
 	}
@@ -226,18 +245,18 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 	return 0;
 }
 
-bool ConnectToPipeServer(String serverName)
+bool ConnectToPipeServer(CString serverName)
 {
 	try {
-		String buildlpszPipeName = L"\\\\.\\pipe\\";
-		buildlpszPipeName.append(serverName);
+		CString buildlpszPipeName = L"\\\\.\\pipe\\";
+		buildlpszPipeName += serverName;
 
-		LPCWSTR lpszPipename = buildlpszPipeName.c_str();
+		// LPCWSTR lpszPipename = buildlpszPipeName.c_str();
 
 		while (1)	// loop until break
 		{
 			hPipe = CreateFile(
-				lpszPipename,   // pipe name 
+				buildlpszPipeName,   // pipe name 
 				GENERIC_READ |  // read and write access 
 				GENERIC_WRITE,
 				0,              // no sharing 
@@ -261,7 +280,7 @@ bool ConnectToPipeServer(String serverName)
 
 			// All pipe instances are busy, so wait for 20 seconds. 
 
-			if (!WaitNamedPipe(lpszPipename, 5000))
+			if (!WaitNamedPipe(buildlpszPipeName, 5000))
 			{
 				//_tprintf("Could not open pipe: 5 second wait timed out.");
 				throw("ERROR: Timeout");
@@ -276,15 +295,21 @@ bool ConnectToPipeServer(String serverName)
 	return false;
 }
 
-bool SendMessageToPipeServer(String msgToSend)
+std::string WStringToString(const std::wstring& s)
+{
+	std::string temp(s.length(), ' ');
+	std::copy(s.begin(), s.end(), temp.begin());
+	return temp;
+}
+
+bool SendMessageToPipeServer(CString msgToSend)
 {
 	try {
-
-		LPCWSTR lpszMessage = msgToSend.c_str();
-
 		// The pipe connected; change to byte-read mode. and get 2 byte token size
 
-		dwMode = PIPE_READMODE_BYTE;
+		dwMode = PIPE_READMODE_MESSAGE;
+		int i = 0, j = 0;
+
 		fSuccess = SetNamedPipeHandleState(
 			hPipe,    // pipe handle 
 			&dwMode,  // new pipe mode 
@@ -297,6 +322,7 @@ bool SendMessageToPipeServer(String msgToSend)
 			return true;
 		}
 
+		/*
 		do
 		{
 			// Read from the pipe. 
@@ -324,7 +350,7 @@ bool SendMessageToPipeServer(String msgToSend)
 				(unsigned char)(chBuf[1]));
 
 		} while (!fSuccess);  // repeat loop if ERROR_MORE_DATA 
-
+		*/
 							  // The pipe connected; change to message-read mode. 
 
 		dwMode = PIPE_READMODE_MESSAGE;
@@ -343,69 +369,67 @@ bool SendMessageToPipeServer(String msgToSend)
 		do
 		{
 			// Read from the pipe.
+			byte temp;
 
 			fSuccess = ReadFile(
 				hPipe,    // pipe handle 
-				chBuf,    // buffer to receive reply 
-				tokenSize,  // size of buffer 
+				&temp,    // buffer to receive reply 
+				1,  // size of buffer 
 				&cbRead,  // number of bytes read 
 				NULL);    // not overlapped 
 
-			TCHAR token[] = _T("6jEBb4uZ2yLmx39lDESGrhucp6WTUVJKbVdiqySOr4tanvDgGHrBM8OFEFKjDkHmLgTDqYyl0R57RIX0Y61HpjtTJhalzubI4UZhF07HydUckfxGrN5HOk2oLeH62SQj");
+			if (i % 2 != 0)
+			{
+				chBuf[j] = (char)temp;
+				j += 1;
+			}
 
 			if (!fSuccess && GetLastError() != ERROR_MORE_DATA)
 				break;
 
-			if (_tcscmp(chBuf, token))	// Send the message to the pipe server. 
+			i += 1;
+
+		} while (!fSuccess);  // repeat loop if ERROR_MORE_DATA 
+
+		TCHAR token[] = _T("6jEBb4uZ2yLmx39lDESGrhucp6WTUVJKbVdiqySOr4tanvDgGHrBM8OFEFKjDkHmLgTDqYyl0R57RIX0Y61HpjtTJhalzubI4UZhF07HydUckfxGrN5HOk2oLeH62SQj");
+
+		if (_tcscmp(chBuf, token))	// Send the message to the pipe server. 
+		{
+			cbToWrite = msgToSend.GetLength();
+
+			fSuccess = WriteFile(
+				hPipe,                  // pipe handle 
+				msgToSend,              // message 
+				cbToWrite,              // message length 
+				&cbWritten,             // bytes written 
+				NULL);                  // not overlapped 
+
+			if (!fSuccess)
 			{
-				cbToWrite = ((lstrlen(lpszMessage)) * sizeof(TCHAR));
-				//_tprintf(TEXT("Sending %d byte message: \"%s\"\n"), cbToWrite, lpvMessage);
-
-				chBuf[0] = cbToWrite & 255;
-				chBuf[1] = cbToWrite / 256;
-
-
-				fSuccess = WriteFile(
-					hPipe,                  // pipe handle 
-					chBuf,					// message 
-					4,						// message length 
-					&cbWritten,             // bytes written 
-					NULL);                  // not overlapped 
-
-
-				fSuccess = WriteFile(
-					hPipe,                  // pipe handle 
-					lpszMessage,             // message 
-					cbToWrite,              // message length 
-					&cbWritten,             // bytes written 
-					NULL);                  // not overlapped 
-
-				if (!fSuccess)
-				{
-					//_tprintf(TEXT("WriteFile to pipe failed. GLE=%d\n"), GetLastError());
-					return true;
-				}
+				_tprintf(TEXT("WriteFile to pipe failed. GLE=%d\n"), GetLastError());
+				return true;
+			}
 
 #ifdef DEBUG
-				//wcout << "\nMessage sent to server, receiving reply as follows:\n";
+			//wcout << "\nMessage sent to server, receiving reply as follows:\n";
 #endif
 
 
-				if (!fSuccess)
-				{
-					//_tprintf(TEXT("ReadFile from pipe failed. GLE=%d\n"), GetLastError());
-					return true;
-				}
-
-				//printf("\n<End of message, press ENTER to terminate connection and exit>");
-				//_getch();
-
-				//CloseHandle(hPipe);
+			if (!fSuccess)
+			{
+				//_tprintf(TEXT("ReadFile from pipe failed. GLE=%d\n"), GetLastError());
+				return true;
 			}
-			//_tprintf(TEXT("yep got you"));
 
-			//_tprintf(TEXT("\"%s\"\n"), chBuf);
-		} while (!fSuccess);  // repeat loop if ERROR_MORE_DATA 
+			//printf("\n<End of message, press ENTER to terminate connection and exit>");
+			//_getch();
+
+			//CloseHandle(hPipe);
+		}
+		//_tprintf(TEXT("yep got you"));
+
+		//_tprintf(TEXT("\"%s\"\n"), chBuf);
+		 
 	}
 	catch (...)
 	{

@@ -56,12 +56,12 @@ namespace EventMessenger.ViewModel
 		#endregion
 
 		#region constructors
-		public EventEditorDialogViewModel(ObservableCollection<EventObjectModel> _staticEvents, EventObjectModel _selectedItem)
+		public EventEditorDialogViewModel(ObservableCollection<object> _staticEvents, object _selectedItem)
 		{
 			resLoader = new ResourceLoader();
 			
 			ObjectModel = new EventObjectModel();
-			staticEvents = _staticEvents;
+			//staticEvents = 
 			
 			EventTypeComboBoxIsEnabled = false;
 
@@ -73,14 +73,14 @@ namespace EventMessenger.ViewModel
 			
 			if(_selectedItem != null)
 			{
-				SelectedDataGridItem = _selectedItem;
-				EventName = _selectedItem.EventName;
-				EventDescription = _selectedItem.EventDescription;
-				HasConfiguration = _selectedItem.HasConfiguration;
+				SelectedDataGridItem = _selectedItem as EventObjectModel;
+				EventName = (_selectedItem as EventObjectModel).Name;
+				EventDescription = (_selectedItem as EventObjectModel).Description;
+				HasConfiguration = (_selectedItem as EventObjectModel).HasConfiguration;
 				
 				using (var resMan = new ResourceLoader())
 				{
-					SelectedGeneralEventType = Enum.GetName(typeof(GeneralEventTypes), Enum.Parse(typeof(GeneralEventTypes), _selectedItem.EventType));
+					SelectedGeneralEventType = Enum.GetName(typeof(GeneralEventTypes), Enum.Parse(typeof(GeneralEventTypes), (_selectedItem as EventObjectModel).Type));
 				}
 			}
 
@@ -113,8 +113,8 @@ namespace EventMessenger.ViewModel
 			get {return eventName;}
 			set {
 				eventName = value;
-				objectModel.EventName = eventName;
-				RaisePropertyChanged("EventName");
+				objectModel.Name = eventName;
+				RaisePropertyChanged("Name");
 			}
 		}
 
@@ -124,8 +124,8 @@ namespace EventMessenger.ViewModel
 			get {return eventDescription;}
 			set {
 				eventDescription = value;
-				objectModel.EventDescription = eventDescription;
-				RaisePropertyChanged("EventDescription");
+				objectModel.Description = eventDescription;
+				RaisePropertyChanged("Description");
 			}
 		}
 		
@@ -147,8 +147,16 @@ namespace EventMessenger.ViewModel
 			get { return selectedGeneralEventType; }
 			set {
 				selectedGeneralEventType = value;
-				objectModel.EventType = selectedGeneralEventType;
-				RaisePropertyChanged("SelectedGeneralEventType");
+				objectModel.Type = selectedGeneralEventType;
+                if (selectedGeneralEventType == "GenericPipeEvent")
+                {
+                    HasConfiguration = true;
+                }
+                else
+                {
+                    HasConfiguration = false;
+                }
+				RaisePropertyChanged("SelectedGeneralTaskType");
 			}
 		}
 		
@@ -195,7 +203,7 @@ namespace EventMessenger.ViewModel
 		
 		#endregion
 		
-		#region commands
+		#region Commands
 		
 		/// <summary>
 		/// Command to open a new Dialogbox. Asking the user what event to setup.
@@ -205,14 +213,43 @@ namespace EventMessenger.ViewModel
 		{
 			switch(this.SelectedGeneralEventType)
 			{
-				case "UnlockingEvent":
+                case "TimedEvent":
+                    this.Dialogs.Add(new TaskConfigurationDialogTimedTaskViewModel(SelectedDataGridItem)
+                    {
+                        OnOk = (sender) =>
+                        {
+                            if (sender.BeginDate != null)
+                            {
+                                objectModel.Type = this.SelectedGeneralEventType;
+      
+                                HasConfiguration = true;
+                            }
+
+                            else
+                                HasConfiguration = false;
+
+                            sender.Close();
+                        },
+
+                        OnCancel = (sender) =>
+                        {
+                            sender.Close();
+                        },
+
+                        OnCloseRequest = (sender) => {
+                            sender.Close();
+                        }
+                    });
+                    break;
+
+                case "UnlockingEvent":
 					this.Dialogs.Add(new EventConfigurationDialogUnlockingEventViewModel(SelectedDataGridItem)
 					                 {
 					                 	OnOk = (sender) =>
 					                 	{
 					                 		if(sender.TransponderModel != null)
 					                 		{
-					                 			objectModel.EventType = this.SelectedGeneralEventType;
+					                 			objectModel.Type = this.SelectedGeneralEventType;
 					                 			objectModel.TransponderModel = sender.TransponderModel;
 					                 			
 					                 			HasConfiguration = true;
@@ -244,7 +281,7 @@ namespace EventMessenger.ViewModel
 					                 		{
 					                 			if(sender.TransponderModel.LockModels != null && sender.TransponderModel.LockModels.Count > 0)
 					                 			{
-					                 				objectModel.EventType = this.SelectedGeneralEventType;
+					                 				objectModel.Type = this.SelectedGeneralEventType;
 					                 				objectModel.TransponderModel = sender.TransponderModel;
 					                 				
 					                 				HasConfiguration = true;
@@ -280,7 +317,7 @@ namespace EventMessenger.ViewModel
 					                 			sender.IsValidAddress == true)
 					                 		{
 					                 			objectModel.InputModel = sender.InputModel;
-					                 			objectModel.EventType = this.SelectedGeneralEventType;
+					                 			objectModel.Type = this.SelectedGeneralEventType;
 					                 			HasConfiguration = true;
 					                 			sender.Close();
 					                 		}
