@@ -1,0 +1,7 @@
+<Project>
+  <!-- Keep build output out of the (Seafile-synced) source tree. -->
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>C:\TEMP\em_spike_build\obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>C:\TEMP\em_spike_build\bin\</BaseOutputPath>
+  </PropertyGroup>
+</Project>
