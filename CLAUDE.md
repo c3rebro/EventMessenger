@@ -10,7 +10,7 @@ The app has run on the owner's own server for years. It predates AI tooling and 
 
 **It has never been used by customers, so breaking changes are acceptable and backward compatibility is not a goal.** The `database.xml` / `settings.xml` formats, the legacy WiX installer, `arc.exe`, the self-updater and the pipe protocol between `event_cmd.exe` and the app (including its handshake token) may all be changed or deleted. The only hard external contract is what **LSM** does: it runs `event_cmd.exe` from its config folder and passes the `;`-separated argument string described below. The owner's server instance has its own `database.xml`; recreate it or migrate it by hand if the schema changes.
 
-No tests, no linter, no `.editorconfig` exist. Code is Windows-only. UI strings and many comments are German/English mixed.
+Characterization tests for the legacy logic exist in `tests/` (see Build); there is no linter and no `.editorconfig`. Code is Windows-only. UI strings and many comments are German/English mixed.
 
 ## Build
 
@@ -36,7 +36,16 @@ MSBuild.exe Setup\Setup.wixproj -p:Configuration=Release
 - NuGet uses `packages.config`, restored to the repo-root `packages\` (gitignored). The KNX Falcon DLLs come from `EventMessenger\packages\Falcon\` (also gitignored, not NuGet-restorable); they are referenced but the KNX response is an unimplemented stub.
 - `EventMessenger\3rdParty\Itinerary` is a git submodule (`c3rebro/Itinerary`) *and* is compiled directly into the main assembly; the other `3rdParty` folders (MVVMDialogs, RedCell updater, Trader.CalendarCron, ANTLR parser) are vendored source.
 
-There is no test runner. To exercise the pipeline without LSM, enable the debug console (`hasDebugConsole` in `%LOCALAPPDATA%\EventMessenger\settings.xml`). `PipeServer.ShowConsole` then offers canned LSM events (options 1-13, `G1`) and injects them into the same Messenger path as real events.
+**Tests** (`tests/EventMessenger.Tests`, xUnit on net48, 75 tests): they pin down the *legacy* behaviour that the refactor must reproduce or change deliberately. Tests named `Quirk_*` document behaviour that is probably unintended. They reference the old WPF exe, so build with Visual Studio's MSBuild and run with vstest (`dotnet test` cannot build the old project):
+
+```powershell
+MSBuild.exe tests\EventMessenger.Tests\EventMessenger.Tests.csproj -restore -p:Configuration=Release   # Release = AnyCPU; legacy Debug is x86
+dotnet vstest tests\EventMessenger.Tests\bin\Release\net48\EventMessenger.Tests.dll [--Tests:<name>]
+```
+
+The tests reach pure seams that were moved *unchanged* out of the WPF-bound code (`internal`, exposed via `InternalsVisibleTo`): `EventObjectHandler.BuildDynamicEvent` (LSM message -> event), `CountMatches` (rule vs event, number of response firings), `RenderTelegramMessage`/`RenderEmailMessage` (`$placeholders`), `Scheduler.IsOnTime(DateTime now)`. `tests/.../TestData/legacy/*.xml` are sanitized copies of the owner's real server databases (made by `tools/sanitize-legacy-database.ps1`, which refuses to write a file that still contains an original value). The raw server copy with real tokens lives **outside the repo** in `C:\dev\_private\SERVER_COPY` - never commit it, never print its tokens. Assumption not yet verified: the exact shape of a real `WNGetStatCMD` message (the tests use `1;0;ADDR:0x0048;RSSI:-70;BATT:3012;TMPC:21.5;`).
+
+To exercise the pipeline without LSM, enable the debug console (`hasDebugConsole` in `%LOCALAPPDATA%\EventMessenger\settings.xml`). `PipeServer.ShowConsole` then offers canned LSM events (options 1-13, `G1`) and injects them into the same Messenger path as real events.
 
 Command-line switches of the app: `runSilent` (start minimised to tray, used by the autostart entry), `IAmNotified_DoUpdate` (second launch by the updater flow). A named mutex (`"App"`) enforces a single instance.
 
@@ -74,6 +83,8 @@ All UI text comes from `Resources/Manifest.de.resx` and `Manifest.en.resx` via `
 - Mail passwords are stored AES+HMAC encrypted (`DataAccessLayer/Security.cs`) with a **hard-coded passphrase** in `EMailResponseObjectModel`. Telegram tokens are plaintext in the XML.
 
 ### Autostart, updating and installer (legacy; candidates for removal)
+
+**Live risk found in the server log:** `hyperstack.de` now uses Sedo (domain parking) nameservers and `http://eventmessenger.hyperstack.de/update.xml` answers `301` to a Sedo sales page, yet the server's `settings.xml` still has `autoCheckForUpdates="True"`. ~7,000 of the ~7,900 server log lines are the updater failing. The updater follows redirects over plain HTTP, `Fetch.cs:87` disables TLS certificate validation process-wide, and its "security token" is a static GUID, not a signature (a download/extract/run only happens after a Yes click in a message box). Set `autoCheckForUpdates` to `False` on the running server.
 
 - `arc/` is a tiny helper started with `runas` by the main app to add/remove the `HKCU\...\Run` entry for `EventMessenger.exe runSilent`.
 - `3rdParty/RedCell` is a self-updater polling `http://eventmessenger.hyperstack.de/update.xml` (plain HTTP, with a shared "security token") and downloading `update.zip`/installers. Update URLs are duplicated in `SettingsReaderWriter` and the root `update.xml`.

@@ -20,3 +20,10 @@ packages/
 *.filters
 *.user
 *.dll
+
+# test projects and private data
+tests/**/bin/
+tests/**/obj/
+tests/**/TestResults/
+SERVER_COPY/
+_private/

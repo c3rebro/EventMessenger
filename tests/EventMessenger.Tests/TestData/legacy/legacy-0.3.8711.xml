@@ -1,0 +1,106 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<EventAndTaskService xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <ManifestVersion>0.3.8711</ManifestVersion>
+  <Collection>
+    <anyType xsi:type="EventObjectModel">
+      <TransponderModel>
+        <SelectedTransponderTriggerType>AccessGranted</SelectedTransponderTriggerType>
+        <LockModels>
+          <LockModel>
+            <LockPHI>$dont care</LockPHI>
+            <LockName>$dont care</LockName>
+            <DoorMonitoringTrigger />
+          </LockModel>
+        </LockModels>
+        <TransponderPHI>$dont care</TransponderPHI>
+        <TransponderName>$dont care</TransponderName>
+      </TransponderModel>
+      <EventObjectID>1754873950</EventObjectID>
+      <HasConfiguration>false</HasConfiguration>
+      <IsDynamicEvent>false</IsDynamicEvent>
+      <IsSelected>false</IsSelected>
+      <IsEnabled>true</IsEnabled>
+      <Name>Ereignisbezeichnung</Name>
+      <Description>Ereignisbeschreibung (optional)</Description>
+      <Type>UnlockingEvent</Type>
+      <ResponseCollection>
+        <ResponseObjectModel>
+          <ResponseObjectID>304007783</ResponseObjectID>
+          <IsEnabled>true</IsEnabled>
+          <HasConfiguration>true</HasConfiguration>
+          <HasSchedule>false</HasSchedule>
+          <ResponseName>Telegram Nachricht</ResponseName>
+          <ResponseDescription>Reaktionsbeschreibung (optional)</ResponseDescription>
+          <ResponseType>ResponseMessageTELEGRAM</ResponseType>
+          <ResponseObject xsi:type="TelegramBotObjectModel">
+            <MessageToSend>$datetime
+
+Der Transponder dessen Besitzer den Namen:
+$transpondername trägt und
+dessen Transponder die Seriennummer (PHI) :
+$transponderphi besitzt,
+hat versucht die Tür mit der Türbezeichnung:
+$lockname und
+der Schließungs-Seriennummer (PHI):
+$lockphi zu öffnen.
+
+Die Schließung meldet:
+$accessresult</MessageToSend>
+            <Token>100000001:FakeTokenFakeTokenFakeTokenFake01</Token>
+            <TelegramUsers>
+              <TelegramUser>
+                <UserStatus>UserIsAdmin</UserStatus>
+                <chatID>900000001</chatID>
+              </TelegramUser>
+            </TelegramUsers>
+            <BotName>FakeBot1</BotName>
+          </ResponseObject>
+          <Scheduler>
+            <Schedule />
+          </Scheduler>
+        </ResponseObjectModel>
+      </ResponseCollection>
+      <LastSeenDataGridRowContent>07.11.2023 22:58:48</LastSeenDataGridRowContent>
+    </anyType>
+    <anyType xsi:type="EventObjectModel">
+      <EventObjectID>22144217</EventObjectID>
+      <HasConfiguration>false</HasConfiguration>
+      <IsDynamicEvent>false</IsDynamicEvent>
+      <IsSelected>false</IsSelected>
+      <IsEnabled>true</IsEnabled>
+      <Name>Ereignisbezeichnung</Name>
+      <Description>Ereignisbeschreibung (optional)</Description>
+      <Type>GenericPipeEvent</Type>
+      <ResponseCollection>
+        <ResponseObjectModel>
+          <ResponseObjectID>1490072779</ResponseObjectID>
+          <IsEnabled>true</IsEnabled>
+          <HasConfiguration>true</HasConfiguration>
+          <HasSchedule>false</HasSchedule>
+          <ResponseName>Pipeing WN Stats</ResponseName>
+          <ResponseDescription>Reaktionsbeschreibung (optional)</ResponseDescription>
+          <ResponseType>ResponseMessageTELEGRAM</ResponseType>
+          <ResponseObject xsi:type="TelegramBotObjectModel">
+            <MessageToSend>LockNode Statistik:
+Adresse: $ADDR
+Empfang in dbm: $RSSI
+Batterie in mV: $BATT
+Aktuelle Temp.: $TMPC</MessageToSend>
+            <Token>100000001:FakeTokenFakeTokenFakeTokenFake01</Token>
+            <TelegramUsers>
+              <TelegramUser>
+                <UserStatus>UserIsAdmin</UserStatus>
+                <chatID>900000001</chatID>
+              </TelegramUser>
+            </TelegramUsers>
+            <BotName>FakeBot1</BotName>
+          </ResponseObject>
+          <Scheduler>
+            <Schedule />
+          </Scheduler>
+        </ResponseObjectModel>
+      </ResponseCollection>
+      <LastSeenDataGridRowContent>07.11.2023 22:59:46</LastSeenDataGridRowContent>
+    </anyType>
+  </Collection>
+</EventAndTaskService>
