@@ -25,7 +25,19 @@
 			HorizontalAlignment="Stretch"
 			VerticalAlignment="Stretch"
 			Margin="0,0,0,0">
-			<Label
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto"/>
+                <ColumnDefinition Width="auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="42"/>
+                <RowDefinition Height="36"/>
+                <RowDefinition Height="36"/>
+                <RowDefinition Height="36"/>
+                
+            </Grid.RowDefinitions>
+            
+            <Label
 				Content="Telegram Bot Token"
 				Height="26"
 				Width="128"
@@ -39,13 +51,14 @@
 				Text="{Binding TelegramToken}"
 				TabIndex="1"
 				MaxLines="1"
+                MinWidth="220"
 				IsTabStop="False"
 				Height="26"
-				Grid.Column="0"
+				Grid.Column="1"
 				Grid.Row="0"
 				HorizontalAlignment="Stretch"
 				VerticalAlignment="Top"
-				Margin="134,8,8,0" />
+				Margin="8,8,8,0" />
 			<Button
 				Content="{Binding LocalizationResourceSet,
 				Converter={StaticResource Localization},
@@ -53,20 +66,19 @@
 				Command="{Binding ConnectCommand}"
 				Height="23"
 				Grid.Column="0"
-				Grid.Row="0"
+                Grid.ColumnSpan="2"
+				Grid.Row="1"
 				HorizontalAlignment="Stretch"
 				VerticalAlignment="Top"
-				Margin="134,42,8,0" />
+				Margin="8,8,8,0" />
 			<Label
 				Height="26"
-				Width="128"
-				RenderTransformOrigin="0.5,0.5"
 				Content="Status"
 				Grid.Column="0"
-				Grid.Row="0"
+				Grid.Row="2"
 				HorizontalAlignment="Left"
 				VerticalAlignment="Top"
-				Margin="8,73,0,0" />
+				Margin="8,8,8,0" />
 			<TextBox
 				Text="{Binding StatusMessage}"
 				ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"
@@ -75,31 +87,29 @@
 				IsTabStop="False"
 				IsReadOnly="True"
 				Height="26"
-				Grid.Column="0"
-				Grid.Row="0"
+				Grid.Column="1"
+				Grid.Row="2"
 				HorizontalAlignment="Stretch"
 				VerticalAlignment="Top"
-				Margin="134,73,8,0" />
+				Margin="8,8,8,0" />
 			<Button
 				Content="{Binding LocalizationResourceSet,Converter={StaticResource Localization},ConverterParameter='buttonResponseEditorConfigDialogTelegramBotDialogOK' }"
 				Command="{Binding OKCommand}"
-				Width="75"
 				Height="23"
 				Grid.Column="0"
-				Grid.Row="0"
-				HorizontalAlignment="Left"
+				Grid.Row="3"
+				HorizontalAlignment="Stretch"
 				VerticalAlignment="Top"
-				Margin="8,121,0,0" />
+				Margin="8,8,8,0" />
 			<Button
 				Content="{Binding LocalizationResourceSet,Converter={StaticResource Localization},ConverterParameter='buttonResponseEditorConfigDialogTelegramBotDialogCancel' }"
 				Command="{Binding CancelCommand}"
-				Width="75"
 				Height="23"
-				Grid.Column="0"
-				Grid.Row="0"
-				HorizontalAlignment="Right"
+				Grid.Column="1"
+				Grid.Row="3"
+				HorizontalAlignment="Stretch"
 				VerticalAlignment="Top"
-				Margin="0,121,8,0" />
+				Margin="8,8,8,0" />
 		</Grid>
 	</Grid>
 </Window>

@@ -31,24 +31,43 @@ using Telegram.Bot.Types.Enums;
 using Telegram.Bot.Requests.Abstractions;
 using Telegram.Bot.Types.InlineQueryResults;
 using Telegram.Bot.Types.ReplyMarkups;
+using EventMessenger.Model.ResponseObjects;
 
 namespace EventMessenger.Service
 {
     public class TelegramBotService
     {
-        private readonly string botToken;
         private ResourceLoader resMan;
+
+        public TelegramBotService()
+        {
+        }
 
         public TelegramBotService(string token)
         {
             resMan = new ResourceLoader();
             TelegramUsers = new ObservableCollection<TelegramUser>();
-            botToken = token;
+            Token = token;
         }
 
+        public TelegramBotService(TelegramBotObjectModel telegramBotObjectModel)
+        {
+            resMan = new ResourceLoader();
+            TelegramUsers = telegramBotObjectModel.TelegramUsers;
+            Token = telegramBotObjectModel.Token;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
         public TelegramBotClient Bot
         {
             get; set;
+        }
+
+        public string Token
+        {
+            get; private set;
         }
 
 
@@ -74,8 +93,11 @@ namespace EventMessenger.Service
 
                 if (Bot == null)
                 {
-                    Bot = new TelegramBotClient(botToken);
+                    Bot = new TelegramBotClient(Token);
                 }
+
+                while (Bot?.IsReceiving == true)
+                    continue;
 
                 Bot.OnCallbackQuery += BotOnCallbackQueryReceived;
                 Bot.OnMessage += BotOnMessageReceived;
@@ -86,11 +108,13 @@ namespace EventMessenger.Service
 
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 
+                Bot.StartReceiving();
+
                 me = await Bot.GetMeAsync();
 #if DEBUG
                 Trace.WriteLine(me.Username);
 #endif
-                Bot.StartReceiving();
+                
 
 
                 if (me != null)

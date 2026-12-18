@@ -276,8 +276,8 @@
             <Component Id="GALASOFT.MVVMLIGHT.PLATFORM.DLL" DiskId="1" Guid="30EDB3AE-6B08-488D-8020-0AC408A61517">
               <File Id="GALASOFT.MVVMLIGHT.PLATFORM.DLL" Name="GalaSoft.MvvmLight.Platform.dll" Source="..\EventMessenger\bin\Release\GalaSoft.MvvmLight.Platform.dll" />
             </Component>
-            <Component Id="HARDCODET.WPF.TASKBARNOTIFICATION.DLL" DiskId="1" Guid="08DABAD7-AC9A-4D37-A6C1-570868A74278">
-              <File Id="HARDCODET.WPF.TASKBARNOTIFICATION.DLL" Name="Hardcodet.Wpf.TaskbarNotification.dll" Source="..\EventMessenger\bin\Release\Hardcodet.Wpf.TaskbarNotification.dll" />
+            <Component Id="HARDCODET.NOTIFYICON.WPF.DLL" DiskId="1" Guid="17DABAD7-AC9A-4D37-A6C1-570868A74278">
+              <File Id="HARDCODET.NOTIFYICON.WPF.DLL" Name="Hardcodet.NotifyIcon.Wpf.dll" Source="..\EventMessenger\bin\Release\Hardcodet.NotifyIcon.Wpf.dll" />
             </Component>
             <Component Id="DOTNETZIP.DLL" DiskId="1" Guid="E7EE89BC-8893-4D29-B465-916E831CFCB9">
               <File Id="DOTNETZIP.DLL" Name="DotNetZip.dll" Source="..\EventMessenger\bin\Release\DotNetZip.dll" />
@@ -297,6 +297,9 @@
             <Component Id="LOG4NET.DLL" DiskId="1" Guid="E2DF7029-0437-44BE-B764-235414602748">
               <File Id="LOG4NET.DLL" Name="log4net.dll" Source="..\EventMessenger\bin\Release\log4net.dll" />
             </Component>
+            <Component Id="MICROSOFT.BCL.ASYNCINTERFACES.DLL" DiskId="1" Guid="96981E42-5E53-4878-95E8-161CD9876434">
+              <File Id="MICROSOFT.BCL.ASYNCINTERFACES.DLL" Name="Microsoft.Bcl.AsyncInterfaces.dll" Source="..\EventMessenger\bin\Release\Microsoft.Bcl.AsyncInterfaces.dll" />
+            </Component>
             <Component Id="MICROSOFT.PRACTICES.SERVICELOCATION.DLL" DiskId="1" Guid="96981E42-5E53-4878-95E8-18B026876434">
               <File Id="MICROSOFT.PRACTICES.SERVICELOCATION.DLL" Name="Microsoft.Practices.ServiceLocation.dll" Source="..\EventMessenger\bin\Release\Microsoft.Practices.ServiceLocation.dll" />
             </Component>
@@ -309,8 +312,26 @@
             <Component Id="STRINGTEMPLATE.DLL" DiskId="1" Guid="E16C6707-2036-4FA7-AEB1-CAA78E2C0BBB">
               <File Id="STRINGTEMPLATE.DLL" Name="StringTemplate.dll" Source="..\EventMessenger\bin\Release\StringTemplate.dll" />
             </Component>
+            <Component Id="SYSTEM.BUFFERS.DLL" DiskId="1" Guid="E16C6AB7-2036-4FA7-0039-CAA78E2C0BBB">
+              <File Id="SYSTEM.BUFFERS.DLL" Name="System.Buffers.dll" Source="..\EventMessenger\bin\Release\System.Buffers.dll" />
+            </Component>
+            <Component Id="SYSTEM.COMPONENTMODEL.ANNOTATIONS.DLL" DiskId="1" Guid="E16C0745-2F36-4FA7-AEB1-CAA78E55E3D1">
+              <File Id="SYSTEM.COMPONENTMODEL.ANNOTATIONS.DLL" Name="System.ComponentModel.Annotations.dll" Source="..\EventMessenger\bin\Release\System.ComponentModel.Annotations.dll" />
+            </Component>
+            <Component Id="SYSTEM.MEMORY.DLL" DiskId="1" Guid="E16C6707-2036-4FA7-AEB1-CAA78E55EBBB">
+              <File Id="SYSTEM.MEMORY.DLL" Name="System.Memory.dll" Source="..\EventMessenger\bin\Release\System.Memory.dll" /> 
+            </Component>
             <Component Id="SYSTEM.NET.HTTP.FORMATTING.DLL" DiskId="1" Guid="9FE2373F-A8B2-4B12-9384-2643F2DA68CB">
               <File Id="SYSTEM.NET.HTTP.FORMATTING.DLL" Name="System.Net.Http.Formatting.dll" Source="..\EventMessenger\bin\Release\System.Net.Http.Formatting.dll" />
+            </Component>
+            <Component Id="SYSTEM.NUMERICS.VECTORS.DLL" DiskId="1" Guid="CAE2373F-A8B2-4B12-9384-2643F2DA68CB">
+              <File Id="SYSTEM.NUMERICS.VECTORS.DLL" Name="System.Numerics.Vectors.dll" Source="..\EventMessenger\bin\Release\System.Numerics.Vectors.dll" />
+            </Component>
+            <Component Id="SYSTEM.RUNTIME.COMPILERSERVICES.UNSAFE.DLL" DiskId="1" Guid="9FE2373F-A8B2-4B17-9D84-2643F1DA68CB">
+              <File Id="SYSTEM.RUNTIME.COMPILERSERVICES.UNSAFE.DLL" Name="System.Runtime.CompilerServices.Unsafe.dll" Source="..\EventMessenger\bin\Release\System.Runtime.CompilerServices.Unsafe.dll" />
+            </Component>
+            <Component Id="SYSTEM.THREADING.TASKS.EXTENSIONS.DLL" DiskId="1" Guid="9FE2373F-A8B2-F6F6-9384-2643F2DA68CB">
+              <File Id="SYSTEM.THREADING.TASKS.EXTENSIONS.DLL" Name="System.Threading.Tasks.Extensions.dll" Source="..\EventMessenger\bin\Release\System.Threading.Tasks.Extensions.dll" />
             </Component>
             <Component Id="SYSTEM.WINDOWS.INTERACTIVITY.DLL" DiskId="1" Guid="4E2836D7-5230-415C-86FC-35F38FD9061B">
               <File Id="SYSTEM.WINDOWS.INTERACTIVITY.DLL" Name="System.Windows.Interactivity.dll" Source="..\EventMessenger\bin\Release\System.Windows.Interactivity.dll" />
@@ -379,18 +400,25 @@
         <ComponentRef Id="GALASOFT.MVVMLIGHT.DLL" />
         <ComponentRef Id="GALASOFT.MVVMLIGHT.EXTRAS.DLL" />
         <ComponentRef Id="GALASOFT.MVVMLIGHT.PLATFORM.DLL" />
-        <ComponentRef Id="HARDCODET.WPF.TASKBARNOTIFICATION.DLL" />
+        <ComponentRef Id="HARDCODET.NOTIFYICON.WPF.DLL" />
         <ComponentRef Id="DOTNETZIP.DLL" />
         <ComponentRef Id="KNX.BUS.COMMON.DLL" />
         <ComponentRef Id="KNX.FALCON.DLL" />
         <ComponentRef Id="KNX.FALCON.SDK.DLL" />
         <ComponentRef Id="KNX.FALCON.USBACCESSWINDOWS.DLL" />
-        <ComponentRef Id="LOG4NET.DLL" />
+        <ComponentRef Id="LOG4NET.DLL" /> 
+        <ComponentRef Id="MICROSOFT.BCL.ASYNCINTERFACES.DLL" />
         <ComponentRef Id="MICROSOFT.PRACTICES.SERVICELOCATION.DLL" />
         <ComponentRef Id="NEWTONSOFT.JSON.DLL" />
         <ComponentRef Id="QUARTZ.DLL" />
         <ComponentRef Id="STRINGTEMPLATE.DLL" />
-        <ComponentRef Id="SYSTEM.NET.HTTP.FORMATTING.DLL" />
+        <ComponentRef Id="SYSTEM.BUFFERS.DLL" />
+        <ComponentRef Id="SYSTEM.COMPONENTMODEL.ANNOTATIONS.DLL" />
+        <ComponentRef Id="SYSTEM.MEMORY.DLL" />
+        <ComponentRef Id="SYSTEM.NET.HTTP.FORMATTING.DLL" /> 
+        <ComponentRef Id="SYSTEM.NUMERICS.VECTORS.DLL" />
+        <ComponentRef Id="SYSTEM.RUNTIME.COMPILERSERVICES.UNSAFE.DLL" />
+        <ComponentRef Id="SYSTEM.THREADING.TASKS.EXTENSIONS.DLL" />
         <ComponentRef Id="SYSTEM.WINDOWS.INTERACTIVITY.DLL" />
         <ComponentRef Id="TELEGRAM.BOT.DLL" />
         <ComponentRef Id="EVENTMESSENGER.RESOURCES.DLL" />

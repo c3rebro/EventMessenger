@@ -40,6 +40,7 @@ namespace EventMessenger.EventObjects
 
 		private EventObjectModel dynamicEventObject; // temporary event from pipeserver
 		private readonly List<ResponseObjectModel> responseQueue; // temporary list of all responses to execute after pipe message
+        private List<TelegramBotService> bots;
 		private string[] msgFromPipe;
 
 
@@ -74,14 +75,29 @@ namespace EventMessenger.EventObjects
 			tb = (TaskbarIcon) Application.Current.FindResource("TrayNotifyIcon");
 		}
 
-		#endregion
-		
-		#region methods
+        /// <summary>
+        /// default constructor
+        /// </summary>
+        public EventObjectHandler(List<TelegramBotService> botServices)
+        {
+            ManifestVersion = string.Format("{0}.{1}.{2}", Version.Major, Version.Minor, Version.Build);
 
-		/// <summary>
-		/// Register to PipeServer enableing to receive messages from lsm
-		/// </summary>
-		public async Task Register()
+            responseQueue = new List<ResponseObjectModel>();
+            listOfStaticEvents = new ObservableCollection<EventObjectModel>();
+
+            tb = (TaskbarIcon)Application.Current.FindResource("TrayNotifyIcon");
+
+            bots = botServices;
+        }
+
+        #endregion
+
+        #region methods
+
+        /// <summary>
+        /// Register to PipeServer enableing to receive messages from lsm
+        /// </summary>
+        public async Task Register()
 		{
 			Messenger.Default.Register<NotificationMessage<string>>(
 				this, async nm => {
@@ -145,7 +161,7 @@ namespace EventMessenger.EventObjects
 
 
 
-                                            EventComparer();
+                                            await EventComparer();
 										    break;
 										
 									    case "InputEvent":
@@ -182,7 +198,7 @@ namespace EventMessenger.EventObjects
 										                                                inputNum,
 										                                                edgeType);
 										
-										    EventComparer();
+										    await EventComparer();
 										    break;
 										
 									    case "DoorHasBeenOpened":
@@ -205,7 +221,7 @@ namespace EventMessenger.EventObjects
 										                                          
 										                                                cmdLineArgs[9].Remove(0,cmdLineArgs[9].IndexOf('/') >= 0 ? cmdLineArgs[9].IndexOf('/') : 0));
 										
-										    EventComparer();
+										    await EventComparer();
 										
 										    break;
 
@@ -340,7 +356,7 @@ namespace EventMessenger.EventObjects
                                     staticEventObject.LastSeenDataGridRowContent = DateTime.Now.ToString();
 
                                     if (tb != null)
-                                        tb.ShowBalloonTip(resMan.getResource("taskBarIconBalloonHeaderNewDoorMonitoringEvent"), resMan.getResource("taskBarIconBalloonMessageNewDoorMonitoringEvent"), BalloonIcon.Info);
+                                        tb.ShowBalloonTip("GeneralPipeMsg", "GeneralPipeMsg", BalloonIcon.Info);
 
                                     foreach (ResponseObjectModel rom in staticEventObject.ResponseCollection)
                                     {
@@ -357,8 +373,9 @@ namespace EventMessenger.EventObjects
 						if(responseQueue.Count > 0)
 						{
 							bool canExecute = true;
-							
-							foreach(ResponseObjectModel response in responseQueue)
+                            TelegramBotService telegramBotService = null;
+
+                            foreach (ResponseObjectModel response in responseQueue)
 							{
 								if(response.HasSchedule)
 								{
@@ -378,9 +395,16 @@ namespace EventMessenger.EventObjects
 								
 								if(response.ResponseObject as TelegramBotObjectModel != null && canExecute && response.IsEnabled)
 								{
-                                    TelegramBotService telegramBotService = new TelegramBotService((response.ResponseObject as TelegramBotObjectModel).Token);
+                                    if (bots?.Where(x => x.Token == (response.ResponseObject as TelegramBotObjectModel).Token).Any() == true)
+                                    {
+                                        telegramBotService = (bots?.Where(x => x.Token == (response.ResponseObject as TelegramBotObjectModel).Token).Single());
+                                    }
+                                    else
+                                    {
+                                        telegramBotService = new TelegramBotService((response.ResponseObject as TelegramBotObjectModel).Token);
+                                        telegramBotService.Bot = new Telegram.Bot.TelegramBotClient((response.ResponseObject as TelegramBotObjectModel).Token);
+                                    }
 
-                                    telegramBotService.Bot = new Telegram.Bot.TelegramBotClient((response.ResponseObject as TelegramBotObjectModel).Token);
                                     telegramBotService.TelegramUsers = (response.ResponseObject as TelegramBotObjectModel).TelegramUsers;
 
                                     if (string.IsNullOrEmpty
@@ -395,8 +419,11 @@ namespace EventMessenger.EventObjects
                                                     await CallForWNStats("0x0048");
                                                 }
                                                 */
-                                                telegramBotService.CreateBot();
-                                                telegramBotService.SendTextMessageToChat(
+                                                if (telegramBotService?.Bot?.IsReceiving != true)
+                                                {
+                                                    await telegramBotService.CreateBot();
+                                                }
+                                                await telegramBotService.SendTextMessageToChat(
                                                     string.Format(resMan.getResource("defaultMessageTelegramMessageUnlockingEventMessage"),
                                                                       dynamicEventObject.TransponderModel.TransponderName,
                                                                       dynamicEventObject.TransponderModel.TransponderPHI,
@@ -409,8 +436,11 @@ namespace EventMessenger.EventObjects
 												
 											case "DoorMonitoringEvent":
 
-                                                telegramBotService.CreateBot();
-                                                telegramBotService.SendTextMessageToChat(
+                                                if (telegramBotService?.Bot?.IsReceiving != true)
+                                                {
+                                                    await telegramBotService.CreateBot();
+                                                }
+                                                await telegramBotService.SendTextMessageToChat(
                                                         string.Format(resMan.getResource("defaultMessageTelegramMessageDoorMonitoringMessage"),
 														              dynamicEventObject.TransponderModel.LockModels[0].LockName,
 														              dynamicEventObject.TransponderModel.LockModels[0].LockPHI,
@@ -420,8 +450,12 @@ namespace EventMessenger.EventObjects
 												
 											case "InputEvent":
 
-                                                telegramBotService.CreateBot();
-                                                telegramBotService.SendTextMessageToChat(
+                                                if (telegramBotService?.Bot?.IsReceiving != true)
+                                                {
+                                                    await telegramBotService.CreateBot();
+                                                }
+                                                
+                                                await telegramBotService.SendTextMessageToChat(
                                                         string.Format(resMan.getResource("defaultMessageTelegramMessageInputEventMessage"),
 														              resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.InputModel.InputName)),
 														              resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.InputModel.InputTriggerType)),
@@ -434,30 +468,44 @@ namespace EventMessenger.EventObjects
 									else
 									{
 										string message = (response.ResponseObject as TelegramBotObjectModel).MessageToSend;
-										
-										if(message.IndexOf("$lockname",StringComparison.CurrentCultureIgnoreCase) != -1)
-											message = message.Replace("$lockname",dynamicEventObject.TransponderModel.LockModels[0].LockName);
-										if(message.IndexOf("$lockphi",StringComparison.CurrentCultureIgnoreCase) != -1)
-											message = message.Replace("$lockphi",dynamicEventObject.TransponderModel.LockModels[0].LockPHI);
-										if(message.IndexOf("$transpondername",StringComparison.CurrentCultureIgnoreCase) != -1)
-											message = message.Replace("$transpondername",dynamicEventObject.TransponderModel.TransponderName);
-										if(message.IndexOf("$transponderphi",StringComparison.CurrentCultureIgnoreCase) != -1)
-											message = message.Replace("$transponderphi",dynamicEventObject.TransponderModel.TransponderPHI);
+
 										if(message.IndexOf("$datetime",StringComparison.CurrentCultureIgnoreCase) != -1)
 											message = message.Replace("$datetime",DateTime.Now.ToString());
 
-                                        foreach (var item in msgFromPipe)
+                                        if (dynamicEventObject.Name != "GenericPipeEvent")
                                         {
-                                            var s = item.Insert(0, "$");
-                                            var foundAt = message.IndexOf(s.Split(':')[0], StringComparison.CurrentCultureIgnoreCase);
-                                            if (foundAt != -1)
-                                            {
-                                                message = message.Replace(s.Split(':')[0], "");
-                                                message = message.Insert(foundAt, s.Split(':')[1]);
-                                            }
-                                                
+                                            if (message.IndexOf("$lockname", StringComparison.CurrentCultureIgnoreCase) != -1)
+                                                message = message.Replace("$lockname", dynamicEventObject.TransponderModel.LockModels[0].LockName);
+                                            if (message.IndexOf("$lockphi", StringComparison.CurrentCultureIgnoreCase) != -1)
+                                                message = message.Replace("$lockphi", dynamicEventObject.TransponderModel.LockModels[0].LockPHI);
+                                            if (message.IndexOf("$transpondername", StringComparison.CurrentCultureIgnoreCase) != -1)
+                                                message = message.Replace("$transpondername", dynamicEventObject.TransponderModel.TransponderName);
+                                            if (message.IndexOf("$transponderphi", StringComparison.CurrentCultureIgnoreCase) != -1)
+                                                message = message.Replace("$transponderphi", dynamicEventObject.TransponderModel.TransponderPHI);
+                                            if (message.IndexOf("$accessresult", StringComparison.CurrentCultureIgnoreCase) != -1)
+                                                message = message.Replace("$accessresult", resMan.getResource(string.Format("ENUM.{0}", dynamicEventObject.TransponderModel.SelectedTransponderTriggerType)));
                                         }
-                                        await telegramBotService.CreateBot();
+                                        else
+                                        {
+                                            foreach (var item in msgFromPipe)
+                                            {
+                                                var s = item.Insert(0, "$");
+                                                var foundAt = message.IndexOf(s.Split(':')[0], StringComparison.CurrentCultureIgnoreCase);
+                                                if (foundAt != -1)
+                                                {
+                                                    message = message.Replace(s.Split(':')[0], "");
+                                                    message = message.Insert(foundAt, s.Split(':')[1]);
+                                                }
+                                                
+                                            }
+                                        }
+
+
+
+                                        if (telegramBotService?.Bot?.IsReceiving != true)
+                                        {
+                                            await telegramBotService.CreateBot();
+                                        }
                                         await telegramBotService.SendTextMessageToChat(message);
 
                                     }
@@ -545,16 +593,6 @@ namespace EventMessenger.EventObjects
 				LogWriter.CreateLogEntry(string.Format("Unable to Parse Message: {0}; {1}; {2}",DateTime.Now,e.Message, e.InnerException != null ? e.InnerException.Message : ""));
 				return;
 			}
-		}
-		
-		private async Task CallForWNStats(string addr)
-		{
-			await ProcessAsyncHelper.ExecuteShellCommand(
-				"WNGetStatCMD.exe",
-				string.Format(
-					"InputFile=wntop.csv Addr={0}", addr),
-				5000
-				);
 		}
 
         private void P_Exited(object sender, EventArgs e)

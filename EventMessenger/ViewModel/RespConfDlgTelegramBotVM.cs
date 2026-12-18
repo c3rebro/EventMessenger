@@ -225,7 +225,7 @@ namespace EventMessenger.ViewModel
                 /// 
                 /// </summary>
 
-                OnConnect = (sender) =>
+                OnConnect = async (sender) =>
                 {
                     try
                     {
@@ -233,8 +233,8 @@ namespace EventMessenger.ViewModel
                         botService = new TelegramBotService(TelegramBot.Token);
                         TelegramBot.TelegramUsers = botService.TelegramUsers;
                         TelegramBot.Bot2Use = botService.Bot;
-
-                        User bot = botService.CreateBot().Result;
+                        
+                        User bot = await botService.CreateBot();
 
                         TelegramBot.BotName = botService.GetBot().FirstName;
 

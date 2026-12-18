@@ -22,6 +22,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using System.Windows.Input;
@@ -63,6 +64,7 @@ namespace EventMessenger.ViewModel
 		private SettingsReaderWriter settingsReaderWriter;
 		private Updater updater;
 		private PipeServer pipeServer;
+        private List<TelegramBotService> telegramBotServices;
         private EventAndTaskService eventAndTaskHandlerModel;
 		private EventObjectHandler eventObjectHandler;
         private TaskObjectHandler taskObjectHandler;
@@ -101,6 +103,7 @@ namespace EventMessenger.ViewModel
 			
 			try{
 				dialogs = new ObservableCollection<IDialogViewModel>();
+                telegramBotServices = new List<TelegramBotService>();
 				updater = new Updater();
 
 				updater.isUserNotified = Environment.GetCommandLineArgs().Contains<string>("IAmNotified_DoUpdate");
@@ -128,7 +131,7 @@ namespace EventMessenger.ViewModel
 				resLoader = new ResourceLoader();
 				pipeServer = new PipeServer();
                 eventAndTaskHandlerModel = new EventAndTaskService();
-				eventObjectHandler = new EventObjectHandler();
+				eventObjectHandler = new EventObjectHandler(telegramBotServices);
                 taskObjectHandler = new TaskObjectHandler();
 				
 				tb = (TaskbarIcon) Application.Current.FindResource("TrayNotifyIcon");
@@ -833,7 +836,7 @@ namespace EventMessenger.ViewModel
 			}
 		}
 		
-		private void LoadCompleted(object sender, EventArgs e) {
+		private async void LoadCompleted(object sender, EventArgs e) {
 			
 			mw = (MainWindow) Application.Current.MainWindow;
 			mw.Title= string.Format("EventMessenger {0}.{1} {3}", Version.Major, Version.Minor, Version.Build , Version.Minor <= 1 ? "beta" : "");
@@ -841,7 +844,7 @@ namespace EventMessenger.ViewModel
 			if(firstRun)
 			{
 				firstRun = false;
-				eventObjectHandler.Register();
+				await eventObjectHandler.Register();
 				
 				if(settingsReaderWriter.AutoCheckForUpdates)
 					updater.StartMonitoring();
@@ -869,7 +872,7 @@ namespace EventMessenger.ViewModel
 //						{
 //							dbReaderWriter.eventObjects.Clear();
 //						}
-						RestoreFromDB();
+						await RestoreFromDB();
 					}
 
 				}
@@ -877,7 +880,7 @@ namespace EventMessenger.ViewModel
 
 		}
 		
-		private void RestoreFromDB()
+		private async Task RestoreFromDB()
 		{
             foreach (object o in dbReaderWriter.EventAndTasks.Collection)
             {
@@ -887,44 +890,44 @@ namespace EventMessenger.ViewModel
                     {
                         if (rom.ResponseObject is TelegramBotObjectModel)
                         {
-                            TelegramBotService botService = new TelegramBotService((rom.ResponseObject as TelegramBotObjectModel).Token);
-
-                            var botListQuery = DataGridSource.Collection.SelectMany(
-                                u => (u as EventObjectModel)?.ResponseCollection.Where(
-                                    v => v.ResponseObject is TelegramBotObjectModel).Select(
-                                    w => w.ResponseObject as TelegramBotObjectModel).Select(x => x).ToList()
-                            ).ToList();
-
-                            if (!(botListQuery.Select(y => y.Token).Contains((rom.ResponseObject as TelegramBotObjectModel).Token)))
+                            try
                             {
-                                try
+                                //does this rom bot token already exist as botService?
+                                if (telegramBotServices.Where(x => x.Token == (rom.ResponseObject as TelegramBotObjectModel).Token).Any())
                                 {
-                                    botService.CreateBot();
+                                    continue;
                                 }
-                                catch (Exception e)
+                                else
                                 {
-                                    if (e.InnerException.GetType().ToString() == "System.Net.Http.HttpRequestException")
+                                    TelegramBotService botService = new TelegramBotService((rom.ResponseObject as TelegramBotObjectModel).Token);
+                                    await botService.CreateBot();
+                                    telegramBotServices.Add(botService);
+
+                                }
+                            }
+                            catch (Exception e)
+                            {
+                                if (e.InnerException.GetType().ToString() == "System.Net.Http.HttpRequestException")
+                                {
+                                    LogWriter.CreateLogEntry(string.Format("{0}\n{1}", e.Message, e.InnerException != null ? e.InnerException.Message : ""));
+
+                                    this.Dialogs.Add(new CustomDialogViewModel
                                     {
-                                        LogWriter.CreateLogEntry(string.Format("{0}\n{1}", e.Message, e.InnerException != null ? e.InnerException.Message : ""));
+                                        Message = e.InnerException.InnerException.Message,
+                                        Caption = "Error",
 
-                                        this.Dialogs.Add(new CustomDialogViewModel
-                                        {
-                                            Message = e.InnerException.InnerException.Message,
-                                            Caption = "Error",
+                                        OnOk = (sender2) => {
+                                            sender2.Close();
+                                        },
 
-                                            OnOk = (sender2) => {
-                                                sender2.Close();
-                                            },
+                                        OnCancel = (sender2) => {
+                                            sender2.Close();
+                                        },
 
-                                            OnCancel = (sender2) => {
-                                                sender2.Close();
-                                            },
-
-                                            OnCloseRequest = (sender2) => {
-                                                sender2.Close();
-                                            }
-                                        });
-                                    }
+                                        OnCloseRequest = (sender2) => {
+                                            sender2.Close();
+                                        }
+                                    });
                                 }
                             }
                         }
