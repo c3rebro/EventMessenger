@@ -8,7 +8,8 @@ using EventMessenger.Model;
 using EventMessenger.Model.ResponseObjects;
 using EventMessenger.Service;
 
-using GalaSoft.MvvmLight.Messaging;
+using CommunityToolkit.Mvvm.Messaging;
+using EventMessenger.Messages;
 
 using Hardcodet.Wpf.TaskbarNotification;
 
@@ -98,9 +99,9 @@ namespace EventMessenger.EventObjects
         /// </summary>
         public async Task Register()
 		{
-			Messenger.Default.Register<NotificationMessage<string>>(
-				this, async nm => {
-					string[] cmdLineArgs = nm.Notification.Split(';');
+			WeakReferenceMessenger.Default.Register<PipeServerMessage>(
+				this, async (recipient, nm) => {
+					string[] cmdLineArgs = nm.Value.Split(';');
 
                     msgFromPipe = cmdLineArgs;
 					/* Processing the Message from LSM Or WNGetStatCMD
@@ -125,21 +126,12 @@ namespace EventMessenger.EventObjects
 					{
                         await Task.Run(async () =>
                          {
-                            switch (nm.Content) {
-							    case "PipeServerMessage":
-                                    var builtEvent = BuildDynamicEvent(cmdLineArgs);
-                                    if (builtEvent != null)
-                                    {
-                                        dynamicEventObject = builtEvent;
-                                        await EventComparer();
-                                    }
-
-								
-								    break;
-								
-							    default:
-								    break;
-						    }
+                            var builtEvent = BuildDynamicEvent(cmdLineArgs);
+                            if (builtEvent != null)
+                            {
+                                dynamicEventObject = builtEvent;
+                                await EventComparer();
+                            }
                         });
 						
 					}catch(Exception e)

@@ -8,9 +8,10 @@ using EventMessenger.Model;
 using EventMessenger.ViewModel;
 using EventMessenger.EventObjects;
 
-using GalaSoft.MvvmLight;
-using GalaSoft.MvvmLight.Command;
-using GalaSoft.MvvmLight.Messaging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using EventMessenger.Messages;
 
 using MvvmDialogs.ViewModels;
 
@@ -28,7 +29,7 @@ namespace EventMessenger.ViewModel
 	/// <summary>
 	/// Description of EventConfigurationDialogDoorMonEventViewModel.
 	/// </summary>
-	public class EventConfigurationDialogDoorMonEventViewModel : ViewModelBase, IUserDialogViewModel
+	public class EventConfigurationDialogDoorMonEventViewModel : ObservableObject, IUserDialogViewModel
 	{
 		private ResourceLoader resLoader;
 		/// <summary>
@@ -67,7 +68,7 @@ namespace EventMessenger.ViewModel
 		{
 			get { return selectedDoorMonEventType; }
 			set { selectedDoorMonEventType = value;
-				RaisePropertyChanged("SelectedDoorMonEventType");
+				OnPropertyChanged("SelectedDoorMonEventType");
 			}
 		}
 		
@@ -79,7 +80,7 @@ namespace EventMessenger.ViewModel
 			get { return LockModel.DoorMonitoringTrigger; }
 			set {
 				LockModel.DoorMonitoringTrigger = value;
-				RaisePropertyChanged("DoorMonitoringTrigger");
+				OnPropertyChanged("DoorMonitoringTrigger");
 			}
 		}
 		
@@ -122,7 +123,7 @@ namespace EventMessenger.ViewModel
 			get { return this.TransponderModel.TransponderName; }
 			set {
 				this.TransponderModel.TransponderName = value;
-				RaisePropertyChanged("TransponderName");
+				OnPropertyChanged("TransponderName");
 			}
 		}
 		
@@ -134,7 +135,7 @@ namespace EventMessenger.ViewModel
 			get { return this.TransponderModel.TransponderPHI; }
 			set {
 				this.TransponderModel.TransponderPHI = value;
-				RaisePropertyChanged("TransponderPHI");
+				OnPropertyChanged("TransponderPHI");
 			}
 		}
 		
@@ -146,7 +147,7 @@ namespace EventMessenger.ViewModel
 			get { return LockModel.LockName; }
 			set {
 				LockModel.LockName = value;
-				RaisePropertyChanged("LockName");
+				OnPropertyChanged("LockName");
 			}
 		}
 		
@@ -158,7 +159,7 @@ namespace EventMessenger.ViewModel
 			get { return LockModel.LockPHI; }
 			set {
 				LockModel.LockPHI = value;
-				RaisePropertyChanged("LockPHI");
+				OnPropertyChanged("LockPHI");
 			}
 		}
 		
@@ -167,8 +168,8 @@ namespace EventMessenger.ViewModel
 		{
 			get { return transponderModel; }
 			set { transponderModel = value;
-				RaisePropertyChanged("TransponderModel");
-				RaisePropertyChanged("LockModels");
+				OnPropertyChanged("TransponderModel");
+				OnPropertyChanged("LockModels");
 			}
 		}
 		
@@ -189,7 +190,7 @@ namespace EventMessenger.ViewModel
 			get { return this.TransponderModel.LockModels; }
 			set {
 				this.TransponderModel.LockModels = value;
-				RaisePropertyChanged("LockModels");
+				OnPropertyChanged("LockModels");
 			}
 		}
 		
@@ -229,7 +230,7 @@ namespace EventMessenger.ViewModel
 					
 					DoorMonitoringTrigger.Add(SelectedDoorMonEventType);
 					
-					RaisePropertyChanged("DoorMonitoringTrigger");
+					OnPropertyChanged("DoorMonitoringTrigger");
 
 					return;
 				}

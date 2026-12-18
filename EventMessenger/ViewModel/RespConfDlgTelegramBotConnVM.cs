@@ -8,9 +8,10 @@ using EventMessenger.ViewModel;
 using EventMessenger.EventObjects;
 using EventMessenger.Model.ResponseObjects;
 
-using GalaSoft.MvvmLight;
-using GalaSoft.MvvmLight.Command;
-using GalaSoft.MvvmLight.Messaging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using EventMessenger.Messages;
 
 using MvvmDialogs.ViewModels;
 
@@ -30,7 +31,7 @@ namespace EventMessenger.ViewModel
 	/// <summary>
 	/// Description of RespConfDlgTelegramBotConnVM.
 	/// </summary>
-	public class RespConfDlgTelegramBotConnVM : ViewModelBase, IUserDialogViewModel
+	public class RespConfDlgTelegramBotConnVM : ObservableObject, IUserDialogViewModel
 	{
 		public RespConfDlgTelegramBotConnVM()
 		{
@@ -56,7 +57,7 @@ namespace EventMessenger.ViewModel
 		{
 			get { return statusMessage; }
 			set { statusMessage = value;
-				RaisePropertyChanged("StatusMessage");
+				OnPropertyChanged("StatusMessage");
 			}
 		} private string statusMessage;
 

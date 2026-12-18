@@ -1,5 +1,5 @@
-﻿using GalaSoft.MvvmLight;
-using GalaSoft.MvvmLight.Command;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 using MvvmDialogs.ViewModels;
 
@@ -10,7 +10,7 @@ using System.Windows.Input;
 
 namespace EventMessenger.ViewModel
 {
-	public class CustomDialogViewModel : ViewModelBase, IUserDialogViewModel
+	public class CustomDialogViewModel : ObservableObject, IUserDialogViewModel
 	{
 		
 		#region Localization
@@ -61,14 +61,14 @@ namespace EventMessenger.ViewModel
 		public string Message
 		{
 			get { return _Message; }
-			set { _Message = value; RaisePropertyChanged(() => this.Message); }
+			set { _Message = value; OnPropertyChanged(nameof(Message)); }
 		}
 
 		private string _Caption;
 		public string Caption
 		{
 			get { return _Caption; }
-			set { _Caption = value; RaisePropertyChanged(() => this.Caption); }
+			set { _Caption = value; OnPropertyChanged(nameof(Caption)); }
 		}
 
 		public Action<CustomDialogViewModel> OnOk { get; set; }

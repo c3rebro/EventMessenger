@@ -12,7 +12,7 @@ using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Xml.Serialization;
 
-using GalaSoft.MvvmLight;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace RFiDGear.Model
 {
@@ -20,7 +20,7 @@ namespace RFiDGear.Model
     /// Description of ChipTaskHandlerModel.
     /// </summary>
     [XmlInclude(typeof(EventObjectModel))]
-    public class EventAndTaskService : ViewModelBase
+    public class EventAndTaskService : ObservableObject
     {
         private readonly Version Version = Assembly.GetExecutingAssembly().GetName().Version;
 
@@ -56,7 +56,7 @@ namespace RFiDGear.Model
             set
             {
                 taskCollection = value;
-                RaisePropertyChanged("Collection");
+                OnPropertyChanged("Collection");
             }
         }
 

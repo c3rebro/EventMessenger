@@ -4,7 +4,8 @@
  * Time: 22:41
  * 
  */
-using GalaSoft.MvvmLight.Messaging;
+using CommunityToolkit.Mvvm.Messaging;
+using EventMessenger.Messages;
 
 
 using System;
@@ -28,9 +29,7 @@ namespace EventMessenger.View
 		
 		public void PasswordChanged(object sender, RoutedEventArgs e)
 		{
-			Messenger.Default.Send<NotificationMessage<SecureString>>(
-				new NotificationMessage<SecureString>(smtpPasswordBox.SecurePassword, "SMTPPassword")
-			);
+			WeakReferenceMessenger.Default.Send(new SmtpPasswordMessage(smtpPasswordBox.SecurePassword));
 		}
 	}
 }

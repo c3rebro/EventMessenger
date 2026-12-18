@@ -8,8 +8,8 @@ using EventMessenger.Model;
 using EventMessenger.ViewModel;
 using EventMessenger.Model.ResponseObjects;
 
-using GalaSoft.MvvmLight;
-using GalaSoft.MvvmLight.Command;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 using MvvmDialogs.ViewModels;
 
@@ -28,7 +28,7 @@ namespace EventMessenger.ViewModel
 	/// <summary>
 	/// Description of ResponseConfigurationDialogKMTronicDeviceWebRelayConfigurationDialogViewModel.
 	/// </summary>
-	public class ResponseConfigurationDialogKMTronicDeviceWebRelayConfigurationDialogViewModel : ViewModelBase, IUserDialogViewModel
+	public class ResponseConfigurationDialogKMTronicDeviceWebRelayConfigurationDialogViewModel : ObservableObject, IUserDialogViewModel
 	{
 		#region fields
 		private readonly ResourceLoader resLoader;
@@ -74,8 +74,8 @@ namespace EventMessenger.ViewModel
 			{
 				Time = "5";
 				behavior = value;
-				RaisePropertyChanged("ContactHasTime");
-				RaisePropertyChanged("Behavior");
+				OnPropertyChanged("ContactHasTime");
+				OnPropertyChanged("Behavior");
 			}
 		} private KMTronicRelayContactBehavior behavior;
 		
@@ -85,8 +85,8 @@ namespace EventMessenger.ViewModel
 			set
 			{
 				relayNumber = value;
-				RaisePropertyChanged("IsRelayNumberValidInteger");
-				RaisePropertyChanged("RelayNumber");
+				OnPropertyChanged("IsRelayNumberValidInteger");
+				OnPropertyChanged("RelayNumber");
 			}
 		} private string relayNumber;
 		
@@ -95,8 +95,8 @@ namespace EventMessenger.ViewModel
 			get { return time; }
 			set {
 				time = value;
-				RaisePropertyChanged("IsTimeValidInteger");
-				RaisePropertyChanged("Time");
+				OnPropertyChanged("IsTimeValidInteger");
+				OnPropertyChanged("Time");
 			}
 		} private string time;
 		

@@ -9,8 +9,8 @@ using EventMessenger.EventObjects;
 using EventMessenger.Model;
 using EventMessenger.Model.ResponseObjects;
 
-using GalaSoft.MvvmLight;
-using GalaSoft.MvvmLight.Command;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 using MvvmDialogs.ViewModels;
 
@@ -26,7 +26,7 @@ namespace EventMessenger.ViewModel
     /// <summary>
     /// Description of ResponseConfigurationDialogRunAppResponseViewModel.
     /// </summary>
-    public class ResponseConfigurationDialogRunAppResponseViewModel : ViewModelBase, IUserDialogViewModel
+    public class ResponseConfigurationDialogRunAppResponseViewModel : ObservableObject, IUserDialogViewModel
 	{
 		
 		#region fields
@@ -78,7 +78,7 @@ namespace EventMessenger.ViewModel
 			get { return responseCollection; }
 			set {
 				responseCollection = value;
-				RaisePropertyChanged("ResponseCollection");
+				OnPropertyChanged("ResponseCollection");
 			}
 		} private ObservableCollection<ResponseObjectModel> responseCollection;
 
@@ -90,7 +90,7 @@ namespace EventMessenger.ViewModel
 			get { return arguments; }
 			set {
                 arguments = value;
-				RaisePropertyChanged("Arguments");
+				OnPropertyChanged("Arguments");
 			}
 		}  private string arguments;
 
@@ -102,7 +102,7 @@ namespace EventMessenger.ViewModel
 			get { return appPath; }
 			set {
                 appPath = value;
-				RaisePropertyChanged("AppPath");
+				OnPropertyChanged("AppPath");
 			}
 		} private string appPath;
 		

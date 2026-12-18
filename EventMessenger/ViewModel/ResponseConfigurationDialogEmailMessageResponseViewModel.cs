@@ -9,8 +9,8 @@ using EventMessenger.Model.ResponseObjects;
 
 using MvvmDialogs.ViewModels;
 
-using GalaSoft.MvvmLight;
-using GalaSoft.MvvmLight.Command;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 using System;
 using System.Collections.ObjectModel;
@@ -27,7 +27,7 @@ namespace EventMessenger.ViewModel
 	/// <summary>
 	/// Description of ResponseConfigurationDialogEmailMessageResponseViewModel.
 	/// </summary>
-	public class ResponseConfigurationDialogEMailMessageResponseViewModel : ViewModelBase, IUserDialogViewModel
+	public class ResponseConfigurationDialogEMailMessageResponseViewModel : ObservableObject, IUserDialogViewModel
 	{
 		private EMailResponseObjectModel emailObject;
 		private NetworkCredential smtpCredential;
@@ -223,7 +223,7 @@ namespace EventMessenger.ViewModel
 			get { return selectedEmail; }
 			set {
 				selectedEmail = value;
-				RaisePropertyChanged("SelectedEmail");
+				OnPropertyChanged("SelectedEmail");
 			}
 		} private EMailResponseObjectModel selectedEmail;
 		
@@ -233,7 +233,7 @@ namespace EventMessenger.ViewModel
 		public ObservableCollection<EMailResponseObjectModel> EMailCollection
 		{
 			get { return emailCollection; }
-			set { emailCollection = value; RaisePropertyChanged("EMailCollection"); }
+			set { emailCollection = value; OnPropertyChanged("EMailCollection"); }
 		} private ObservableCollection<EMailResponseObjectModel> emailCollection;
 
 		/// <summary>

@@ -4,7 +4,8 @@
  * Time: 15:33
  * 
  */
-using GalaSoft.MvvmLight.Messaging;
+using CommunityToolkit.Mvvm.Messaging;
+using EventMessenger.Messages;
 
 using System;
 using System.ComponentModel;
@@ -344,8 +345,7 @@ namespace EventMessenger
 				}
 
                 Console.WriteLine(tempInput);
-                Messenger.Default.Send<NotificationMessage<string>>(
-                    new NotificationMessage<string>(this, "PipeServerMessage", tempInput as string));
+                WeakReferenceMessenger.Default.Send(new PipeServerMessage(tempInput as string));
             }
 		}
 		
@@ -353,9 +353,7 @@ namespace EventMessenger
 		{
 			bw.RunWorkerAsync();
 			
-			Messenger.Default.Send<NotificationMessage<string>>(
-				new NotificationMessage<string>(this, "PipeServerMessage", e.Result as string)
-			);
+			WeakReferenceMessenger.Default.Send(new PipeServerMessage(e.Result as string));
 		}
 		
 		public void StopAllWorkers()

@@ -6,10 +6,10 @@
  */
 using EventMessenger.Model.ResponseObjects;
 
-using GalaSoft;
-using GalaSoft.MvvmLight;
-using GalaSoft.MvvmLight.Command;
-using GalaSoft.MvvmLight.Messaging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using EventMessenger.Messages;
 
 using MvvmDialogs.ViewModels;
 
@@ -24,7 +24,7 @@ namespace EventMessenger.ViewModel
 	/// <summary>
 	/// Description of ResponseConfigurationDialogEmailResponseSMTPSettingsViewModel.
 	/// </summary>
-	public class ResponseConfigurationDialogEMailResponseSMTPSettingsViewModel : ViewModelBase, IUserDialogViewModel
+	public class ResponseConfigurationDialogEMailResponseSMTPSettingsViewModel : ObservableObject, IUserDialogViewModel
 	{
 		/// <summary>
 		/// 
@@ -48,11 +48,7 @@ namespace EventMessenger.ViewModel
 				Username = model.UserName;
 			}
 
-			Messenger.Default.Register<NotificationMessage<SecureString>>(
-				this, nm => {
-					if(nm.Notification == "SMTPPassword")
-						password = nm.Content;
-				});
+			WeakReferenceMessenger.Default.Register<SmtpPasswordMessage>(this, (recipient, nm) => password = nm.Value);
 			
 		}
 		

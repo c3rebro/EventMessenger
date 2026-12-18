@@ -7,9 +7,10 @@
 using EventMessenger.ViewModel;
 using EventMessenger.EventObjects;
 
-using GalaSoft.MvvmLight;
-using GalaSoft.MvvmLight.Command;
-using GalaSoft.MvvmLight.Messaging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using EventMessenger.Messages;
 
 using MvvmDialogs.ViewModels;
 
@@ -27,7 +28,7 @@ namespace EventMessenger.ViewModel
 	/// <summary>
 	/// Description of responseDataGridViewModel.
 	/// </summary>
-	public class EventEditorDialogViewModel : ViewModelBase, IUserDialogViewModel
+	public class EventEditorDialogViewModel : ObservableObject, IUserDialogViewModel
 	{
 		private ResourceLoader resLoader;
 		/// <summary>
@@ -114,7 +115,7 @@ namespace EventMessenger.ViewModel
 			set {
 				eventName = value;
 				objectModel.Name = eventName;
-				RaisePropertyChanged("Name");
+				OnPropertyChanged("Name");
 			}
 		}
 
@@ -125,7 +126,7 @@ namespace EventMessenger.ViewModel
 			set {
 				eventDescription = value;
 				objectModel.Description = eventDescription;
-				RaisePropertyChanged("Description");
+				OnPropertyChanged("Description");
 			}
 		}
 		
@@ -136,7 +137,7 @@ namespace EventMessenger.ViewModel
 				hasConfiguration = value;
 				if(hasConfiguration)
 					EventTypeComboBoxIsEnabled = false;
-				RaisePropertyChanged("HasConfiguration");
+				OnPropertyChanged("HasConfiguration");
 			}
 		} private bool hasConfiguration;
 		
@@ -156,7 +157,7 @@ namespace EventMessenger.ViewModel
                 {
                     HasConfiguration = false;
                 }
-				RaisePropertyChanged("SelectedGeneralTaskType");
+				OnPropertyChanged("SelectedGeneralTaskType");
 			}
 		}
 		
@@ -167,7 +168,7 @@ namespace EventMessenger.ViewModel
 			get {return dataGridSource; }
 			set {
 				dataGridSource = value;
-				RaisePropertyChanged("DataGridSource");
+				OnPropertyChanged("DataGridSource");
 			}
 		}
 		#endregion
@@ -180,7 +181,7 @@ namespace EventMessenger.ViewModel
 			get { return eventTypeComboBoxIsEnabled; }
 			set {
 				eventTypeComboBoxIsEnabled = value;
-				RaisePropertyChanged("EventTypeComboBoxIsEnabled");
+				OnPropertyChanged("EventTypeComboBoxIsEnabled");
 			}
 		} private bool eventTypeComboBoxIsEnabled;
 		
@@ -189,8 +190,8 @@ namespace EventMessenger.ViewModel
 		public EventObjectModel SelectedDataGridItem {
 			get { return selectedDataGridItem; }
 			set {selectedDataGridItem = value;
-				RaisePropertyChanged("SelectedDataGridItem");
-				RaisePropertyChanged("ContextMenu");}
+				OnPropertyChanged("SelectedDataGridItem");
+				OnPropertyChanged("ContextMenu");}
 		}
 		#endregion
 		

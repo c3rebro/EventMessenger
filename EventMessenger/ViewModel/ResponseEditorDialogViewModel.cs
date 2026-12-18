@@ -21,8 +21,8 @@ using System.Windows.Controls;
 using System.Linq;
 using System.Collections;
 
-using GalaSoft.MvvmLight.Command;
-using GalaSoft.MvvmLight;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace EventMessenger.ViewModel
 {
@@ -30,7 +30,7 @@ namespace EventMessenger.ViewModel
 	/// <summary>
 	/// Description of ResponseEditorDialogViewModel.
 	/// </summary>
-	public class ResponseEditorDialogViewModel : ViewModelBase, IUserDialogViewModel
+	public class ResponseEditorDialogViewModel : ObservableObject, IUserDialogViewModel
 	{
 
 		private readonly ResourceLoader resLoader;
@@ -146,7 +146,7 @@ namespace EventMessenger.ViewModel
 			get { return responseCollection; }
 			set {
 				responseCollection = value;
-				RaisePropertyChanged("ResponseCollection");
+				OnPropertyChanged("ResponseCollection");
 			}
 		} private ObservableCollection<ResponseObjectModel> responseCollection;
 		
@@ -163,9 +163,9 @@ namespace EventMessenger.ViewModel
 			get { return responseObjectModel; }
 			set {
 				responseObjectModel = value;
-				RaisePropertyChanged("ResponseObjectModel");
-				RaisePropertyChanged("ResponseName");
-				RaisePropertyChanged("ResponseDescription");
+				OnPropertyChanged("ResponseObjectModel");
+				OnPropertyChanged("ResponseName");
+				OnPropertyChanged("ResponseDescription");
 			}
 			
 		} private ResponseObjectModel responseObjectModel;
@@ -178,8 +178,8 @@ namespace EventMessenger.ViewModel
 			get { return ResponseObjectModel != null ? ResponseObjectModel.ResponseName : "N/A"; }
 			set {
 				ResponseObjectModel.ResponseName = value;
-				RaisePropertyChanged("ResponseName");
-				RaisePropertyChanged("ResponseObjectModels");
+				OnPropertyChanged("ResponseName");
+				OnPropertyChanged("ResponseObjectModels");
 			}
 		}
 		
@@ -191,7 +191,7 @@ namespace EventMessenger.ViewModel
 			get { return ResponseObjectModel != null ? ResponseObjectModel.ResponseDescription : "N/A"; }
 			set {
 				ResponseObjectModel.ResponseDescription = value;
-				RaisePropertyChanged("ResponseDescription");
+				OnPropertyChanged("ResponseDescription");
 			}
 		}
 		
@@ -203,7 +203,7 @@ namespace EventMessenger.ViewModel
 			get { return ResponseObjectModel != null ? ResponseObjectModel.ResponseType : ""; }
 			set {
 				ResponseObjectModel.ResponseType = value;
-				RaisePropertyChanged("SelectedResponseType");
+				OnPropertyChanged("SelectedResponseType");
 			}
 		}
 		
@@ -216,7 +216,7 @@ namespace EventMessenger.ViewModel
 				else
 					ResponseTypeComboBoxIsEnabled = false;
 				
-				RaisePropertyChanged("SelectedResponseType");
+				OnPropertyChanged("SelectedResponseType");
 				return selectedDataGridItem;
 			}
 
@@ -233,7 +233,7 @@ namespace EventMessenger.ViewModel
 				}
 				else
 					ResponseObjectModel = selectedDataGridItem;
-				RaisePropertyChanged("SelectedDataGridItem");
+				OnPropertyChanged("SelectedDataGridItem");
 			}
 			
 		} private ResponseObjectModel selectedDataGridItem;
@@ -246,7 +246,7 @@ namespace EventMessenger.ViewModel
 			get { return responseTypeIsReadOnly; }
 			set {
 				responseTypeIsReadOnly = value;
-				RaisePropertyChanged("ResponseTypeComboBoxIsEnabled");
+				OnPropertyChanged("ResponseTypeComboBoxIsEnabled");
 			}
 
 		} private bool responseTypeIsReadOnly;
@@ -279,7 +279,7 @@ namespace EventMessenger.ViewModel
 		/// <summary>
 		/// 
 		/// </summary>
-		public ICommand ConfigureBehaviorCommand { get { return new GalaSoft.MvvmLight.Command.RelayCommand(OnNewAddOrEditBehaviorCommand); } }
+		public ICommand ConfigureBehaviorCommand { get { return new RelayCommand(OnNewAddOrEditBehaviorCommand); } }
 		private void OnNewAddOrEditBehaviorCommand()
 		{
 			switch(this.SelectedResponseType)
@@ -492,7 +492,7 @@ namespace EventMessenger.ViewModel
 		/// <summary>
 		/// 
 		/// </summary>
-		public ICommand AddOrEditScheduleCommand { get { return new GalaSoft.MvvmLight.Command.RelayCommand(OnNewAddOrEditScheduleCommand); } }
+		public ICommand AddOrEditScheduleCommand { get { return new RelayCommand(OnNewAddOrEditScheduleCommand); } }
 		private void OnNewAddOrEditScheduleCommand()
 		{
 			this.Dialogs.Add(new ScheduleConfigurationDialogViewModel(ResponseCollection, SelectedDataGridItem) {
@@ -506,7 +506,7 @@ namespace EventMessenger.ViewModel
 			                 		else
 			                 			selectedDataGridItem.HasSchedule = false;
 			                 		
-			                 		RaisePropertyChanged("ResponseCollection");
+			                 		OnPropertyChanged("ResponseCollection");
 			                 		sender.Close();
 			                 	},
 

@@ -3,8 +3,8 @@ using EventMessenger.EventObjects;
 using EventMessenger.Model;
 using EventMessenger.Model.ResponseObjects;
 
-using GalaSoft.MvvmLight;
-using GalaSoft.MvvmLight.Command;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 using Hardcodet.Wpf.TaskbarNotification;
 
@@ -204,7 +204,7 @@ namespace EventMessenger.ViewModel
             set
             {
                 eventAndTaskHandlerModel = value;
-                RaisePropertyChanged("DataGridSource");
+                OnPropertyChanged("DataGridSource");
             }
         }
 
@@ -239,8 +239,8 @@ namespace EventMessenger.ViewModel
                                          }
 
 
-                                         RaisePropertyChanged("DataGridSource");
-                                         RaisePropertyChanged("SelectedResponse");
+                                         OnPropertyChanged("DataGridSource");
+                                         OnPropertyChanged("SelectedResponse");
 			                 		}
 			                 		
 			                 		
@@ -310,7 +310,7 @@ namespace EventMessenger.ViewModel
 			                 			.Show(this.Dialogs);
 			                 		}
 
-			                 		RaisePropertyChanged("DataGridSource");
+			                 		OnPropertyChanged("DataGridSource");
 			                 	},
 
 			                 	OnCancel = (sender) =>
@@ -403,7 +403,7 @@ namespace EventMessenger.ViewModel
 			else
 				settingsReaderWriter.AutoLoadDB = false;
 			
-			RaisePropertyChanged("IsAutoLoadDBActive");
+			OnPropertyChanged("IsAutoLoadDBActive");
 		}
 		
 
@@ -451,7 +451,7 @@ namespace EventMessenger.ViewModel
 			get { return selectedResponse; }
 			set {
 				selectedResponse = value;
-				RaisePropertyChanged("SelectedResponse");
+				OnPropertyChanged("SelectedResponse");
 			}
 		} private ResponseObjectModel selectedResponse;
 		
@@ -461,8 +461,8 @@ namespace EventMessenger.ViewModel
 		public object SelectedDataGridItem {
 			get { return selectedDataGridItem; }
 			set {selectedDataGridItem = value;
-				RaisePropertyChanged("SelectedDataGridItem");
-				RaisePropertyChanged("ContextMenu");
+				OnPropertyChanged("SelectedDataGridItem");
+				OnPropertyChanged("ContextMenu");
 			}
 		} private object selectedDataGridItem;
 		
@@ -490,7 +490,7 @@ namespace EventMessenger.ViewModel
 			get { return toolTipVisibility; }
 			set {
 				toolTipVisibility = value;
-				RaisePropertyChanged("ToolTipVisibility");
+				OnPropertyChanged("ToolTipVisibility");
 			}
 		} private string toolTipVisibility;
 		
@@ -503,7 +503,7 @@ namespace EventMessenger.ViewModel
 			set {
 				settingsReaderWriter.HasDebugConsole = value;
 				RestartRequiredDialog();
-				RaisePropertyChanged("IsDebugWindowVisible");
+				OnPropertyChanged("IsDebugWindowVisible");
 
 			}
 		}
@@ -515,7 +515,7 @@ namespace EventMessenger.ViewModel
 			get { return settingsReaderWriter != null ? settingsReaderWriter.AutoLoadDB : false; }
 			set {
 				settingsReaderWriter.AutoLoadDB = value;
-				RaisePropertyChanged("IsAutoLoadDBActive");
+				OnPropertyChanged("IsAutoLoadDBActive");
 			}
 		}
 		
@@ -527,7 +527,7 @@ namespace EventMessenger.ViewModel
 			set {
 				if (settingsReaderWriter.DefaultLanguage == "english")
 					value = false;
-				RaisePropertyChanged("RadioButtonGermanLanguageSelectedState");
+				OnPropertyChanged("RadioButtonGermanLanguageSelectedState");
 			}
 		}
 		
@@ -539,7 +539,7 @@ namespace EventMessenger.ViewModel
 			set {
 				if (settingsReaderWriter.DefaultLanguage == "german")
 					value = false;
-				RaisePropertyChanged("RadioButtonEnglishLanguageSelectedState");
+				OnPropertyChanged("RadioButtonEnglishLanguageSelectedState");
 			}
 		}
 		

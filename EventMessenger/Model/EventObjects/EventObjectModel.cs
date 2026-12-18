@@ -4,7 +4,7 @@
  * Time: 00:21
  * 
  */
-using GalaSoft.MvvmLight;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 using EventMessenger.Model;
 using EventMessenger.Model.ResponseObjects;
@@ -21,7 +21,7 @@ namespace EventMessenger.EventObjects
     /// Description of EventObjectModel.
     /// </summary>
     [XmlRootAttribute("EventObjectModel", IsNullable = false)]
-    public class EventObjectModel : ViewModelBase
+    public class EventObjectModel : ObservableObject
     {
         /// <summary>
         /// Default Constructor
@@ -227,7 +227,7 @@ namespace EventMessenger.EventObjects
             get { return isSelected; }
             set {
                 isSelected = value;
-                RaisePropertyChanged("IsSelected");
+                OnPropertyChanged("IsSelected");
             }
         } private bool isSelected;
 
@@ -236,7 +236,7 @@ namespace EventMessenger.EventObjects
         {
             get { return _isEnabled; }
             set { _isEnabled = value;
-                RaisePropertyChanged("IsEnabled");
+                OnPropertyChanged("IsEnabled");
             }
         }
 
@@ -253,7 +253,7 @@ namespace EventMessenger.EventObjects
 		{
 			get { return _eventName;}
 			set { _eventName = value;
-				RaisePropertyChanged("Name");
+				OnPropertyChanged("Name");
 			}
 		}
 
@@ -262,7 +262,7 @@ namespace EventMessenger.EventObjects
 		{
 			get { return _eventDescription;}
 			set { _eventDescription = value;
-				RaisePropertyChanged("Description");
+				OnPropertyChanged("Description");
 			}
 		}
 		
@@ -271,7 +271,7 @@ namespace EventMessenger.EventObjects
 		{
 			get { return _eventType; }
 			set { _eventType = value;
-				RaisePropertyChanged("Type");
+				OnPropertyChanged("Type");
 			}
 		}
 		
@@ -282,8 +282,8 @@ namespace EventMessenger.EventObjects
 		{
 			get { return responseCollection; }
 			set { responseCollection = value;
-				RaisePropertyChanged("SelectedResponse");
-				RaisePropertyChanged("ResponseCollection");
+				OnPropertyChanged("SelectedResponse");
+				OnPropertyChanged("ResponseCollection");
 			}
 		} private ObservableCollection<ResponseObjectModel> responseCollection;
 
@@ -296,7 +296,7 @@ namespace EventMessenger.EventObjects
 		/// </summary>
 		public string LastSeenDataGridRowContent {
 			get { return lastSeen; }
-			set { lastSeen = value; RaisePropertyChanged("LastSeenDataGridRowContent"); }
+			set { lastSeen = value; OnPropertyChanged("LastSeenDataGridRowContent"); }
 		} private string lastSeen;
 
 		#endregion

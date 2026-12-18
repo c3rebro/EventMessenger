@@ -8,8 +8,8 @@ using EventMessenger.ViewModel;
 using EventMessenger.EventObjects;
 using EventMessenger.Model.ResponseObjects;
 
-using GalaSoft.MvvmLight;
-using GalaSoft.MvvmLight.Command;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 using MvvmDialogs.ViewModels;
 
@@ -22,14 +22,14 @@ using System.Windows.Input;
 using System.Linq;
 using EventMessenger.Service;
 using Telegram.Bot.Types;
-using GalaSoft.MvvmLight;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace EventMessenger.ViewModel
 {
 	/// <summary>
 	/// Description of RespConfDlgTelegramBotVM.
 	/// </summary>
-	public class RespConfDlgTelegramBotVM : ViewModelBase, IUserDialogViewModel
+	public class RespConfDlgTelegramBotVM : ObservableObject, IUserDialogViewModel
 	{
 		
 		#region fields
@@ -122,7 +122,7 @@ namespace EventMessenger.ViewModel
 		public ObservableCollection<TelegramBotObjectModel> TelegramBotObjectCollection
 		{
 			get { return telegramBotObjectCollection;}
-			set { telegramBotObjectCollection = value; RaisePropertyChanged("TelegramBotObjectCollection"); } //telegramBotObjectCollection = value;
+			set { telegramBotObjectCollection = value; OnPropertyChanged("TelegramBotObjectCollection"); } //telegramBotObjectCollection = value;
 		} private ObservableCollection<TelegramBotObjectModel> telegramBotObjectCollection;
 		
 		/// <summary>
@@ -146,7 +146,7 @@ namespace EventMessenger.ViewModel
                     }
                 }
                 
-                RaisePropertyChanged("SelectedTelegramBotObject");
+                OnPropertyChanged("SelectedTelegramBotObject");
 			}
 		} private TelegramBotObjectModel selectedTelegramBotObject;
 		
@@ -158,7 +158,7 @@ namespace EventMessenger.ViewModel
 			get { return TelegramBot.MessageToSend; }
 			set {
                 TelegramBot.MessageToSend = value;
-				RaisePropertyChanged("TelegramMessage");
+				OnPropertyChanged("TelegramMessage");
 			}
 		}
 		
@@ -169,7 +169,7 @@ namespace EventMessenger.ViewModel
 		{
 			get { return statusMessage; }
 			set { statusMessage = value;
-				RaisePropertyChanged("StatusMessage");
+				OnPropertyChanged("StatusMessage");
 			}
 		} private string statusMessage;
 		
@@ -284,8 +284,8 @@ namespace EventMessenger.ViewModel
 			            if(this.TelegramBotObjectCollection.Count > 0 && SelectedTelegramBotObject == null)
 			                SelectedTelegramBotObject = TelegramBot;
 
-                        RaisePropertyChanged("TelegramBotObjectCollection");
-                        RaisePropertyChanged("SelectedTelegramBotObject");
+                        OnPropertyChanged("TelegramBotObjectCollection");
+                        OnPropertyChanged("SelectedTelegramBotObject");
 
                         StatusMessage = string.Format("Online with ChatID: {0}", TelegramBot.TelegramUsers.Where(x => x.UserStatus == TelegramUserStatus.UserIsAdmin).Select(x => x.chatID).Single());
 			                 			

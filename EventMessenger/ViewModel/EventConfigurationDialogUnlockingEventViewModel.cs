@@ -8,9 +8,10 @@ using EventMessenger.Model;
 using EventMessenger.ViewModel;
 using EventMessenger.EventObjects;
 
-using GalaSoft.MvvmLight;
-using GalaSoft.MvvmLight.Command;
-using GalaSoft.MvvmLight.Messaging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using EventMessenger.Messages;
 
 using MvvmDialogs.ViewModels;
 
@@ -28,7 +29,7 @@ namespace EventMessenger.ViewModel
 	/// <summary>
 	/// Description of EventConfigurationDialogUnlockingEventViewModel.
 	/// </summary>
-	public class EventConfigurationDialogUnlockingEventViewModel : ViewModelBase, IUserDialogViewModel
+	public class EventConfigurationDialogUnlockingEventViewModel : ObservableObject, IUserDialogViewModel
 	{
 		
 		private ResourceLoader resLoader;
@@ -114,7 +115,7 @@ namespace EventMessenger.ViewModel
 			get { return this.TransponderModel.TransponderName; }
 			set {
 				this.TransponderModel.TransponderName = value;
-				RaisePropertyChanged("TransponderName");
+				OnPropertyChanged("TransponderName");
 			}
 		}
 		
@@ -126,7 +127,7 @@ namespace EventMessenger.ViewModel
 			get { return this.TransponderModel.TransponderPHI; }
 			set {
 				this.TransponderModel.TransponderPHI = value;
-				RaisePropertyChanged("TransponderPHI");
+				OnPropertyChanged("TransponderPHI");
 			}
 		}
 		
@@ -138,7 +139,7 @@ namespace EventMessenger.ViewModel
 			get { return lockName; }
 			set {
 				lockName = value;
-				RaisePropertyChanged("LockName");
+				OnPropertyChanged("LockName");
 			}
 		} private string lockName;
 		
@@ -150,7 +151,7 @@ namespace EventMessenger.ViewModel
 			get { return lockPHI; }
 			set {
 				lockPHI = value;
-				RaisePropertyChanged("LockPHI");
+				OnPropertyChanged("LockPHI");
 			}
 		} private string lockPHI;
 		
@@ -159,9 +160,9 @@ namespace EventMessenger.ViewModel
 		{
 			get { return transponderModel; }
 			set { transponderModel = value;
-				RaisePropertyChanged("TransponderModel");
-				RaisePropertyChanged("LockName");
-				RaisePropertyChanged("TransponderName");
+				OnPropertyChanged("TransponderModel");
+				OnPropertyChanged("LockName");
+				OnPropertyChanged("TransponderName");
 			}
 		}
 		
@@ -173,7 +174,7 @@ namespace EventMessenger.ViewModel
 			get { return this.TransponderModel.LockModels; }
 			set {
 				this.TransponderModel.LockModels = value;
-				RaisePropertyChanged("LockModels");
+				OnPropertyChanged("LockModels");
 			}
 		}
 		

@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using System.Windows;
-
+using EventMessenger.ViewModel;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EventMessenger
 {
@@ -9,10 +10,18 @@ namespace EventMessenger
 	/// </summary>
 	public partial class App : Application
 	{
-		protected override void OnStartup(StartupEventArgs e)
+		/// <summary>
+		/// The application's service provider. Created on first access (before the first window binds to it).
+		/// </summary>
+		public static IServiceProvider Services { get; } = ConfigureServices();
+
+		private static IServiceProvider ConfigureServices()
 		{
-			base.OnStartup(e);
+			var services = new ServiceCollection();
+
+			services.AddSingleton<MainWindowViewModel>();
+
+			return services.BuildServiceProvider();
 		}
-		
 	}
 }

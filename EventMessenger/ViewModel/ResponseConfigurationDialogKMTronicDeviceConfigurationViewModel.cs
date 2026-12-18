@@ -8,9 +8,10 @@ using EventMessenger.Model;
 using EventMessenger.ViewModel;
 using EventMessenger.Model.ResponseObjects;
 
-using GalaSoft.MvvmLight;
-using GalaSoft.MvvmLight.Command;
-using GalaSoft.MvvmLight.Messaging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using EventMessenger.Messages;
 
 using MvvmDialogs.ViewModels;
 
@@ -28,7 +29,7 @@ namespace EventMessenger.ViewModel
 	/// <summary>
 	/// Description of ResponseConfigurationDialogKMTronicDeviceConfigurationViewModel.
 	/// </summary>
-	public class ResponseConfigurationDialogKMTronicDeviceConfigurationViewModel : ViewModelBase, IUserDialogViewModel
+	public class ResponseConfigurationDialogKMTronicDeviceConfigurationViewModel : ObservableObject, IUserDialogViewModel
 	{
 		private KMTronicModel kmTronicDevice;
 		private int portNumberAsInteger;
@@ -142,7 +143,7 @@ namespace EventMessenger.ViewModel
 			get { return selectedDevice; }
 			set {
 				selectedDevice = value;
-				RaisePropertyChanged("SelectedDevice");
+				OnPropertyChanged("SelectedDevice");
 			}
 		} private KMTronicDeviceType selectedDevice;
 		
@@ -151,7 +152,7 @@ namespace EventMessenger.ViewModel
 			get { return hostName; }
 			set {
 				hostName = value;
-				RaisePropertyChanged("HostName");
+				OnPropertyChanged("HostName");
 			}
 		} private string hostName;
 		
@@ -160,7 +161,7 @@ namespace EventMessenger.ViewModel
 			get { return userName; }
 			set {
 				userName = value;
-				RaisePropertyChanged("UserName");
+				OnPropertyChanged("UserName");
 			}
 		} private string userName;
 		
@@ -169,8 +170,8 @@ namespace EventMessenger.ViewModel
 			get { return portNumber; }
 			set {
 				portNumber = value;
-				RaisePropertyChanged("IsPortNumberValidInteger");
-				RaisePropertyChanged("PortNumber");
+				OnPropertyChanged("IsPortNumberValidInteger");
+				OnPropertyChanged("PortNumber");
 			}
 		} private string portNumber;
 
@@ -179,7 +180,7 @@ namespace EventMessenger.ViewModel
 			get { return password; }
 			set {
 				password = value;
-				RaisePropertyChanged("Password");
+				OnPropertyChanged("Password");
 			}
 		} private string password;
 		
@@ -191,8 +192,8 @@ namespace EventMessenger.ViewModel
 			get { return selectedRelayContact; }
 			set {
 				selectedRelayContact = value;
-				RaisePropertyChanged("CollectionContainsElements");
-				RaisePropertyChanged("SelectedRelayContact");
+				OnPropertyChanged("CollectionContainsElements");
+				OnPropertyChanged("SelectedRelayContact");
 			}
 		} private RelayContact selectedRelayContact;
 		
@@ -206,7 +207,7 @@ namespace EventMessenger.ViewModel
 			}
 			set {
 				relayContactCollection = value;
-				RaisePropertyChanged("RelayContactCollection");
+				OnPropertyChanged("RelayContactCollection");
 			}
 		} private ObservableCollection<RelayContact> relayContactCollection;
 		
@@ -252,8 +253,8 @@ namespace EventMessenger.ViewModel
 			                 			
 
 			                 			
-			                 			RaisePropertyChanged("CollectionContainsElements");
-			                 			RaisePropertyChanged("RelayContactCollection");
+			                 			OnPropertyChanged("CollectionContainsElements");
+			                 			OnPropertyChanged("RelayContactCollection");
 			                 			
 			                 			sender.Close();
 			                 		}

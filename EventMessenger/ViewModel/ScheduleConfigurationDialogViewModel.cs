@@ -11,9 +11,10 @@ using EventMessenger.Model;
 using EventMessenger.Model.ResponseObjects;
 using EventMessenger.EventObjects;
 
-using GalaSoft.MvvmLight;
-using GalaSoft.MvvmLight.Command;
-using GalaSoft.MvvmLight.Messaging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using EventMessenger.Messages;
 
 using MvvmDialogs.ViewModels;
 
@@ -33,7 +34,7 @@ namespace EventMessenger.ViewModel
 	/// <summary>
 	/// Description of ScheduleConfigurationDialogViewModel.
 	/// </summary>
-	public class ScheduleConfigurationDialogViewModel : ViewModelBase, IUserDialogViewModel
+	public class ScheduleConfigurationDialogViewModel : ObservableObject, IUserDialogViewModel
 	{
 		private Period currentPeriod;
 		private ResponseObjectModel responseObject;
@@ -91,7 +92,7 @@ namespace EventMessenger.ViewModel
 			get { return startTimeHasWrongFormat; }
 			set {
 				startTimeHasWrongFormat = value;
-				RaisePropertyChanged("StartTimeHasWrongFormat");
+				OnPropertyChanged("StartTimeHasWrongFormat");
 			}
 		} private bool startTimeHasWrongFormat;
 
@@ -103,7 +104,7 @@ namespace EventMessenger.ViewModel
 			get { return endTimeHasWrongFormat; }
 			set {
 				endTimeHasWrongFormat = value;
-				RaisePropertyChanged("EndTimeHasWrongFormat");
+				OnPropertyChanged("EndTimeHasWrongFormat");
 			}
 		} private bool endTimeHasWrongFormat;
 		
@@ -123,7 +124,7 @@ namespace EventMessenger.ViewModel
 					
 				}
 
-				RaisePropertyChanged("BeginDate");
+				OnPropertyChanged("BeginDate");
 			}
 		} private DateTime beginDate;
 		
@@ -142,7 +143,7 @@ namespace EventMessenger.ViewModel
 				{
 					
 				}
-				RaisePropertyChanged("EndDate");
+				OnPropertyChanged("EndDate");
 			}
 		} private DateTime endDate;
 		
@@ -192,14 +193,14 @@ namespace EventMessenger.ViewModel
 						StartTimeHasWrongFormat = true;
 					
 					startTime = value;
-					RaisePropertyChanged("StartTime");
+					OnPropertyChanged("StartTime");
 					return;
 				}
 				
 				
 				StartTimeHasWrongFormat = false;
 				
-				RaisePropertyChanged("StartTime");
+				OnPropertyChanged("StartTime");
 			}
 		} private string startTime;
 		
@@ -249,14 +250,14 @@ namespace EventMessenger.ViewModel
 						EndTimeHasWrongFormat = true;
 					
 					endTime = value;
-					RaisePropertyChanged("EndTime");
+					OnPropertyChanged("EndTime");
 					return;
 				}
 				
 				
 				EndTimeHasWrongFormat = false;
 				
-				RaisePropertyChanged("EndTime");
+				OnPropertyChanged("EndTime");
 			}
 		} private string endTime;
 		
@@ -272,7 +273,7 @@ namespace EventMessenger.ViewModel
 			get { return scheduleCollection; }
 			set {
 				scheduleCollection = value;
-				RaisePropertyChanged("ScheduleCollection");
+				OnPropertyChanged("ScheduleCollection");
 			}
 		} private ObservableCollection<Period> scheduleCollection;
 		
@@ -297,7 +298,7 @@ namespace EventMessenger.ViewModel
 			set
 			{
 				selectedPeriod = value;
-				RaisePropertyChanged("SelectedPeriod");
+				OnPropertyChanged("SelectedPeriod");
 			}
 		} private Period selectedPeriod;
 		

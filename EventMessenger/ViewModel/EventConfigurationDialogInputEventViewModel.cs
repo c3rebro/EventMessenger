@@ -8,9 +8,10 @@ using EventMessenger.Model;
 using EventMessenger.ViewModel;
 using EventMessenger.EventObjects;
 
-using GalaSoft.MvvmLight;
-using GalaSoft.MvvmLight.Command;
-using GalaSoft.MvvmLight.Messaging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using EventMessenger.Messages;
 
 using MvvmDialogs.ViewModels;
 
@@ -28,7 +29,7 @@ namespace EventMessenger.ViewModel
 	/// <summary>
 	/// Description of EventConfigurationDialogInputEventViewModel.
 	/// </summary>
-	public class EventConfigurationDialogInputEventViewModel : ViewModelBase, IUserDialogViewModel
+	public class EventConfigurationDialogInputEventViewModel : ObservableObject, IUserDialogViewModel
 	{
 		/// <summary>
 		/// 
@@ -83,7 +84,7 @@ namespace EventMessenger.ViewModel
 			set	{
 				selectedInputName = value;
 				InputModel.InputName = selectedInputName;
-				RaisePropertyChanged("SelectedInputName");
+				OnPropertyChanged("SelectedInputName");
 			}
 		}
 		
@@ -94,7 +95,7 @@ namespace EventMessenger.ViewModel
 			set	{
 				selectedInputTriggerType = value;
 				InputModel.InputTriggerType = selectedInputTriggerType;
-				RaisePropertyChanged("SelectedInputTriggerType");
+				OnPropertyChanged("SelectedInputTriggerType");
 			}
 		}
 		
@@ -123,7 +124,7 @@ namespace EventMessenger.ViewModel
 						lockNodeAddress = value;
 						IsValidAddress = false;
 					}
-					RaisePropertyChanged("LockNodeAddress");
+					OnPropertyChanged("LockNodeAddress");
 					
 				} catch (Exception)
 				{
@@ -146,7 +147,7 @@ namespace EventMessenger.ViewModel
 		public bool? IsValidAddress
 		{
 			get { return isValidAddress; }
-			set { isValidAddress = value; RaisePropertyChanged("IsValidAddress"); }
+			set { isValidAddress = value; OnPropertyChanged("IsValidAddress"); }
 		}
 		
 		#endregion
