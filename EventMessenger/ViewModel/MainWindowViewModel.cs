@@ -26,8 +26,6 @@ using System.Windows.Media.Imaging;
 using System.Windows.Input;
 using System.Windows.Controls;
 using RFiDGear.Model;
-using System.CodeDom;
-using System.Runtime.Remoting.Channels;
 using System.Windows.Threading;
 using EventMessenger.Service;
 
