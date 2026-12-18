@@ -1,0 +1,14 @@
+C:\dev\EventMessenger\src\EventMessenger.Core\bin\Release\net10.0\EventMessenger.Core.deps.json
+C:\dev\EventMessenger\src\EventMessenger.Core\bin\Release\net10.0\EventMessenger.Core.dll
+C:\dev\EventMessenger\src\EventMessenger.Core\bin\Release\net10.0\EventMessenger.Core.pdb
+C:\dev\EventMessenger\src\EventMessenger.Core\obj\Release\net10.0\EventMessenger.Core.csproj.AssemblyReference.cache
+C:\dev\EventMessenger\src\EventMessenger.Core\obj\Release\net10.0\EventMessenger.Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\dev\EventMessenger\src\EventMessenger.Core\obj\Release\net10.0\EventMessenger.Core.AssemblyInfoInputs.cache
+C:\dev\EventMessenger\src\EventMessenger.Core\obj\Release\net10.0\EventMessenger.Core.AssemblyInfo.cs
+C:\dev\EventMessenger\src\EventMessenger.Core\obj\Release\net10.0\EventMessenger.Core.csproj.CoreCompileInputs.cache
+C:\dev\EventMessenger\src\EventMessenger.Core\obj\Release\net10.0\EventMessenger.Core.sourcelink.json
+C:\dev\EventMessenger\src\EventMessenger.Core\obj\Release\net10.0\EventMessenger.Core.dll
+C:\dev\EventMessenger\src\EventMessenger.Core\obj\Release\net10.0\refint\EventMessenger.Core.dll
+C:\dev\EventMessenger\src\EventMessenger.Core\obj\Release\net10.0\EventMessenger.Core.pdb
+C:\dev\EventMessenger\src\EventMessenger.Core\obj\Release\net10.0\ref\EventMessenger.Core.dll
+C:\dev\EventMessenger\src\EventMessenger.Core\obj\Release\net10.0\EventMes.1004C48A.Up2Date

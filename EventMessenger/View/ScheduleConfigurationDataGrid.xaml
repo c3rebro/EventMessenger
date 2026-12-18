@@ -7,7 +7,7 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:v="clr-namespace:EventMessenger.View"
 	xmlns:vm="clr-namespace:EventMessenger.ViewModel"
-	xmlns:local="clr-namespace:EventMessenger"
+	xmlns:local="clr-namespace:EventMessenger" xmlns:core="clr-namespace:EventMessenger;assembly=EventMessenger.Core"
 	
 	Background="Transparent">
 	
@@ -50,12 +50,12 @@
 					IsReadOnly="True"
 					Binding="{Binding Path=RepeatType,
 				UpdateSourceTrigger=PropertyChanged,
-				Converter={StaticResource Localization}, ConverterParameter={x:Type local:ScheduleRepeatType}}"  />
+				Converter={StaticResource Localization}, ConverterParameter={x:Type core:ScheduleRepeatType}}"  />
 				
 				<!--Binding="{Binding DataContext.SelectedRepeatType,
 				RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type v:ScheduleConfigurationDialog}},
 				UpdateSourceTrigger=PropertyChanged,
-				Converter={StaticResource Localization}, ConverterParameter={x:Type local:ScheduleRepeatType}}"-->
+				Converter={StaticResource Localization}, ConverterParameter={x:Type core:ScheduleRepeatType}}"-->
 			</DataGrid.Columns>
 		</DataGrid>
 	</Grid>

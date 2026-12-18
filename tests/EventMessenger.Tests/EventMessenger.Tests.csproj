@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\EventMessenger\EventMessenger.csproj" />
+    <ProjectReference Include="..\..\src\EventMessenger.Core\EventMessenger.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>

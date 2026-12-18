@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Window
-	x:Class="EventMessenger.View.ScheduleConfigurationDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:EventMessenger" xmlns:vm="clr-namespace:EventMessenger.ViewModel" xmlns:v="clr-namespace:EventMessenger.View" xmlns:dlgs="clr-namespace:MvvmDialogs.Behaviors"
+	x:Class="EventMessenger.View.ScheduleConfigurationDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:EventMessenger" xmlns:core="clr-namespace:EventMessenger;assembly=EventMessenger.Core" xmlns:vm="clr-namespace:EventMessenger.ViewModel" xmlns:v="clr-namespace:EventMessenger.View" xmlns:dlgs="clr-namespace:MvvmDialogs.Behaviors"
 	dlgs:DialogBehavior.DialogViewModels="{Binding Dialogs}"
 	Title="{Binding Caption}"
 	WindowStartupLocation="CenterOwner"
@@ -198,8 +198,8 @@
 			<Canvas
 				HorizontalAlignment="Stretch">
 				<ComboBox
-					ItemsSource="{local:Enumerate {x:Type local:ScheduleRepeatType}}"
-					SelectedItem="{Binding SelectedRepeatType, Converter={StaticResource Localization}, ConverterParameter={x:Type local:ScheduleRepeatType}, Mode=TwoWay}"
+					ItemsSource="{local:Enumerate {x:Type core:ScheduleRepeatType}}"
+					SelectedItem="{Binding SelectedRepeatType, Converter={StaticResource Localization}, ConverterParameter={x:Type core:ScheduleRepeatType}, Mode=TwoWay}"
 					Height="26"
 					Canvas.Top="8"
 					Canvas.Left="110"

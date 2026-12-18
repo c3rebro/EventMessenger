@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Window
-	x:Class="EventMessenger.View.ResponseConfigurationDialogKMTronicDeviceConfiguration" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:local="clr-namespace:EventMessenger" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:v="clr-namespace:EventMessenger.View" xmlns:vm="clr-namespace:EventMessenger.ViewModel" xmlns:dlgs="clr-namespace:MvvmDialogs.Behaviors"
+	x:Class="EventMessenger.View.ResponseConfigurationDialogKMTronicDeviceConfiguration" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:local="clr-namespace:EventMessenger" xmlns:core="clr-namespace:EventMessenger;assembly=EventMessenger.Core" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:v="clr-namespace:EventMessenger.View" xmlns:vm="clr-namespace:EventMessenger.ViewModel" xmlns:dlgs="clr-namespace:MvvmDialogs.Behaviors"
 	dlgs:DialogBehavior.DialogViewModels="{Binding Dialogs}"
 	Title="{Binding Caption}"
 	WindowStartupLocation="CenterOwner"
@@ -145,8 +145,8 @@
 					Margin="8,8,0,0"
 					TabIndex="8" />
 				<ComboBox
-					ItemsSource="{local:Enumerate {x:Type local:KMTronicDeviceType}}"
-					SelectedItem="{Binding SelectedDevice, Converter={StaticResource Localization}, ConverterParameter={x:Type local:KMTronicDeviceType}, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+					ItemsSource="{local:Enumerate {x:Type core:KMTronicDeviceType}}"
+					SelectedItem="{Binding SelectedDevice, Converter={StaticResource Localization}, ConverterParameter={x:Type core:KMTronicDeviceType}, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
 					Height="26"
 					Width="130"
 					Grid.Column="0"

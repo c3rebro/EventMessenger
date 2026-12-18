@@ -8,25 +8,6 @@ using System;
 
 namespace EventMessenger
 {
-	/// <summary>
-	/// 
-	/// </summary>
-	public enum KMTronicRelayContactBehavior
-	{
-		RelayContactIsTimed = 0,
-		RelayContactIsStaticOn = 1,
-		RelayContactIsStaticOff = 2,
-		RelayContactIsToggle = 3
-	}
-	
-	/// <summary>
-	/// 
-	/// </summary>
-	public enum KMTronicDeviceType
-	{
-		W2CR = 0,
-		W8CR = 1
-	}
 	
 	/// <summary>
 	/// 
@@ -51,19 +32,6 @@ namespace EventMessenger
 		
 		public TelegramUserStatus UserStatus;
 		public long chatID;
-	}
-	
-	/// <summary>
-	/// 
-	/// </summary>
-	public enum ScheduleRepeatType
-	{
-		ScheduleRepeatNone = 0,
-		ScheduleRepeatDaily = 1,
-		ScheduleRepeatWeekly = 2,
-		ScheduleRepeatEverySecondWeek = 3,
-		ScheduleRepeatEveryThirdWeek = 4,
-		ScheduleRepeatMonthly = 5
 	}
 	
 	/// <summary>

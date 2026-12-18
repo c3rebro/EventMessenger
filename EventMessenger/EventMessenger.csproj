@@ -26,6 +26,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\src\EventMessenger.Core\EventMessenger.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- pack://application:,,,/EventMessenger;component/Resources/*.ico -->
     <Resource Include="Resources\logo.ico" />
     <Resource Include="Resources\shield.ico" />

@@ -6,7 +6,7 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:toolkit="http://schemas.microsoft.com/wpf/2008/toolkit"
-	xmlns:local="clr-namespace:EventMessenger"
+	xmlns:local="clr-namespace:EventMessenger" xmlns:core="clr-namespace:EventMessenger;assembly=EventMessenger.Core"
 	xmlns:vm="clr-namespace:EventMessenger.ViewModel"
 	xmlns:v="clr-namespace:EventMessenger.View"
 	
@@ -83,7 +83,7 @@
 					ConverterParameter='dataGridHeaderKMTronicRelayContactBehavior',
 					Source={StaticResource proxy}}"
 					IsReadOnly="True"
-					Binding="{Binding Path=Behavior, Converter={StaticResource Localization}, ConverterParameter={x:Type local:KMTronicRelayContactBehavior}, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" />
+					Binding="{Binding Path=Behavior, Converter={StaticResource Localization}, ConverterParameter={x:Type core:KMTronicRelayContactBehavior}, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" />
 				
 				<DataGridTextColumn
 					Header="{Binding Data.LocalizationResourceSet,
