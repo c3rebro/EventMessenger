@@ -1,20 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Phase 1 safety net: characterization tests that pin down the behaviour of the LEGACY code (net48) before the
-    refactor. They run against EventMessenger.exe through a project reference, so build with Visual Studio's MSBuild
-    (the old WPF project cannot be built by 'dotnet build'):
-        MSBuild tests\EventMessenger.Tests\EventMessenger.Tests.csproj -restore -p:Configuration=Release
-        dotnet vstest tests\EventMessenger.Tests\bin\Release\net48\EventMessenger.Tests.dll
-    Release = AnyCPU; the legacy Debug configuration is forced to x86 and cannot be loaded by a 64-bit test host.
+    Characterization tests: pin down the behaviour of the logic that came out of the original application so the
+    refactor reproduces it (or changes it deliberately; tests named Quirk_* mark behaviour that is probably unintended).
+        dotnet test tests\EventMessenger.Tests
   -->
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
-    <LangVersion>10.0</LangVersion>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <RootNamespace>EventMessenger.Tests</RootNamespace>
-    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
   </PropertyGroup>
 
   <ItemGroup>
@@ -25,17 +22,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\EventMessenger\EventMessenger.csproj" />
-    <!-- EventObjectModel derives from MvvmLight's ViewModelBase, so the compiler needs the assembly -->
-    <Reference Include="GalaSoft.MvvmLight">
-      <HintPath>..\..\packages\MvvmLightLibs.5.4.1.1\lib\net45\GalaSoft.MvvmLight.dll</HintPath>
-    </Reference>
-    <Reference Include="GalaSoft.MvvmLight.Extras">
-      <HintPath>..\..\packages\MvvmLightLibs.5.4.1.1\lib\net45\GalaSoft.MvvmLight.Extras.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Xaml" />
-    <Reference Include="WindowsBase" />
-    <Reference Include="PresentationFramework" />
-    <Reference Include="PresentationCore" />
   </ItemGroup>
 
   <ItemGroup>
