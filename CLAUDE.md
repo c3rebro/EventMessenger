@@ -16,29 +16,24 @@ Characterization tests for the legacy logic exist in `tests/` (see Build); there
 
 ## Build
 
-Old-style (non-SDK) `.csproj`, .NET Framework 4.8, WPF. `dotnet build` will not work; use Visual Studio's MSBuild. `msbuild` is not on PATH here. VS 2022 lives at `C:\Program Files\Microsoft Visual Studio\2022\Professional\MSBuild\Current\Bin\MSBuild.exe`.
+SDK-style projects on `net10.0-windows10.0.19041.0` (WPF); .NET SDK 10 is installed, so plain `dotnet build` / `dotnet test` work. Only `event_cmd` (C++) needs Visual Studio's MSBuild, which is not on PATH: `C:\Program Files\Microsoft Visual Studio\2022\Professional\MSBuild\Current\Bin\MSBuild.exe`.
 
 ```powershell
-# main app (verified to build; output only CS1591 doc-comment warnings)
-MSBuild.exe EventMessenger\EventMessenger.csproj -p:Configuration=Release -p:Platform=AnyCPU
-# optionally redirect output so existing bin\ is untouched:
-#   -p:OutputPath=C:\TEMP\out\bin\ -p:IntermediateOutputPath=C:\TEMP\out\obj\
+# app and tests (default globbing: new .cs/.xaml files are picked up automatically)
+dotnet build EventMessenger -c Release
 
 # connector (not verified here)
 MSBuild.exe event_cmd\event_cmd.vcxproj -p:Configuration=Release -p:Platform=Win32   # needs VS C++ workload, v143 toolset, static MFC
 ```
 
 - `EventMessenger.sln` (root) contains the app and `event_cmd`; the test project is built directly by path.
-- Debug|AnyCPU is forced to **x86** in the csproj; Release|AnyCPU is true AnyCPU.
-- **`Compile` items are listed explicitly in the csproj.** A new `.cs`/`.xaml` file is not built until it is added there.
 - NuGet uses `packages.config`, restored to the repo-root `packages\` (gitignored).
 - The only vendored code left is `EventMessenger\3rdParty\MVVMDialogs` and `3rdParty\Presenters` (the dialog framework behind the `{x:Type vm:...}` resources in `App.xaml`).
 
-**Tests** (`tests/EventMessenger.Tests`, xUnit on net48, 78 tests): they pin down the *legacy* behaviour that the refactor must reproduce or change deliberately. Tests named `Quirk_*` document behaviour that is probably unintended. They reference the old WPF exe, so build with Visual Studio's MSBuild and run with vstest (`dotnet test` cannot build the old project):
+**Tests** (`tests/EventMessenger.Tests`, xUnit on net10, 84 tests): they pin down the *legacy* behaviour that the refactor must reproduce or change deliberately. Tests named `Quirk_*` document behaviour that is probably unintended. Run:
 
 ```powershell
-MSBuild.exe tests\EventMessenger.Tests\EventMessenger.Tests.csproj -restore -p:Configuration=Release   # Release = AnyCPU; legacy Debug is x86
-dotnet vstest tests\EventMessenger.Tests\bin\Release\net48\EventMessenger.Tests.dll [--Tests:<name>]
+dotnet test tests\EventMessenger.Tests -c Release   # add --filter "FullyQualifiedName~Scheduler" to select
 ```
 
 The tests reach pure seams that were moved *unchanged* out of the WPF-bound code (`internal`, exposed via `InternalsVisibleTo`): `EventObjectHandler.BuildDynamicEvent` (LSM message -> event), `CountMatches` (rule vs event, number of response firings), `RenderTelegramMessage`/`RenderEmailMessage` (`$placeholders`), `Scheduler.IsOnTime(DateTime now)`. `tests/.../TestData/legacy/*.xml` are sanitized copies of the owner's real server databases (made by `tools/sanitize-legacy-database.ps1`, which refuses to write a file that still contains an original value). The raw server copy with real tokens lives **outside the repo** in `C:\dev\_private\SERVER_COPY` - never commit it, never print its tokens. Assumption not yet verified: the exact shape of a real `WNGetStatCMD` message (the tests use `1;0;ADDR:0x0048;RSSI:-70;BATT:3012;TMPC:21.5;`).
@@ -54,7 +49,7 @@ Three executables cooperate. The data path is:
 ```
 LSM  --launches-->  event_cmd.exe  --named pipe "EA2pipe"-->  EventMessenger.exe (PipeServer)
                     (C++/MFC)                                       |
-                                                    MVVM Light Messenger "PipeServerMessage"
+                                                    WeakReferenceMessenger (PipeServerMessage)
                                                                     v
                                               EventObjectHandler.EventComparer
                                                                     v
@@ -62,13 +57,13 @@ LSM  --launches-->  event_cmd.exe  --named pipe "EA2pipe"-->  EventMessenger.exe
 ```
 
 1. **`event_cmd/` (C++)**: `event_cmd.exe` has to be placed in `C:\ProgramData\SimonsVoss\LockSysMgr\config` where LSM finds and runs it. LSM passes one `;`-separated argument string: `version;eventId;date;wnAddr;serNumb;param1;param2;param3;saName;lockName;transName;`. event_cmd connects to the pipe and forwards the string terminated with `\r`. If the pipe is unreachable it only writes `event_cmd_exe.txt` next to itself. Careful: `ConnectToPipeServer` returns `false` on **success** and `true` on failure.
-2. **`DataAccessLayer/PipeServer.cs`**: a `BackgroundWorker` hosts a single-instance `NamedPipeServerStream` and is re-armed in `ServerFinished`. It publishes each message as `NotificationMessage<string>` ("PipeServerMessage") through the GalaSoft MVVM Light `Messenger.Default`. A fixed handshake token is written to the client first; the same literal is hard-coded in `event_cmd/Main.cpp` and the two must change together.
+2. **`DataAccessLayer/PipeServer.cs`**: a `BackgroundWorker` hosts a single-instance `NamedPipeServerStream` and is re-armed in `ServerFinished`. It publishes each message as a `PipeServerMessage` (`Messages/Messages.cs`) through the CommunityToolkit `WeakReferenceMessenger`. A fixed handshake token is written to the client first; the same literal is hard-coded in `event_cmd/Main.cpp` and the two must change together.
 3. **`Model/EventObjects/EventObjectHandler.cs`** subscribes in `Register()` (called from `MainWindowViewModel`). It splits the string on `;`, maps field `[1]` onto the `EventType` enum (`DataAccessLayer/Constants.cs`; values mirror LSM's event ids) and builds a transient "dynamic" `EventObjectModel`. `EventComparer` compares it with every enabled user-defined "static" event. `"$dont care"` is the wildcard in static events. Each match queues that event's `ResponseObjectModel`s, which are filtered by their optional `Scheduler` (time windows) and then executed. Message templates use `$lockname`, `$transpondername`, `$datetime`, etc.
 4. **Responses** (`Model/ResponseObjects/`, `Service/TelegramBotService.cs`): `TelegramBotObjectModel` (Telegram.Bot 16, with its own admin/registered-user approval flow), `EMailResponseObjectModel` (SMTP), `KMTronicModel`/`RelayContact` (HTTP calls to KMTronic web relays). `RunAppModel` has a config dialog but `EventComparer` has no branch that executes it.
 
 ### UI layer
 
-WPF + MVVM Light (`SimpleIoc` via `ViewModelLocator`; only `MainWindowViewModel` is registered). `MainWindowViewModel` is the god-object: it creates the mutex, `SettingsReaderWriter`, `DatabaseReaderWriter`, `PipeServer`, `EventObjectHandler` and the tray icon (Hardcodet `TaskbarIcon`, resource key `TrayNotifyIcon` in `App.xaml`, which handlers also look up directly).
+WPF + CommunityToolkit.Mvvm; `App.Services` (Microsoft.Extensions.DependencyInjection) creates the main view model and `ViewModelLocator.Main` exposes it to XAML (only `MainWindowViewModel` is registered). `MainWindowViewModel` is the god-object: it creates the mutex, `SettingsReaderWriter`, `DatabaseReaderWriter`, `PipeServer`, `EventObjectHandler` and the tray icon (Hardcodet `TaskbarIcon`, resource key `TrayNotifyIcon` in `App.xaml`, which handlers also look up directly).
 
 Dialogs use the vendored MVVMDialogs pattern: each dialog ViewModel type is mapped to its View by a resource keyed `{x:Type vm:...}` in `App.xaml`. **A new dialog needs an `App.xaml` entry** in addition to the csproj entries. Event/response/task editors each have a `*Dialog.xaml` plus a `*DialogDataGrid.xaml` (the grid is a separate UserControl).
 
