@@ -5,7 +5,7 @@
 | 0 Snapshot + MSIX spike | done (`spikes/msix-probe/RESULTS.md`; branch `wip/pre-refactor`, tag `legacy-net48`) |
 | 1 Characterization tests | done (`tests/EventMessenger.Tests`) |
 | 2 Dead-code purge | done (updater, installer, autostart helper, KNX, Task trigger, Itinerary/ANTLR/Quartz, hyperstack references) |
-| 3 SDK-style net10.0-windows port + architecture | next |
+| 3 SDK-style net10.0-windows port + architecture | **in progress** - done: SDK-style project, net10.0-windows, CommunityToolkit.Mvvm + Microsoft.Extensions.DependencyInjection instead of MvvmLight/SimpleIoc, test project on net10 (app smoke-tested). Open: `EventMessenger.Core` library, config DTOs + JSON store with DPAPI secrets, `LegacyDatabaseImporter` (+ "Import legacy database..." command), logging, settings out of constructors, `src/` layout |
 | 4 Pipe server + event_cmd rewrite | open |
 | 5 Telegram on Telegram.Bot 22.x | open |
 | 6 Other responses (MailKit, KMTronic, RunApp) | open |

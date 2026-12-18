@@ -12,7 +12,7 @@ The app has run on the owner's own server for years. It predates AI tooling and 
 
 Characterization tests for the legacy logic exist in `tests/` (see Build); there is no linter and no `.editorconfig`. Code is Windows-only. UI strings and many comments are German/English mixed.
 
-**Roadmap and status:** `REFACTOR_PLAN.md` (phases 0-2 are done: snapshot + MSIX spike, characterization tests, dead-code purge; next is the SDK-style net10.0 port).
+**Roadmap and status:** `REFACTOR_PLAN.md` (phases 0-2 are done: snapshot + MSIX spike, characterization tests, dead-code purge; phase 3 is half done: the app is SDK-style on net10 with CommunityToolkit.Mvvm/DI, still persisting with the legacy XmlSerializer files).
 
 ## Build
 
@@ -27,7 +27,7 @@ MSBuild.exe event_cmd\event_cmd.vcxproj -p:Configuration=Release -p:Platform=Win
 ```
 
 - `EventMessenger.sln` (root) contains the app and `event_cmd`; the test project is built directly by path.
-- NuGet uses `packages.config`, restored to the repo-root `packages\` (gitignored).
+- NuGet: plain PackageReference (global package cache); there is no `packages` folder any more.
 - The only vendored code left is `EventMessenger\3rdParty\MVVMDialogs` and `3rdParty\Presenters` (the dialog framework behind the `{x:Type vm:...}` resources in `App.xaml`).
 
 **Tests** (`tests/EventMessenger.Tests`, xUnit on net10, 84 tests): they pin down the *legacy* behaviour that the refactor must reproduce or change deliberately. Tests named `Quirk_*` document behaviour that is probably unintended. Run:
