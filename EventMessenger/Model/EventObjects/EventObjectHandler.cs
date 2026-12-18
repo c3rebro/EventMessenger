@@ -611,11 +611,6 @@ namespace EventMessenger.EventObjects
 									}
 								}
 								
-								else if(response.ResponseObject as KNXInterface != null && canExecute && response.IsEnabled)
-								{
-									
-								}
-								
 								else if(response.ResponseObject as KMTronicModel != null && canExecute && response.IsEnabled)
 								{
 									(response.ResponseObject as KMTronicModel).ProcessRelays();

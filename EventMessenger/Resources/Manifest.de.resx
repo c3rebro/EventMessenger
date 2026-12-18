@@ -358,9 +358,6 @@ meldet foldendes Ereignis:
   <data name="ENUM.ResponseMessageEMAIL" xml:space="preserve">
     <value>Nachricht: EMail</value>
   </data>
-  <data name="ENUM.ResponseDeviceKNX" xml:space="preserve">
-    <value>Gerät: KNX-Bus</value>
-  </data>
   <data name="ENUM.ResponseMessageTELEGRAM" xml:space="preserve">
     <value>Nachricht: Telegram (AppStore)</value>
   </data>

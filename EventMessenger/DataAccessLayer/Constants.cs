@@ -82,7 +82,6 @@ namespace EventMessenger
 	public enum GeneralResponseTypes
 	{
         ResponseRunApp = 0,
-        ResponseDeviceKNX = 1,
         ResponseDeviceKMTronic = 2,
         ResponseMessageEMAIL = 3,
         ResponseMessageTELEGRAM = 4

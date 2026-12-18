@@ -398,9 +398,6 @@ namespace EventMessenger.ViewModel
 					                 });
 					break;
 					
-				case "ResponseDeviceKNXResponse":
-					break;
-					
 				case "ResponseDeviceKMTronic":
 					this.Dialogs.Add(new ResponseConfigurationDialogKMTronicDeviceConfigurationViewModel(ResponseCollection, SelectedDataGridItem)
 					                 {

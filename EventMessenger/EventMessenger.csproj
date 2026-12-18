@@ -87,9 +87,6 @@
     <Reference Include="Antlr3.Utility">
       <HintPath>3rdParty\Itinerary\Expl.Itinerary.Parser\lib\Antlr3.Utility.dll</HintPath>
     </Reference>
-    <Reference Include="Autofac">
-      <HintPath>packages\Falcon\Autofac.dll</HintPath>
-    </Reference>
     <Reference Include="Common.Logging">
       <HintPath>3rdParty\Itinerary\Expl.Itinerary.Quartz\lib\Common.Logging.dll</HintPath>
     </Reference>
@@ -108,29 +105,11 @@
     <Reference Include="Hardcodet.NotifyIcon.Wpf, Version=1.1.0.0, Culture=neutral, PublicKeyToken=682384a853a08aad, processorArchitecture=MSIL">
       <HintPath>..\packages\Hardcodet.NotifyIcon.Wpf.1.1.0\lib\net472\Hardcodet.NotifyIcon.Wpf.dll</HintPath>
     </Reference>
-    <Reference Include="Knx.Bus.Common">
-      <HintPath>packages\Falcon\Knx.Bus.Common.dll</HintPath>
-    </Reference>
-    <Reference Include="Knx.Falcon">
-      <HintPath>packages\Falcon\Knx.Falcon.dll</HintPath>
-    </Reference>
-    <Reference Include="Knx.Falcon.Sdk">
-      <HintPath>packages\Falcon\Knx.Falcon.Sdk.dll</HintPath>
-    </Reference>
-    <Reference Include="Knx.Falcon.UsbAccessWindows">
-      <HintPath>packages\Falcon\Knx.Falcon.UsbAccessWindows.dll</HintPath>
-    </Reference>
-    <Reference Include="log4net">
-      <HintPath>packages\Falcon\log4net.dll</HintPath>
-    </Reference>
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.7.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CSharp">
       <RequiredTargetFramework>4.0</RequiredTargetFramework>
-    </Reference>
-    <Reference Include="Microsoft.Practices.ServiceLocation">
-      <HintPath>packages\CommonServiceLocator.1.3\lib\portable-net4+sl5+netcore45+wpa81+wp8\Microsoft.Practices.ServiceLocation.dll</HintPath>
     </Reference>
     <Reference Include="mscorlib" />
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
@@ -240,15 +219,10 @@
     <Compile Include="3rdParty\MVVMDialogs\Presenters\IDialogBoxPresenter.cs" />
     <Compile Include="3rdParty\MVVMDialogs\ViewModels\IDialogViewModel.cs" />
     <Compile Include="3rdParty\MVVMDialogs\ViewModels\IUserDialogViewModel.cs" />
-    <Compile Include="DataAccessLayer\ConfiguredConnections.cs" />
-    <Compile Include="DataAccessLayer\ConnectionManagerPersister.cs" />
     <Compile Include="DataAccessLayer\Constants.cs" />
     <Compile Include="DataAccessLayer\CustomConverter.cs" />
     <Compile Include="DataAccessLayer\DatabaseReaderWriter.cs" />
-    <Compile Include="DataAccessLayer\DemoParameter.cs" />
-    <Compile Include="DataAccessLayer\Discovery.cs" />
     <Compile Include="DataAccessLayer\LogWriter.cs" />
-    <Compile Include="DataAccessLayer\MemoryType.cs" />
     <Compile Include="DataAccessLayer\PipeServer.cs" />
     <Compile Include="DataAccessLayer\ResourceLoader.cs" />
     <Compile Include="DataAccessLayer\Security.cs" />
@@ -260,7 +234,6 @@
     <Compile Include="Model\LockModel.cs" />
     <Compile Include="Model\ResponseObjects\EMailResponseObjectModel.cs" />
     <Compile Include="Model\ResponseObjects\KMTronicModel.cs" />
-    <Compile Include="Model\ResponseObjects\KNXResponseObjectModel.cs" />
     <Compile Include="Model\Period.cs" />
     <Compile Include="Model\ResponseObjects\RelayContact.cs" />
     <Compile Include="Model\ResponseObjects\ResponseObjectModel.cs" />

@@ -16,7 +16,6 @@ namespace EventMessenger.Model.ResponseObjects
 	[XmlRootAttribute("ResponseObjectModel", IsNullable = true)]
 	[XmlInclude(typeof(TelegramBotObjectModel))]
 	[XmlInclude(typeof(EMailResponseObjectModel))]
-	[XmlInclude(typeof(KNXInterface))]
 	[XmlInclude(typeof(KMTronicModel))]
 	public class ResponseObjectModel
 	{
