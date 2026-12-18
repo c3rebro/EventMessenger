@@ -64,13 +64,33 @@ namespace EventMessenger.Tests.Characterization
             Assert.False(overnight.IsOnTime(new DateTime(2026, 3, 10, 12, 0, 0)));
         }
 
+        // DECISION (differential sweep against the legacy Itinerary implementation, 620k comparisons): the legacy code
+        // also applied repeating windows BEFORE their begin date. They now start at Begin, which is what a user
+        // entering "daily from June 1st" expects. Everything else was identical.
         [Fact]
-        public void Quirk_repeating_windows_are_also_active_before_their_begin_date()
+        public void Repeating_windows_do_not_apply_before_their_begin()
         {
-            Assert.True(OnTime(ScheduleRepeatType.ScheduleRepeatDaily, new DateTime(2026, 1, 4, 12, 0, 0)));
+            Assert.False(OnTime(ScheduleRepeatType.ScheduleRepeatDaily, new DateTime(2026, 1, 4, 12, 0, 0)));
+            Assert.False(OnTime(ScheduleRepeatType.ScheduleRepeatWeekly, new DateTime(2025, 12, 29, 12, 0, 0)));
 
             var futureStart = With(ScheduleRepeatType.ScheduleRepeatDaily, new DateTime(2026, 6, 1, 8, 0, 0), new DateTime(2026, 6, 1, 17, 0, 0));
-            Assert.True(futureStart.IsOnTime(new DateTime(2026, 3, 10, 12, 0, 0)));
+            Assert.False(futureStart.IsOnTime(new DateTime(2026, 3, 10, 12, 0, 0)));
+            Assert.True(futureStart.IsOnTime(new DateTime(2026, 6, 2, 12, 0, 0)));
+        }
+
+        [Fact]
+        public void A_window_longer_than_its_repeat_interval_is_always_on_once_begun()
+        {
+            var tenDaysDaily = With(ScheduleRepeatType.ScheduleRepeatDaily, Begin, Begin.AddDays(10));
+
+            Assert.True(tenDaysDaily.IsOnTime(new DateTime(2026, 4, 1, 3, 0, 0)));
+        }
+
+        [Fact]
+        public void A_window_that_ends_before_it_begins_is_never_on_time()
+        {
+            Assert.False(With(ScheduleRepeatType.ScheduleRepeatDaily, End, Begin).IsOnTime(new DateTime(2026, 3, 10, 12, 0, 0)));
+            Assert.False(With(ScheduleRepeatType.ScheduleRepeatNone, End, Begin).IsOnTime(new DateTime(2026, 1, 5, 12, 0, 0)));
         }
 
         [Fact]
@@ -94,13 +114,28 @@ namespace EventMessenger.Tests.Characterization
             Assert.False(OnTime(ScheduleRepeatType.ScheduleRepeatEveryThirdWeek, new DateTime(2026, 1, 19, 12, 0, 0)));
         }
 
+        // DECISION: the legacy "monthly" was an interval of N days with N = the length of the CURRENT month, so a
+        // window starting Jan 5 recurred on Feb 2 and not on Feb 5. It now recurs on the day of the month of Begin.
         [Fact]
-        public void Quirk_monthly_is_an_interval_of_the_length_of_the_current_month_and_not_the_same_day_of_the_month()
+        public void Monthly_repeats_on_the_day_of_the_month_of_begin()
         {
-            // begin = Jan 5. February has 28 days, so the window recurs on Feb 2 (Jan 5 + 28) and NOT on Feb 5.
-            Assert.True(OnTime(ScheduleRepeatType.ScheduleRepeatMonthly, new DateTime(2026, 2, 2, 12, 0, 0)));
-            Assert.False(OnTime(ScheduleRepeatType.ScheduleRepeatMonthly, new DateTime(2026, 2, 5, 12, 0, 0)));
-            Assert.False(OnTime(ScheduleRepeatType.ScheduleRepeatMonthly, new DateTime(2026, 3, 5, 12, 0, 0)));
+            Assert.True(OnTime(ScheduleRepeatType.ScheduleRepeatMonthly, new DateTime(2026, 2, 5, 12, 0, 0)));
+            Assert.True(OnTime(ScheduleRepeatType.ScheduleRepeatMonthly, new DateTime(2026, 3, 5, 12, 0, 0)));
+            Assert.True(OnTime(ScheduleRepeatType.ScheduleRepeatMonthly, new DateTime(2027, 1, 5, 17, 0, 0)));
+            Assert.False(OnTime(ScheduleRepeatType.ScheduleRepeatMonthly, new DateTime(2026, 2, 2, 12, 0, 0)));
+            Assert.False(OnTime(ScheduleRepeatType.ScheduleRepeatMonthly, new DateTime(2026, 2, 5, 17, 0, 1)));
+        }
+
+        [Fact]
+        public void Monthly_windows_that_begin_at_the_end_of_a_month_move_to_the_last_day_of_shorter_months()
+        {
+            var monthEnd = With(ScheduleRepeatType.ScheduleRepeatMonthly, new DateTime(2026, 1, 31, 20, 0, 0), new DateTime(2026, 1, 31, 23, 0, 0));
+
+            Assert.True(monthEnd.IsOnTime(new DateTime(2026, 2, 28, 21, 0, 0)));
+            Assert.False(monthEnd.IsOnTime(new DateTime(2026, 2, 27, 21, 0, 0)));
+            Assert.True(monthEnd.IsOnTime(new DateTime(2026, 3, 31, 21, 0, 0)));
+            Assert.True(monthEnd.IsOnTime(new DateTime(2026, 4, 30, 21, 0, 0)));
+            Assert.False(monthEnd.IsOnTime(new DateTime(2026, 4, 29, 21, 0, 0)));
         }
 
         [Fact]

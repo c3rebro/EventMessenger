@@ -1,137 +1,35 @@
-﻿/*
- * Created by SharpDevelop.
- * Date: 08/31/2017
- * Time: 22:45
- * 
- */
-using Expl.Itinerary;
-
-using System;
-using System.Linq;
-using System.Collections.Generic;
+﻿using System;
 using System.Collections.ObjectModel;
 
 namespace EventMessenger.Model
 {
 	/// <summary>
-	/// Description of Period.
+	/// A list of time windows ("periods"). A response that has a schedule may only run while one of its periods is active.
 	/// </summary>
+	/// <remarks>
+	/// A period is one occurrence (Begin..End, both ends inclusive) plus a repeat type. Repeating periods recur from
+	/// Begin onwards: every 1, 7, 14 or 21 days, or once per calendar month on the day of Begin (clamped to the last day
+	/// of shorter months). The occurrence length stays End - Begin, so windows may cross midnight.
+	/// Replaces the former implementation on top of the vendored Itinerary library; see tests/SchedulerTests for the
+	/// recorded differences (windows no longer apply before their Begin, "monthly" means calendar months).
+	/// </remarks>
 	public class Scheduler
 	{
-		
 		/// <summary>
-		/// 
+		///
 		/// </summary>
 		public Scheduler()
 		{
 			Schedule = new ObservableCollection<Period>();
 		}
-		
+
 		/// <summary>
-		/// 
+		///
 		/// </summary>
 		public ObservableCollection<Period> Schedule { get; set; }
-		
+
 		/// <summary>
-		/// 
-		/// </summary>
-		/// <returns></returns>
-		public bool Exist(Period periodToCompare)
-		{
-			if(Schedule != null && Schedule.Count > 0)
-			{
-				foreach(Period period in Schedule)
-				{
-					switch(periodToCompare.RepeatType)
-					{
-						case ScheduleRepeatType.ScheduleRepeatDaily:
-
-							ISchedule schedCurPer = new IntervalSchedule(new TimeSpan(1,0,0,0), period.End - period.Begin, period.Begin);
-							ISchedule schedPerToComp = new IntervalSchedule(new TimeSpan(1,0,0,0), periodToCompare.End - periodToCompare.Begin, periodToCompare.Begin);
-							
-							ISchedule overlap = new BoolNonIntersectionSchedule(schedCurPer, schedPerToComp);
-							
-							
-							IEnumerable<TimedEvent> eventsCurPer = schedCurPer.GetRange(period.Begin, period.End);
-							IEnumerable<TimedEvent> eventsPerToComp = overlap.GetRange(periodToCompare.Begin, periodToCompare.End);
-							
-							if(eventsCurPer.Any())
-								return true;
-
-							break;
-							
-
-						case ScheduleRepeatType.ScheduleRepeatWeekly:
-							
-							ISchedule sched1 = new IntervalSchedule(new TimeSpan(7,0,0,0), period.End - period.Begin, period.Begin);
-							
-
-							IEnumerable<TimedEvent> events1 = sched1.GetRange(DateTime.Now.Add(new TimeSpan(-7,0,0,0)), DateTime.Now.Add(new TimeSpan(7,0,0,0)));
-							
-							foreach(TimedEvent e in events1)
-							{
-								if(DateTime.Now >= e.StartTime && DateTime.Now <= e.EndTime)
-									return true;
-							}
-
-							break;
-							
-
-						case ScheduleRepeatType.ScheduleRepeatEverySecondWeek:
-							
-							ISchedule sched2 = new IntervalSchedule(new TimeSpan(14,0,0,0), period.End - period.Begin, period.Begin);
-							
-							IEnumerable<TimedEvent> events2 = sched2.GetRange(DateTime.Now.Add(new TimeSpan(-14,0,0,0)), DateTime.Now.Add(new TimeSpan(14,0,0,0)));
-							
-							foreach(TimedEvent e in events2)
-							{
-								if(DateTime.Now >= e.StartTime && DateTime.Now <= e.EndTime)
-									return true;
-							}
-
-							break;
-							
-						case ScheduleRepeatType.ScheduleRepeatEveryThirdWeek:
-							
-							ISchedule sched3 = new IntervalSchedule(new TimeSpan(21,0,0,0), period.End - period.Begin, period.Begin);
-							
-							IEnumerable<TimedEvent> events3 = sched3.GetRange(DateTime.Now.Add(new TimeSpan(-21,0,0,0)), DateTime.Now.Add(new TimeSpan(21,0,0,0)));
-							
-							foreach(TimedEvent e in events3)
-							{
-								if(DateTime.Now >= e.StartTime && DateTime.Now <= e.EndTime)
-									return true;
-							}
-
-							break;
-							
-						case ScheduleRepeatType.ScheduleRepeatMonthly:
-							
-							ISchedule sched4 = new IntervalSchedule(new TimeSpan(DateTime.DaysInMonth(DateTime.Now.Year, DateTime.Now.Month),0,0,0), period.End - period.Begin, period.Begin);
-							
-							IEnumerable<TimedEvent> events4 = sched4.GetRange(DateTime.Now.Add(new TimeSpan(-31,0,0,0)), DateTime.Now.Add(new TimeSpan(31,0,0,0)));
-							
-							foreach(TimedEvent e in events4)
-							{
-								if(DateTime.Now >= e.StartTime && DateTime.Now <= e.EndTime)
-									return true;
-							}
-
-							break;
-							
-						default:
-							if(DateTime.Now >= period.Begin && DateTime.Now <= period.End)
-								return true;
-							break;
-					}
-				}
-			}
-			
-			return false;
-		}
-		
-		/// <summary>
-		/// 
+		/// Is the current time inside one of the periods?
 		/// </summary>
 		/// <returns></returns>
 		public bool IsOnTime(Period periodToCompare = null, bool compareWithCurrentDateTime = true)
@@ -140,96 +38,77 @@ namespace EventMessenger.Model
 		}
 
 		/// <summary>
-		/// Same check as above, but against a given point in time (testable).
+		/// Is the given point in time inside one of the periods?
 		/// </summary>
 		public bool IsOnTime(DateTime now)
 		{
-			if(Schedule != null && Schedule.Count > 0)
+			if(Schedule == null)
+				return false;
+
+			foreach(Period period in Schedule)
 			{
-				foreach(Period period in Schedule)
-				{
-					switch(period.RepeatType)
-					{
-						case ScheduleRepeatType.ScheduleRepeatDaily:
-							
-							ISchedule sched0 = new IntervalSchedule(new TimeSpan(1,0,0,0), period.End - period.Begin, period.Begin);
-							IEnumerable<TimedEvent> events0 = sched0.GetRange(now.Add(new TimeSpan(-1,0,0,0)), now.Add(new TimeSpan(1,0,0,0)));
-							
-							foreach(TimedEvent e in events0)
-							{
-								if(now >= e.StartTime && now <= e.EndTime)
-									return true;
-							}
-
-							break;
-							
-						case ScheduleRepeatType.ScheduleRepeatWeekly:
-							
-							ISchedule sched1 = new IntervalSchedule(new TimeSpan(7,0,0,0), period.End - period.Begin, period.Begin);
-							
-
-							IEnumerable<TimedEvent> events1 = sched1.GetRange(now.Add(new TimeSpan(-7,0,0,0)), now.Add(new TimeSpan(7,0,0,0)));
-							
-							foreach(TimedEvent e in events1)
-							{
-								if(now >= e.StartTime && now <= e.EndTime)
-									return true;
-							}
-
-							break;
-							
-							
-						case ScheduleRepeatType.ScheduleRepeatEverySecondWeek:
-							
-							ISchedule sched2 = new IntervalSchedule(new TimeSpan(14,0,0,0), period.End - period.Begin, period.Begin);
-							
-							IEnumerable<TimedEvent> events2 = sched2.GetRange(now.Add(new TimeSpan(-14,0,0,0)), now.Add(new TimeSpan(14,0,0,0)));
-							
-							foreach(TimedEvent e in events2)
-							{
-								if(now >= e.StartTime && now <= e.EndTime)
-									return true;
-							}
-
-							break;
-							
-						case ScheduleRepeatType.ScheduleRepeatEveryThirdWeek:
-							
-							ISchedule sched3 = new IntervalSchedule(new TimeSpan(21,0,0,0), period.End - period.Begin, period.Begin);
-							
-							IEnumerable<TimedEvent> events3 = sched3.GetRange(now.Add(new TimeSpan(-21,0,0,0)), now.Add(new TimeSpan(21,0,0,0)));
-							
-							foreach(TimedEvent e in events3)
-							{
-								if(now >= e.StartTime && now <= e.EndTime)
-									return true;
-							}
-
-							break;
-							
-						case ScheduleRepeatType.ScheduleRepeatMonthly:
-							
-							ISchedule sched4 = new IntervalSchedule(new TimeSpan(DateTime.DaysInMonth(now.Year, now.Month),0,0,0), period.End - period.Begin, period.Begin);
-							
-							IEnumerable<TimedEvent> events4 = sched4.GetRange(now.Add(new TimeSpan(-31,0,0,0)), now.Add(new TimeSpan(31,0,0,0)));
-							
-							foreach(TimedEvent e in events4)
-							{
-								if(now >= e.StartTime && now <= e.EndTime)
-									return true;
-							}
-
-							break;
-							
-						default:
-							if(now >= period.Begin && now <= period.End)
-								return true;
-							break;
-					}
-				}
+				if(IsActive(period, now))
+					return true;
 			}
-			
+
 			return false;
+		}
+
+		/// <summary>
+		/// Is the given point in time inside an occurrence of the period?
+		/// </summary>
+		internal static bool IsActive(Period period, DateTime now)
+		{
+			if(now < period.Begin)
+				return false;
+
+			TimeSpan length = period.End - period.Begin;
+
+			if(length < TimeSpan.Zero)
+				return false;
+
+			switch(period.RepeatType)
+			{
+				case ScheduleRepeatType.ScheduleRepeatDaily:
+					return IsInLatestOccurrence(period.Begin, length, now, TimeSpan.FromDays(1));
+
+				case ScheduleRepeatType.ScheduleRepeatWeekly:
+					return IsInLatestOccurrence(period.Begin, length, now, TimeSpan.FromDays(7));
+
+				case ScheduleRepeatType.ScheduleRepeatEverySecondWeek:
+					return IsInLatestOccurrence(period.Begin, length, now, TimeSpan.FromDays(14));
+
+				case ScheduleRepeatType.ScheduleRepeatEveryThirdWeek:
+					return IsInLatestOccurrence(period.Begin, length, now, TimeSpan.FromDays(21));
+
+				case ScheduleRepeatType.ScheduleRepeatMonthly:
+					return IsInLatestMonthlyOccurrence(period.Begin, length, now);
+
+				default:
+					return now <= period.End;
+			}
+		}
+
+		// the occurrence that started last is also the one that ends last, so it is the only one that has to be checked
+		private static bool IsInLatestOccurrence(DateTime begin, TimeSpan length, DateTime now, TimeSpan interval)
+		{
+			long occurrences = (now - begin).Ticks / interval.Ticks;
+			DateTime start = begin.AddTicks(occurrences * interval.Ticks);
+
+			return now <= start + length;
+		}
+
+		private static bool IsInLatestMonthlyOccurrence(DateTime begin, TimeSpan length, DateTime now)
+		{
+			int months = (now.Year - begin.Year) * 12 + now.Month - begin.Month;
+
+			// AddMonths clamps to the last day of the month (Jan 31 + 1 month = Feb 28)
+			DateTime start = begin.AddMonths(months);
+
+			if(start > now)
+				start = begin.AddMonths(months - 1);
+
+			return now <= start + length;
 		}
 	}
 }
