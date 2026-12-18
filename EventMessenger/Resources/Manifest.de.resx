@@ -17,15 +17,6 @@
     <resheader name="version">2.0</resheader>
     <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
     <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
-    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
-    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
-    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
-        <value>[base64 mime encoded serialized .NET Framework object]</value>
-    </data>
-    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
-        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
-        <comment>This is a comment</comment>
-    </data>
                 
     There are any number of "resheader" rows that contain simple 
     name/value pairs.
@@ -117,9 +108,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="toolTipCaption" xml:space="preserve">
-    <value>Hinweis:</value>
-  </data>
   <data name="messageBoxRestartRequiredCaption" xml:space="preserve">
     <value>Neustart erforderlich</value>
   </data>
@@ -152,12 +140,6 @@
   </data>
   <data name="menuItemHelpHeader" xml:space="preserve">
     <value>_Hilfe</value>
-  </data>
-  <data name="menuItemCheckForUpdatesHeader" xml:space="preserve">
-    <value>_Updates automatisch herunterladen und installieren</value>
-  </data>
-  <data name="menuItemHelpTopicsHeader" xml:space="preserve">
-    <value>Hilfe_themen</value>
   </data>
   <data name="menuItemSaveHeader" xml:space="preserve">
     <value>S_peichern</value>
@@ -477,12 +459,6 @@ LockNodeStatus:
   <data name="menuItemAutoLoadDBHeader" xml:space="preserve">
     <value>Letztes Projekt automatisch beim _Programmstart laden</value>
   </data>
-  <data name="messageBoxTelegramBotFoundMessage" xml:space="preserve">
-    <value>Die Datenbank enthielt mindestens einen Telegram-Bot. Um diesen verwenden zu können, muss eine Verbindung mit dem Internet hergestellt werden. Verbindung jetzt herstellen?</value>
-  </data>
-  <data name="messageBoxTelegramBotFoundCaption" xml:space="preserve">
-    <value>Telegram Bot gefunden</value>
-  </data>
   <data name="messageBoxLoadDefaultDatabaseMessage" xml:space="preserve">
     <value>Die Standarddatenbank enthält bereits Objekte. Sollen diese jetzt geladen werden?</value>
   </data>
@@ -765,12 +741,6 @@ Bitte haben Sie einen Augenblick Geduld, bis der Administrator Ihr Endgerät reg
   <data name="messageBoxEventAlreadyExistCaption" xml:space="preserve">
     <value>Doppeldeutigkeit erkannt</value>
   </data>
-  <data name="messageBoxUpdateAvailableMessage" xml:space="preserve">
-    <value>Eine neuere Version des EventMessenger ist verfügbar. Soll sofort aktualisiert werden? Bitte beachten: Es werden Administrative Rechte benötigt! Desweiteren gehen alle nicht gespeicherten Änderungen / Projekte dabei verloren!</value>
-  </data>
-  <data name="messageBoxUpdateAvailableCaption" xml:space="preserve">
-    <value>Neue Version verfügbar</value>
-  </data>
   <data name="messageBoxDuplicateLockMessage" xml:space="preserve">
     <value>Die Tür die Angelegt werden soll, ist bereits vorhanden und kann so nicht angelegt werden. Bitte Beachten: Türbezeichnung und PHI (wenn angegeben) müssen Eindeutig sein.</value>
   </data>
@@ -809,9 +779,6 @@ Bitte haben Sie einen Augenblick Geduld, bis der Administrator Ihr Endgerät reg
   </data>
   <data name="taskBarIconBalloonMessageStillHere" xml:space="preserve">
     <value>Klicken Sie hier um das Hauptfenster wieder zu öffnen.</value>
-  </data>
-  <data name="menuItemAutoLoadOnStartupHeader" xml:space="preserve">
-    <value>Programm _automatisch beim Systemstart laden</value>
   </data>
   <data name="textBoxResponseEditorWindowResponseDescription" xml:space="preserve">
     <value>Reaktionsbeschreibung (optional)</value>

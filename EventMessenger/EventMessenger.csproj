@@ -78,18 +78,6 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="antlr.runtime">
-      <HintPath>3rdParty\Itinerary\Expl.Itinerary.Parser\lib\antlr.runtime.dll</HintPath>
-    </Reference>
-    <Reference Include="Antlr3.Runtime">
-      <HintPath>3rdParty\Itinerary\Expl.Itinerary.Parser\lib\Antlr3.Runtime.dll</HintPath>
-    </Reference>
-    <Reference Include="Antlr3.Utility">
-      <HintPath>3rdParty\Itinerary\Expl.Itinerary.Parser\lib\Antlr3.Utility.dll</HintPath>
-    </Reference>
-    <Reference Include="Common.Logging">
-      <HintPath>3rdParty\Itinerary\Expl.Itinerary.Quartz\lib\Common.Logging.dll</HintPath>
-    </Reference>
     <Reference Include="CommonServiceLocator, Version=2.0.5.0, Culture=neutral, PublicKeyToken=489b6accfaf20ef0, processorArchitecture=MSIL">
       <HintPath>..\packages\CommonServiceLocator.2.0.5\lib\net45\CommonServiceLocator.dll</HintPath>
     </Reference>
@@ -98,9 +86,6 @@
     </Reference>
     <Reference Include="GalaSoft.MvvmLight.Extras, Version=5.4.1.0, Culture=neutral, PublicKeyToken=669f0b5e8f868abf, processorArchitecture=MSIL">
       <HintPath>..\packages\MvvmLightLibs.5.4.1.1\lib\net45\GalaSoft.MvvmLight.Extras.dll</HintPath>
-    </Reference>
-    <Reference Include="GalaSoft.MvvmLight.Platform, Version=5.4.1.0, Culture=neutral, PublicKeyToken=5f873c45e98af8a1, processorArchitecture=MSIL">
-      <HintPath>..\packages\MvvmLightLibs.5.4.1.1\lib\net45\GalaSoft.MvvmLight.Platform.dll</HintPath>
     </Reference>
     <Reference Include="Hardcodet.NotifyIcon.Wpf, Version=1.1.0.0, Culture=neutral, PublicKeyToken=682384a853a08aad, processorArchitecture=MSIL">
       <HintPath>..\packages\Hardcodet.NotifyIcon.Wpf.1.1.0\lib\net472\Hardcodet.NotifyIcon.Wpf.dll</HintPath>
@@ -121,12 +106,6 @@
     <Reference Include="PresentationFramework">
       <RequiredTargetFramework>3.0</RequiredTargetFramework>
     </Reference>
-    <Reference Include="Quartz">
-      <HintPath>3rdParty\Itinerary\Expl.Itinerary.Quartz\lib\Quartz.dll</HintPath>
-    </Reference>
-    <Reference Include="StringTemplate">
-      <HintPath>3rdParty\Itinerary\Expl.Itinerary.Parser\lib\StringTemplate.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
@@ -143,14 +122,10 @@
       <RequiredTargetFramework>3.5</RequiredTargetFramework>
     </Reference>
     <Reference Include="System.Drawing" />
-    <Reference Include="System.IO.Compression" />
     <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
     </Reference>
     <Reference Include="System.Net.Http" />
-    <Reference Include="System.Net.Http.Formatting, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.7\lib\net45\System.Net.Http.Formatting.dll</HintPath>
-    </Reference>
     <Reference Include="System.Numerics" />
     <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
@@ -166,10 +141,6 @@
       <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
     </Reference>
     <Reference Include="System.Threading.Timer" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Windows.Interactivity, Version=4.5.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\MvvmLightLibs.5.4.1.1\lib\net45\System.Windows.Interactivity.dll</HintPath>
-    </Reference>
     <Reference Include="System.Xaml">
       <RequiredTargetFramework>4.0</RequiredTargetFramework>
     </Reference>
@@ -185,32 +156,6 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary.Parser\ANTLR\TimeDefLexer.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary.Parser\ANTLR\TimeDefParser.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary.Parser\TDLParser.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Auxiliary\Calendar.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Auxiliary\EnumerableExtensions.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Auxiliary\IntSpec.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Auxiliary\SequenceExtensions.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Auxiliary\SpyEnumerator.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Common\ItineraryConvert.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Common\TimedEvent.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Composite\BoolIntersectionSchedule.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Composite\BoolNonIntersectionSchedule.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Composite\DifferenceSchedule.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Composite\IntersectionSchedule.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Composite\ListSchedule.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Composite\SubtractSchedule.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Composite\UnionSchedule.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Filter\IndexSchedule.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Filter\LastingSchedule.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Filter\OffsetSchedule.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Filter\RepeatSchedule.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\ISchedule.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Primitive\CronSchedule.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Primitive\IntervalSchedule.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Primitive\OneTimeSchedule.cs" />
-    <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Primitive\VoidSchedule.cs" />
     <Compile Include="3rdParty\Presenters\SaveFileDialogPresenter.cs" />
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
@@ -337,18 +282,6 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="3rdParty\Itinerary\Expl.Itinerary.Parser\ANTLR\antlr-3.2.jar" />
-    <None Include="3rdParty\Itinerary\Expl.Itinerary.Parser\ANTLR\mkparser.cmd" />
-    <None Include="3rdParty\Itinerary\Expl.Itinerary.Parser\ANTLR\TimeDef.g" />
-    <None Include="3rdParty\Itinerary\Expl.Itinerary.Parser\ANTLR\TimeDef.tokens" />
-    <None Include="3rdParty\Itinerary\Expl.Itinerary.Parser\lib\antlr.runtime.dll" />
-    <None Include="3rdParty\Itinerary\Expl.Itinerary.Parser\lib\Antlr3.Runtime.dll" />
-    <None Include="3rdParty\Itinerary\Expl.Itinerary.Parser\lib\Antlr3.Runtime.dll.mdb" />
-    <None Include="3rdParty\Itinerary\Expl.Itinerary.Parser\lib\Antlr3.Runtime.xml" />
-    <None Include="3rdParty\Itinerary\Expl.Itinerary.Parser\lib\Antlr3.Utility.dll" />
-    <None Include="3rdParty\Itinerary\Expl.Itinerary.Parser\lib\Antlr3.Utility.dll.mdb" />
-    <None Include="3rdParty\Itinerary\Expl.Itinerary.Parser\lib\Antlr3.Utility.xml" />
-    <None Include="3rdParty\Itinerary\Expl.Itinerary.Parser\lib\StringTemplate.dll" />
     <None Include="app.config" />
     <None Include="packages.config" />
     <None Include="Resources\license.rtf" />
