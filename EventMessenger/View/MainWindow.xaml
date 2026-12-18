@@ -25,7 +25,6 @@
 	MouseLeftButtonDown="WindowMouseLeftButtonDown"
 	DataContext="{Binding Source={StaticResource Locator}, Path=Main}">
 	<Window.InputBindings>
-		<KeyBinding Key="F1" Command="{Binding ShowHelpCommand}"/>
 	</Window.InputBindings>
 	<Window.Resources>
 		<local:ResourceLoader x:Key="Localization"/>
@@ -145,17 +144,6 @@
 					
 					</MenuItem>
 					
-					<MenuItem
-						IsChecked="{Binding IsAutoLoadOnStartupActive, Mode=TwoWay}"
-						Command="{Binding SwitchAutoLoadOnStartup}"
-						Header="{Binding LocalizationResourceSet,
-						Converter={StaticResource Localization},
-						ConverterParameter='menuItemAutoLoadOnStartupHeader'}">
-						
-						<MenuItem.Icon>
-							<Image Source="/EventMessenger;component/Resources/shield.ico"/>
-						</MenuItem.Icon>
-					</MenuItem>
 				</MenuItem>
 				<MenuItem
 					Header="{Binding LocalizationResourceSet,
@@ -164,21 +152,6 @@
 					VerticalContentAlignment="Center"
 					VerticalAlignment="Top">
 					
-					<MenuItem
-						Header="{Binding LocalizationResourceSet,
-						Converter={StaticResource Localization},
-						ConverterParameter='menuItemCheckForUpdatesHeader'}"
-						IsCheckable="True"
-						IsChecked="{Binding IsCheckForUpdatesChecked, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">
-					
-					</MenuItem>
-					<MenuItem
-						Header="{Binding LocalizationResourceSet,
-						Converter={StaticResource Localization},
-						ConverterParameter='menuItemHelpTopicsHeader'}"
-						
-						Command="{Binding ShowHelpCommand}">
-					</MenuItem>
 					<MenuItem
 						Header="Debug"
 						IsCheckable="True"

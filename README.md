@@ -1,4 +1,4 @@
-![](https://hyperstack.de/eventmessenger/logoEM.png) 
+![](docs/logoEM.png) 
 
 The EventMessenger: Counterpart for the "Simplified EventManagement" of the LSM (Locking System Management) Basic Online 
 <details>

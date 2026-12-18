@@ -11,7 +11,7 @@ features:
 - autorun on startup
 	- user can select an "autorun" option. arc.exe as a part of eventmessenger will be called with elevated rights to add registry entry with "-runSilent" argument
 - auto check for updates
-	- user can enable a frequelntly check for newer versions. if enabled and eventmessenger.hyperstack.de reports a newer version to the software. user is asked for downloading the installer, depending on the selected language the installer will be in that language
+	- user can enable a frequelntly check for newer versions. if enabled and the update server reports a newer version to the software. user is asked for downloading the installer, depending on the selected language the installer will be in that language
 - help system
 	- a chm help file will be called when pressing "f1" key
 - debugging user created events and responses

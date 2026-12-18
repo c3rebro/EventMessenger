@@ -11,7 +11,6 @@ using Hardcodet.Wpf.TaskbarNotification;
 
 using MvvmDialogs.ViewModels;
 
-using RedCell.Diagnostics.Update;
 
 using System;
 using System.Collections.Generic;
@@ -62,7 +61,6 @@ namespace EventMessenger.ViewModel
 		
 		private readonly ResourceLoader resLoader;
 		private SettingsReaderWriter settingsReaderWriter;
-		private Updater updater;
 		private PipeServer pipeServer;
         private List<TelegramBotService> telegramBotServices;
         private EventAndTaskService eventAndTaskHandlerModel;
@@ -77,7 +75,6 @@ namespace EventMessenger.ViewModel
 		
 		private Mutex mutex;
 		
-		private readonly string assemblyFileName = Process.GetCurrentProcess().MainModule.FileName;
 		
 		#endregion
 
@@ -104,9 +101,7 @@ namespace EventMessenger.ViewModel
 			try{
 				dialogs = new ObservableCollection<IDialogViewModel>();
                 telegramBotServices = new List<TelegramBotService>();
-				updater = new Updater();
 
-				updater.isUserNotified = Environment.GetCommandLineArgs().Contains<string>("IAmNotified_DoUpdate");
 				
 				runSilent = Environment.GetCommandLineArgs().Contains<string>("runSilent");
 			}
@@ -116,16 +111,8 @@ namespace EventMessenger.ViewModel
 				return;
 			}
 			
-			if(!updater.isUserNotified){
-				settingsReaderWriter = new SettingsReaderWriter();
-				dbReaderWriter = new DatabaseReaderWriter();
-			}
-			else{
-				updater.allowUpdate = true;
-				firstRun = false;
-				
-				updater.StartMonitoring();
-			}
+			settingsReaderWriter = new SettingsReaderWriter();
+			dbReaderWriter = new DatabaseReaderWriter();
 			
 			try{
 				resLoader = new ResourceLoader();
@@ -185,7 +172,6 @@ namespace EventMessenger.ViewModel
 
 			Application.Current.MainWindow.Closing += new CancelEventHandler(CloseThreads);
 			Application.Current.MainWindow.Activated += new EventHandler(LoadCompleted);
-			updater.newVersionAvailable += new EventHandler(AskForUpdateNow);
 			tb.TrayLeftMouseDown += new RoutedEventHandler(RestoreMainWindow);
 			tb.MouseDown += new MouseButtonEventHandler(RestoreMainWindow);
 
@@ -542,67 +528,8 @@ namespace EventMessenger.ViewModel
 			RaisePropertyChanged("IsAutoLoadDBActive");
 		}
 		
-		/// <summary>
-		/// 
-		/// </summary>
-		public ICommand SwitchAutoLoadOnStartup { get { return new RelayCommand(ToggleAutoLoadOnStartup); } }
-		private void ToggleAutoLoadOnStartup()
-		{
-			DirectoryInfo assemblyRootDir = new DirectoryInfo(assemblyFileName);
-			
-			string autoRunCreatorPath = Path.Combine(assemblyRootDir.Parent.FullName,"arc.exe");
-			
-			if (!settingsReaderWriter.AutoLoadOnStartup)
-			{
-				settingsReaderWriter.AutoLoadOnStartup = true;
-				
-				if(File.Exists(autoRunCreatorPath))
-				{
-					ProcessStartInfo startInfo = new ProcessStartInfo(autoRunCreatorPath);
-					startInfo.Verb = "runas";
-					startInfo.Arguments = "set";
-					Process.Start(startInfo);
-				}
-			}
-
-			else
-			{
-				settingsReaderWriter.AutoLoadOnStartup = false;
-				
-				if(File.Exists(autoRunCreatorPath))
-				{
-					ProcessStartInfo startInfo = new ProcessStartInfo(autoRunCreatorPath);
-					startInfo.Verb = "runas";
-					Process.Start(startInfo);
-				}
-			}
-
-			RaisePropertyChanged("IsAutoLoadOnStartupActive");
-		}
-		
 
 
-		/// <summary>
-		/// 
-		/// </summary>
-		public ICommand ShowHelpCommand { get { return new RelayCommand(OnNewShowHelpCommand); }}
-		private void OnNewShowHelpCommand()
-		{
-			var q = from p in Process.GetProcesses() where ContainsAny(p.MainWindowTitle, new string[] {"EventMessenger Help", "EventMessenger Hilfe"}) select p;
-
-			if(!q.Any())
-			{
-				string pathToHelpFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, settingsReaderWriter.DefaultLanguage == "german" ? "eventmessenger_de.chm" : "eventmessenger_en.chm");
-				if(File.Exists(pathToHelpFile))
-				{
-					ProcessStartInfo startInfo = new ProcessStartInfo(pathToHelpFile);
-					Process.Start(startInfo);
-				}
-
-			}
-
-		}
-		
 		/// <summary>
 		/// 
 		/// </summary>
@@ -689,25 +616,6 @@ namespace EventMessenger.ViewModel
 			}
 		} private string toolTipVisibility;
 		
-		/// <summary>
-		/// 
-		/// </summary>
-		public bool IsCheckForUpdatesChecked {
-			get { return settingsReaderWriter != null ? settingsReaderWriter.AutoCheckForUpdates : false; }
-			set {
-				if (value)
-					updater.StartMonitoring();
-
-				else
-					updater.StopMonitoring();
-				
-				
-				settingsReaderWriter.AutoCheckForUpdates = value;
-				RaisePropertyChanged("IsCheckForUpdatesChecked");
-
-			}
-		}
-
 
 		/// <summary>
 		/// 
@@ -730,17 +638,6 @@ namespace EventMessenger.ViewModel
 			set {
 				settingsReaderWriter.AutoLoadDB = value;
 				RaisePropertyChanged("IsAutoLoadDBActive");
-			}
-		}
-		
-		/// <summary>
-		/// 
-		/// </summary>
-		public bool IsAutoLoadOnStartupActive {
-			get { return settingsReaderWriter != null ? settingsReaderWriter.AutoLoadOnStartup : false; }
-			set {
-				settingsReaderWriter.AutoLoadOnStartup = value;
-				RaisePropertyChanged("IsAutoLoadOnStartupActive");
 			}
 		}
 		
@@ -846,13 +743,10 @@ namespace EventMessenger.ViewModel
 				firstRun = false;
 				await eventObjectHandler.Register();
 				
-				if(settingsReaderWriter.AutoCheckForUpdates)
-					updater.StartMonitoring();
-				
 				if(runSilent)
 					mw.Hide();
 				
-				if(IsAutoLoadDBActive && !updater.isUserNotified)
+				if(IsAutoLoadDBActive)
 				{
 					if(!dbReaderWriter.ReadDatabase())
 					{
@@ -954,25 +848,6 @@ namespace EventMessenger.ViewModel
                 eventObjectHandler.StaticEvents.Add(o as EventObjectModel);
             }
         }
-		
-		private void AskForUpdateNow(object sender, EventArgs e)
-		{
-			if (new MessageBoxViewModel
-			    {
-			    	Caption = resLoader.getResource("messageBoxUpdateAvailableCaption"),
-			    	Message = resLoader.getResource("messageBoxUpdateAvailableMessage"),
-			    	Buttons = MessageBoxButton.YesNo,
-			    	Image = MessageBoxImage.Question
-			    }.Show(this.Dialogs) == MessageBoxResult.Yes)
-				(sender as Updater).allowUpdate = true;
-			else
-			{
-				(sender as Updater).allowUpdate = false;
-			}
-
-		}
-		
-		private static bool ContainsAny(string haystack, params string[] needles) { return needles.Any(haystack.Contains); }
 		
 		#endregion
 	}

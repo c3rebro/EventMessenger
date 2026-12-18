@@ -4,7 +4,6 @@
  * Time: 21:22
  * 
  */
-using EventMessenger._3rdParty;
 using EventMessenger.Model;
 using EventMessenger.Model.ResponseObjects;
 using EventMessenger.Service;

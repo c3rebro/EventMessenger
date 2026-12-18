@@ -96,9 +96,6 @@
     <Reference Include="CommonServiceLocator, Version=2.0.5.0, Culture=neutral, PublicKeyToken=489b6accfaf20ef0, processorArchitecture=MSIL">
       <HintPath>..\packages\CommonServiceLocator.2.0.5\lib\net45\CommonServiceLocator.dll</HintPath>
     </Reference>
-    <Reference Include="DotNetZip, Version=1.16.0.0, Culture=neutral, PublicKeyToken=6583c7c814667745, processorArchitecture=MSIL">
-      <HintPath>..\packages\DotNetZip.1.16.0\lib\net40\DotNetZip.dll</HintPath>
-    </Reference>
     <Reference Include="GalaSoft.MvvmLight, Version=5.4.1.0, Culture=neutral, PublicKeyToken=e7570ab207bcb616, processorArchitecture=MSIL">
       <HintPath>..\packages\MvvmLightLibs.5.4.1.1\lib\net45\GalaSoft.MvvmLight.dll</HintPath>
     </Reference>
@@ -236,7 +233,6 @@
     <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Primitive\OneTimeSchedule.cs" />
     <Compile Include="3rdParty\Itinerary\Expl.Itinerary\Schedule\Primitive\VoidSchedule.cs" />
     <Compile Include="3rdParty\Presenters\SaveFileDialogPresenter.cs" />
-    <Compile Include="3rdParty\ProcessAsyncHelper.cs" />
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
     </Compile>
@@ -278,12 +274,6 @@
     <Compile Include="Model\ResponseObjects\RunAppModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Properties\WPFAssemblyInfo.cs" />
-    <Compile Include="3rdParty\RedCell\RedCell.Diagnostics.Update\Log.cs" />
-    <Compile Include="3rdParty\RedCell\RedCell.Diagnostics.Update\LogEventArgs.cs" />
-    <Compile Include="3rdParty\RedCell\RedCell.Diagnostics.Update\Manifest.cs" />
-    <Compile Include="3rdParty\RedCell\RedCell.Diagnostics.Update\Updater.cs" />
-    <Compile Include="3rdParty\RedCell\RedCell.Net\Fetch.cs" />
-    <Compile Include="3rdParty\RedCell\RedCell.Net\FetchStream.cs" />
     <Compile Include="Service\TelegramBotService.cs" />
     <Compile Include="ViewModel\CustomDialogViewModel.cs" />
     <Compile Include="ViewModel\EventConfigurationDialogDoorMonEventViewModel.cs" />
