@@ -19,6 +19,8 @@ using System.Runtime.InteropServices;
 // This sets the default COM visibility of types in the assembly to invisible.
 // If you need to expose a type to COM, use [ComVisible(true)] on that type.
 [assembly: ComVisible (false)]
+// lets the characterization tests (tests/EventMessenger.Tests) reach the extracted internal seams
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("EventMessenger.Tests")]
 // The assembly version has following format :
 //
 // Major.Minor.Build.Revision

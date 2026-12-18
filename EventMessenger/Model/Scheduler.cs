@@ -136,6 +136,14 @@ namespace EventMessenger.Model
 		/// <returns></returns>
 		public bool IsOnTime(Period periodToCompare = null, bool compareWithCurrentDateTime = true)
 		{
+			return IsOnTime(DateTime.Now);
+		}
+
+		/// <summary>
+		/// Same check as above, but against a given point in time (testable).
+		/// </summary>
+		public bool IsOnTime(DateTime now)
+		{
 			if(Schedule != null && Schedule.Count > 0)
 			{
 				foreach(Period period in Schedule)
@@ -145,11 +153,11 @@ namespace EventMessenger.Model
 						case ScheduleRepeatType.ScheduleRepeatDaily:
 							
 							ISchedule sched0 = new IntervalSchedule(new TimeSpan(1,0,0,0), period.End - period.Begin, period.Begin);
-							IEnumerable<TimedEvent> events0 = sched0.GetRange(DateTime.Now.Add(new TimeSpan(-1,0,0,0)), DateTime.Now.Add(new TimeSpan(1,0,0,0)));
+							IEnumerable<TimedEvent> events0 = sched0.GetRange(now.Add(new TimeSpan(-1,0,0,0)), now.Add(new TimeSpan(1,0,0,0)));
 							
 							foreach(TimedEvent e in events0)
 							{
-								if(DateTime.Now >= e.StartTime && DateTime.Now <= e.EndTime)
+								if(now >= e.StartTime && now <= e.EndTime)
 									return true;
 							}
 
@@ -160,11 +168,11 @@ namespace EventMessenger.Model
 							ISchedule sched1 = new IntervalSchedule(new TimeSpan(7,0,0,0), period.End - period.Begin, period.Begin);
 							
 
-							IEnumerable<TimedEvent> events1 = sched1.GetRange(DateTime.Now.Add(new TimeSpan(-7,0,0,0)), DateTime.Now.Add(new TimeSpan(7,0,0,0)));
+							IEnumerable<TimedEvent> events1 = sched1.GetRange(now.Add(new TimeSpan(-7,0,0,0)), now.Add(new TimeSpan(7,0,0,0)));
 							
 							foreach(TimedEvent e in events1)
 							{
-								if(DateTime.Now >= e.StartTime && DateTime.Now <= e.EndTime)
+								if(now >= e.StartTime && now <= e.EndTime)
 									return true;
 							}
 
@@ -175,11 +183,11 @@ namespace EventMessenger.Model
 							
 							ISchedule sched2 = new IntervalSchedule(new TimeSpan(14,0,0,0), period.End - period.Begin, period.Begin);
 							
-							IEnumerable<TimedEvent> events2 = sched2.GetRange(DateTime.Now.Add(new TimeSpan(-14,0,0,0)), DateTime.Now.Add(new TimeSpan(14,0,0,0)));
+							IEnumerable<TimedEvent> events2 = sched2.GetRange(now.Add(new TimeSpan(-14,0,0,0)), now.Add(new TimeSpan(14,0,0,0)));
 							
 							foreach(TimedEvent e in events2)
 							{
-								if(DateTime.Now >= e.StartTime && DateTime.Now <= e.EndTime)
+								if(now >= e.StartTime && now <= e.EndTime)
 									return true;
 							}
 
@@ -189,11 +197,11 @@ namespace EventMessenger.Model
 							
 							ISchedule sched3 = new IntervalSchedule(new TimeSpan(21,0,0,0), period.End - period.Begin, period.Begin);
 							
-							IEnumerable<TimedEvent> events3 = sched3.GetRange(DateTime.Now.Add(new TimeSpan(-21,0,0,0)), DateTime.Now.Add(new TimeSpan(21,0,0,0)));
+							IEnumerable<TimedEvent> events3 = sched3.GetRange(now.Add(new TimeSpan(-21,0,0,0)), now.Add(new TimeSpan(21,0,0,0)));
 							
 							foreach(TimedEvent e in events3)
 							{
-								if(DateTime.Now >= e.StartTime && DateTime.Now <= e.EndTime)
+								if(now >= e.StartTime && now <= e.EndTime)
 									return true;
 							}
 
@@ -201,20 +209,20 @@ namespace EventMessenger.Model
 							
 						case ScheduleRepeatType.ScheduleRepeatMonthly:
 							
-							ISchedule sched4 = new IntervalSchedule(new TimeSpan(DateTime.DaysInMonth(DateTime.Now.Year, DateTime.Now.Month),0,0,0), period.End - period.Begin, period.Begin);
+							ISchedule sched4 = new IntervalSchedule(new TimeSpan(DateTime.DaysInMonth(now.Year, now.Month),0,0,0), period.End - period.Begin, period.Begin);
 							
-							IEnumerable<TimedEvent> events4 = sched4.GetRange(DateTime.Now.Add(new TimeSpan(-31,0,0,0)), DateTime.Now.Add(new TimeSpan(31,0,0,0)));
+							IEnumerable<TimedEvent> events4 = sched4.GetRange(now.Add(new TimeSpan(-31,0,0,0)), now.Add(new TimeSpan(31,0,0,0)));
 							
 							foreach(TimedEvent e in events4)
 							{
-								if(DateTime.Now >= e.StartTime && DateTime.Now <= e.EndTime)
+								if(now >= e.StartTime && now <= e.EndTime)
 									return true;
 							}
 
 							break;
 							
 						default:
-							if(DateTime.Now >= period.Begin && DateTime.Now <= period.End)
+							if(now >= period.Begin && now <= period.End)
 								return true;
 							break;
 					}

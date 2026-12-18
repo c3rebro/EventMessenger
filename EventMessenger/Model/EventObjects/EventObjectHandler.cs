@@ -128,15 +128,44 @@ namespace EventMessenger.EventObjects
                          {
                             switch (nm.Content) {
 							    case "PipeServerMessage":
+                                    var builtEvent = BuildDynamicEvent(cmdLineArgs);
+                                    if (builtEvent != null)
+                                    {
+                                        dynamicEventObject = builtEvent;
+                                        await EventComparer();
+                                    }
+
+								
+								    break;
+								
+							    default:
+								    break;
+						    }
+                        });
+						
+					}catch(Exception e)
+					{
+						LogWriter.CreateLogEntry(string.Format("Unable to Parse Message: {0}; {1}; {2}",DateTime.Now,e.Message, e.InnerException != null ? e.InnerException.Message : ""));
+						return;
+					}
+					
+				});
+		}
+		
+        /// <summary>
+        /// Translates the semicolon-separated fields of an LSM message into a 'dynamic' event object.
+        /// Returns null when the event id is not known.
+        /// </summary>
+        /// <remarks>Moved unchanged out of the message handler lambda so it can be tested without WPF.</remarks>
+        internal static EventObjectModel BuildDynamicEvent(string[] cmdLineArgs)
+        {
 								    switch (Enum.GetName(typeof(EventType), Convert.ToInt32(cmdLineArgs[1])))
 								    {
 									    case "GenericPipeEvent":
-                                            dynamicEventObject = new EventObjectModel("GenericPipeEvent", "GenericPipeEvent", cmdLineArgs);
-                                            await EventComparer();
-                                            break;
+                                            return new EventObjectModel("GenericPipeEvent", "GenericPipeEvent", cmdLineArgs);
 
                                         case "UnlockingEvent":
-										    dynamicEventObject = new EventObjectModel(null,
+										    return new EventObjectModel(null,
 										                                                Enum.GetName(typeof(EventType),
 										                                                            Convert.ToInt32(cmdLineArgs[1])),
 										                                                cmdLineArgs[8],
@@ -161,8 +190,6 @@ namespace EventMessenger.EventObjects
 
 
 
-                                            await EventComparer();
-										    break;
 										
 									    case "InputEvent":
 										
@@ -192,14 +219,12 @@ namespace EventMessenger.EventObjects
 
 										
 										
-										    dynamicEventObject = new EventObjectModel(null,
+										    return new EventObjectModel(null,
 										                                                Enum.GetName(typeof(EventType), Convert.ToInt32(cmdLineArgs[1])),
 										                                                cmdLineArgs[3],
 										                                                inputNum,
 										                                                edgeType);
 										
-										    await EventComparer();
-										    break;
 										
 									    case "DoorHasBeenOpened":
 									    case "DoorStaysOpenTooLong":
@@ -210,7 +235,7 @@ namespace EventMessenger.EventObjects
 									    case "DoorSensorError":
 									    case "DoorHasBeenClosedAfterTooLongOpened":
 										
-										    dynamicEventObject = new EventObjectModel( null,
+										    return new EventObjectModel( null,
 										                                                Enum.GetName(typeof(EventType), Convert.ToInt32(cmdLineArgs[1])),
 										                                                cmdLineArgs[8],
 										                                                cmdLineArgs[9].Remove(
@@ -221,30 +246,185 @@ namespace EventMessenger.EventObjects
 										                                          
 										                                                cmdLineArgs[9].Remove(0,cmdLineArgs[9].IndexOf('/') >= 0 ? cmdLineArgs[9].IndexOf('/') : 0));
 										
-										    await EventComparer();
 										
-										    break;
 
 										
 								    }
+            return null;
+        }
 
-								
-								    break;
-								
-							    default:
-								    break;
-						    }
-                        });
-						
-					}catch(Exception e)
-					{
-						LogWriter.CreateLogEntry(string.Format("Unable to Parse Message: {0}; {1}; {2}",DateTime.Now,e.Message, e.InnerException != null ? e.InnerException.Message : ""));
-						return;
-					}
-					
-				});
-		}
-		
+        /// <summary>
+        /// Compares a 'dynamic' event (from LSM) with one user-defined 'static' event and returns how many times the
+        /// static event's responses have to be queued (0 = no match).
+        /// </summary>
+        /// <remarks>Moved unchanged out of EventComparer so it can be tested without WPF. Note the existing behaviour:
+        /// UnlockingEvent and DoorMonitoringEvent count once per matching lock model of the static event.</remarks>
+        internal static int CountMatches(EventObjectModel staticEventObject, EventObjectModel dynamicEventObject)
+        {
+            int matches = 0;
+
+            if(!staticEventObject.IsEnabled)
+                return 0;
+
+            //TODO: consider using enums instead
+            if(staticEventObject.Type == "UnlockingEvent")
+            {
+                if(dynamicEventObject.Type == staticEventObject.Type)
+                {
+                    //overwrite 'dynamic' event fields with fields from 'static' events if $dontcare flag is set
+                    var TransponderNameCopy = staticEventObject.TransponderModel.TransponderName == "$dont care" ? staticEventObject.TransponderModel.TransponderName : dynamicEventObject.TransponderModel.TransponderName;
+                    var TransponderPHICopy = staticEventObject.TransponderModel.TransponderPHI == "$dont care" ? staticEventObject.TransponderModel.TransponderPHI : dynamicEventObject.TransponderModel.TransponderPHI;
+
+                    foreach(LockModel lm in staticEventObject.TransponderModel.LockModels)
+                    {
+                        var LockNameCopy = lm.LockName == "$dont care" ? lm.LockName : dynamicEventObject.TransponderModel.LockModels[0].LockName;
+                        var LockPHICopy = lm.LockPHI =="$dont care" ? lm.LockPHI : dynamicEventObject.TransponderModel.LockModels[0].LockPHI;
+
+                        var tempDynamicEventObject = new EventObjectModel(null,
+                                                                          "UnlockingEvent",
+                                                                          null,
+                                                                          TransponderNameCopy,
+                                                                          LockNameCopy,
+                                                                          0,
+                                                                          TransponderPHICopy,
+                                                                          LockPHICopy,
+
+                                                                          staticEventObject.TransponderModel.SelectedTransponderTriggerType == "TriggerBoth" ?
+                                                                          "TriggerBoth" :
+                                                                          dynamicEventObject.TransponderModel.SelectedTransponderTriggerType);
+
+                        if(staticEventObject.Equals(tempDynamicEventObject))
+                            matches++;
+                    }
+                }
+            }
+
+            else if(staticEventObject.Type == "InputEvent")
+            {
+                if(dynamicEventObject.Type == staticEventObject.Type)
+                {
+                    if(staticEventObject.Equals(dynamicEventObject))
+                        matches++;
+                }
+            }
+
+            else if(staticEventObject.Type == "DoorMonitoringEvent")
+            {
+                if(Enum.IsDefined(typeof(DoorMonEventType),dynamicEventObject.Type))
+                {
+                    foreach(LockModel lm in staticEventObject.TransponderModel.LockModels)
+                    {
+                        var LockNameCopy = lm.LockName == "$dont care" ? lm.LockName : dynamicEventObject.TransponderModel.LockModels[0].LockName;
+                        var LockPHICopy = lm.LockPHI =="$dont care" ? lm.LockPHI : dynamicEventObject.TransponderModel.LockModels[0].LockPHI;
+
+                        var tempDynamicEventObject = new EventObjectModel(null,dynamicEventObject.TransponderModel.LockModels[0].DoorMonitoringTrigger[0],null,LockNameCopy,0,LockPHICopy);
+
+                        if(staticEventObject.Equals(tempDynamicEventObject))
+                            matches++;
+                    }
+                }
+            }
+
+            else if (staticEventObject.Type == "GenericPipeEvent")
+            {
+                if (dynamicEventObject.Type == staticEventObject.Type)
+                    matches++;
+            }
+
+            return matches;
+        }
+
+        private void ShowEventBalloon(ResourceLoader resMan, string eventType)
+        {
+            if(tb == null)
+                return;
+
+            switch(eventType)
+            {
+                case "UnlockingEvent":
+                    tb.ShowBalloonTip(resMan.getResource("taskBarIconBalloonHeaderNewUnlockingEvent"), resMan.getResource("taskBarIconBalloonMessageNewUnlockingEvent"), BalloonIcon.Info);
+                    break;
+
+                case "InputEvent":
+                    tb.ShowBalloonTip(resMan.getResource("taskBarIconBalloonHeaderNewInputEvent"), resMan.getResource("taskBarIconBalloonMessageNewInputEvent"), BalloonIcon.Info);
+                    break;
+
+                case "DoorMonitoringEvent":
+                    tb.ShowBalloonTip(resMan.getResource("taskBarIconBalloonHeaderNewDoorMonitoringEvent"), resMan.getResource("taskBarIconBalloonMessageNewDoorMonitoringEvent"), BalloonIcon.Info);
+                    break;
+
+                case "GenericPipeEvent":
+                    tb.ShowBalloonTip("GeneralPipeMsg", "GeneralPipeMsg", BalloonIcon.Info);
+                    break;
+            }
+        }
+
+
+        /// <summary>
+        /// Replaces the $placeholders of a user-defined Telegram message template with the values of the 'dynamic' event.
+        /// </summary>
+        /// <remarks>Moved unchanged out of EventComparer so it can be tested without WPF. Known quirks are kept on
+        /// purpose until they are decided deliberately: IndexOf is case-insensitive but Replace is case-sensitive.</remarks>
+        internal static string RenderTelegramMessage(string template, EventObjectModel dynamicEventObject, string[] msgFromPipe, DateTime now, Func<string, string> getResource)
+        {
+            string message = template;
+
+            if(message.IndexOf("$datetime",StringComparison.CurrentCultureIgnoreCase) != -1)
+                message = message.Replace("$datetime",now.ToString());
+
+            if (dynamicEventObject.Name != "GenericPipeEvent")
+            {
+                if (message.IndexOf("$lockname", StringComparison.CurrentCultureIgnoreCase) != -1)
+                    message = message.Replace("$lockname", dynamicEventObject.TransponderModel.LockModels[0].LockName);
+                if (message.IndexOf("$lockphi", StringComparison.CurrentCultureIgnoreCase) != -1)
+                    message = message.Replace("$lockphi", dynamicEventObject.TransponderModel.LockModels[0].LockPHI);
+                if (message.IndexOf("$transpondername", StringComparison.CurrentCultureIgnoreCase) != -1)
+                    message = message.Replace("$transpondername", dynamicEventObject.TransponderModel.TransponderName);
+                if (message.IndexOf("$transponderphi", StringComparison.CurrentCultureIgnoreCase) != -1)
+                    message = message.Replace("$transponderphi", dynamicEventObject.TransponderModel.TransponderPHI);
+                if (message.IndexOf("$accessresult", StringComparison.CurrentCultureIgnoreCase) != -1)
+                    message = message.Replace("$accessresult", getResource(string.Format("ENUM.{0}", dynamicEventObject.TransponderModel.SelectedTransponderTriggerType)));
+            }
+            else
+            {
+                foreach (var item in msgFromPipe)
+                {
+                    var s = item.Insert(0, "$");
+                    var foundAt = message.IndexOf(s.Split(':')[0], StringComparison.CurrentCultureIgnoreCase);
+                    if (foundAt != -1)
+                    {
+                        message = message.Replace(s.Split(':')[0], "");
+                        message = message.Insert(foundAt, s.Split(':')[1]);
+                    }
+                }
+            }
+
+            return message;
+        }
+
+        /// <summary>
+        /// Replaces the $placeholders of a user-defined e-mail body with the values of the 'dynamic' event.
+        /// </summary>
+        /// <remarks>Moved unchanged out of EventComparer. Differs from the Telegram variant (no $accessresult, no pipe fields).</remarks>
+        internal static string RenderEmailMessage(string template, EventObjectModel dynamicEventObject, DateTime now)
+        {
+            string message = template;
+
+            if(message.IndexOf("$lockname",StringComparison.CurrentCultureIgnoreCase) != -1)
+                message = message.Replace("$lockname",dynamicEventObject.TransponderModel.LockModels[0].LockName);
+            if(message.IndexOf("$lockphi",StringComparison.CurrentCultureIgnoreCase) != -1)
+                message = message.Replace("$lockphi",dynamicEventObject.TransponderModel.LockModels[0].LockPHI);
+            if(message.IndexOf("$transpondername",StringComparison.CurrentCultureIgnoreCase) != -1)
+                message = message.Replace("$transpondername",dynamicEventObject.TransponderModel.TransponderName);
+            if(message.IndexOf("$transponderphi",StringComparison.CurrentCultureIgnoreCase) != -1)
+                message = message.Replace("$transponderphi",dynamicEventObject.TransponderModel.TransponderPHI);
+            if(message.IndexOf("$datetime",StringComparison.CurrentCultureIgnoreCase) != -1)
+                message = message.Replace("$datetime",now.ToString());
+
+            return message;
+        }
+
+
 		/// <summary>
 		/// This method compares a 'dynamic' event object with all 'static' events in the user created list and fires the accociated responses.
 		/// </summary>
@@ -258,114 +438,18 @@ namespace EventMessenger.EventObjects
 					foreach(EventObjectModel staticEventObject in listOfStaticEvents)
 					{
 						#region check 'static' <=> 'dynamic' event filter
-						if(staticEventObject.IsEnabled)
+						int matchCount = CountMatches(staticEventObject, dynamicEventObject);
+
+						for(int match = 0; match < matchCount; match++)
 						{
-							//TODO: consider using enums instead
-							if(staticEventObject.Type == "UnlockingEvent")
-							{
-								if(dynamicEventObject.Type == staticEventObject.Type)
-								{
-									//overwrite 'dynamic' event fields with fields from 'static' events if $dontcare flag is set
-									var TransponderNameCopy = staticEventObject.TransponderModel.TransponderName == "$dont care" ? staticEventObject.TransponderModel.TransponderName : dynamicEventObject.TransponderModel.TransponderName;
-									var TransponderPHICopy = staticEventObject.TransponderModel.TransponderPHI == "$dont care" ? staticEventObject.TransponderModel.TransponderPHI : dynamicEventObject.TransponderModel.TransponderPHI;
-									
-									foreach(LockModel lm in staticEventObject.TransponderModel.LockModels)
-									{
-										var LockNameCopy = lm.LockName == "$dont care" ? lm.LockName : dynamicEventObject.TransponderModel.LockModels[0].LockName;
-										var LockPHICopy = lm.LockPHI =="$dont care" ? lm.LockPHI : dynamicEventObject.TransponderModel.LockModels[0].LockPHI;
-										
-										var tempDynamicEventObject = new EventObjectModel(null,
-										                                                  "UnlockingEvent",
-										                                                  null,
-										                                                  TransponderNameCopy,
-										                                                  LockNameCopy,
-										                                                  0,
-										                                                  TransponderPHICopy,
-										                                                  LockPHICopy,
-										                                                  
-										                                                  
-										                                                  staticEventObject.TransponderModel.SelectedTransponderTriggerType == "TriggerBoth" ?
-										                                                  "TriggerBoth" :
-										                                                  dynamicEventObject.TransponderModel.SelectedTransponderTriggerType);
-										
-										if(staticEventObject.Equals(tempDynamicEventObject))
-										{
-											staticEventObject.LastSeenDataGridRowContent = DateTime.Now.ToString();
-											
-											if(tb != null)
-												tb.ShowBalloonTip(resMan.getResource("taskBarIconBalloonHeaderNewUnlockingEvent"), resMan.getResource("taskBarIconBalloonMessageNewUnlockingEvent"), BalloonIcon.Info);
-											
-											foreach(ResponseObjectModel rom in staticEventObject.ResponseCollection){
-												responseQueue.Add(rom);
-											}
-										}
-									}
-								}
+							staticEventObject.LastSeenDataGridRowContent = DateTime.Now.ToString();
+
+							ShowEventBalloon(resMan, staticEventObject.Type);
+
+							foreach(ResponseObjectModel rom in staticEventObject.ResponseCollection){
+								responseQueue.Add(rom);
 							}
-							
-							else if(staticEventObject.Type == "InputEvent")
-							{
-								if(dynamicEventObject.Type == staticEventObject.Type)
-								{
-									if(staticEventObject.Equals(dynamicEventObject))
-									{
-										staticEventObject.LastSeenDataGridRowContent = DateTime.Now.ToString();
-										
-										if(tb != null)
-											tb.ShowBalloonTip(resMan.getResource("taskBarIconBalloonHeaderNewInputEvent"), resMan.getResource("taskBarIconBalloonMessageNewInputEvent"), BalloonIcon.Info);
-										
-										foreach(ResponseObjectModel rom in staticEventObject.ResponseCollection){
-											responseQueue.Add(rom);
-										}
-									}
-								}
-
-							}
-							
-							else if(staticEventObject.Type == "DoorMonitoringEvent")
-							{
-								if(Enum.IsDefined(typeof(DoorMonEventType),dynamicEventObject.Type))
-								{
-									foreach(LockModel lm in staticEventObject.TransponderModel.LockModels)
-									{
-										var LockNameCopy = lm.LockName == "$dont care" ? lm.LockName : dynamicEventObject.TransponderModel.LockModels[0].LockName;
-										var LockPHICopy = lm.LockPHI =="$dont care" ? lm.LockPHI : dynamicEventObject.TransponderModel.LockModels[0].LockPHI;
-										
-										var tempDynamicEventObject = new EventObjectModel(null,dynamicEventObject.TransponderModel.LockModels[0].DoorMonitoringTrigger[0],null,LockNameCopy,0,LockPHICopy);
-										
-										if(staticEventObject.Equals(tempDynamicEventObject))
-										{
-											staticEventObject.LastSeenDataGridRowContent = DateTime.Now.ToString();
-											
-											if(tb != null)
-												tb.ShowBalloonTip(resMan.getResource("taskBarIconBalloonHeaderNewDoorMonitoringEvent"), resMan.getResource("taskBarIconBalloonMessageNewDoorMonitoringEvent"), BalloonIcon.Info);
-											
-											foreach(ResponseObjectModel rom in staticEventObject.ResponseCollection){
-												responseQueue.Add(rom);
-											}
-										}
-									}
-								}
-
-							}
-
-                            else if (staticEventObject.Type == "GenericPipeEvent")
-                            {
-                                if (dynamicEventObject.Type == staticEventObject.Type)
-                                {
-                                    staticEventObject.LastSeenDataGridRowContent = DateTime.Now.ToString();
-
-                                    if (tb != null)
-                                        tb.ShowBalloonTip("GeneralPipeMsg", "GeneralPipeMsg", BalloonIcon.Info);
-
-                                    foreach (ResponseObjectModel rom in staticEventObject.ResponseCollection)
-                                    {
-                                        responseQueue.Add(rom);
-                                    }
-                                }
-
-                            }
-                        }
+						}
 						#endregion
 						
 						#region fire responses
@@ -467,38 +551,9 @@ namespace EventMessenger.EventObjects
 									}
 									else
 									{
-										string message = (response.ResponseObject as TelegramBotObjectModel).MessageToSend;
+										string message = RenderTelegramMessage((response.ResponseObject as TelegramBotObjectModel).MessageToSend,
+										                                           dynamicEventObject, msgFromPipe, DateTime.Now, resMan.getResource);
 
-										if(message.IndexOf("$datetime",StringComparison.CurrentCultureIgnoreCase) != -1)
-											message = message.Replace("$datetime",DateTime.Now.ToString());
-
-                                        if (dynamicEventObject.Name != "GenericPipeEvent")
-                                        {
-                                            if (message.IndexOf("$lockname", StringComparison.CurrentCultureIgnoreCase) != -1)
-                                                message = message.Replace("$lockname", dynamicEventObject.TransponderModel.LockModels[0].LockName);
-                                            if (message.IndexOf("$lockphi", StringComparison.CurrentCultureIgnoreCase) != -1)
-                                                message = message.Replace("$lockphi", dynamicEventObject.TransponderModel.LockModels[0].LockPHI);
-                                            if (message.IndexOf("$transpondername", StringComparison.CurrentCultureIgnoreCase) != -1)
-                                                message = message.Replace("$transpondername", dynamicEventObject.TransponderModel.TransponderName);
-                                            if (message.IndexOf("$transponderphi", StringComparison.CurrentCultureIgnoreCase) != -1)
-                                                message = message.Replace("$transponderphi", dynamicEventObject.TransponderModel.TransponderPHI);
-                                            if (message.IndexOf("$accessresult", StringComparison.CurrentCultureIgnoreCase) != -1)
-                                                message = message.Replace("$accessresult", resMan.getResource(string.Format("ENUM.{0}", dynamicEventObject.TransponderModel.SelectedTransponderTriggerType)));
-                                        }
-                                        else
-                                        {
-                                            foreach (var item in msgFromPipe)
-                                            {
-                                                var s = item.Insert(0, "$");
-                                                var foundAt = message.IndexOf(s.Split(':')[0], StringComparison.CurrentCultureIgnoreCase);
-                                                if (foundAt != -1)
-                                                {
-                                                    message = message.Replace(s.Split(':')[0], "");
-                                                    message = message.Insert(foundAt, s.Split(':')[1]);
-                                                }
-                                                
-                                            }
-                                        }
 
 
 
@@ -545,18 +600,9 @@ namespace EventMessenger.EventObjects
 									}
 									else
 									{
-										string message = (response.ResponseObject as EMailResponseObjectModel).MessageBody;
-										
-										if(message.IndexOf("$lockname",StringComparison.CurrentCultureIgnoreCase) != -1)
-											message = message.Replace("$lockname",dynamicEventObject.TransponderModel.LockModels[0].LockName);
-										if(message.IndexOf("$lockphi",StringComparison.CurrentCultureIgnoreCase) != -1)
-											message = message.Replace("$lockphi",dynamicEventObject.TransponderModel.LockModels[0].LockPHI);
-										if(message.IndexOf("$transpondername",StringComparison.CurrentCultureIgnoreCase) != -1)
-											message = message.Replace("$transpondername",dynamicEventObject.TransponderModel.TransponderName);
-										if(message.IndexOf("$transponderphi",StringComparison.CurrentCultureIgnoreCase) != -1)
-											message = message.Replace("$transponderphi",dynamicEventObject.TransponderModel.TransponderPHI);
-										if(message.IndexOf("$datetime",StringComparison.CurrentCultureIgnoreCase) != -1)
-											message = message.Replace("$datetime",DateTime.Now.ToString());
+										string message = RenderEmailMessage((response.ResponseObject as EMailResponseObjectModel).MessageBody,
+										                                    dynamicEventObject, DateTime.Now);
+
 										
 										(response.ResponseObject as EMailResponseObjectModel).MessageBody = message;
 										
