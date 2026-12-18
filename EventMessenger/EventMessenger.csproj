@@ -239,8 +239,6 @@
     <Compile Include="Model\ResponseObjects\ResponseObjectModel.cs" />
     <Compile Include="Model\Scheduler.cs" />
     <Compile Include="Model\ResponseObjects\TelegramBotObjectModel.cs" />
-    <Compile Include="Model\TaskObjects\TaskObjectHandler.cs" />
-    <Compile Include="Model\TaskObjects\TaskObjectModel.cs" />
     <Compile Include="Model\TransponderModel.cs" />
     <Compile Include="3rdParty\Presenters\MessageBoxPresenter.cs" />
     <Compile Include="3rdParty\Presenters\OpenFileDialogPresenter.cs" />
@@ -251,10 +249,8 @@
     <Compile Include="ViewModel\CustomDialogViewModel.cs" />
     <Compile Include="ViewModel\EventConfigurationDialogDoorMonEventViewModel.cs" />
     <Compile Include="ViewModel\EventConfigurationDialogInputEventViewModel.cs" />
-    <Compile Include="ViewModel\EventConfigurationDialogTimedEventViewModel.cs" />
     <Compile Include="ViewModel\EventConfigurationDialogUnlockingEventViewModel.cs" />
     <Compile Include="ViewModel\ResponseConfigurationDialogRunAppResponseViewModel.cs" />
-    <Compile Include="ViewModel\TaskEditorDialogViewModel.cs" />
     <Compile Include="ViewModel\EventEditorDialogViewModel.cs" />
     <Compile Include="ViewModel\MainWindowViewModel.cs" />
     <Compile Include="ViewModel\MessageBoxViewModel.cs" />
@@ -281,15 +277,6 @@
     </Compile>
     <Compile Include="View\EventConfigurationDialogInputEvent.xaml.cs">
       <DependentUpon>EventConfigurationDialogInputEvent.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\TaskEditorDialog.xaml.cs">
-      <DependentUpon>TaskEditorDialog.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\TaskEditorDialogDataGrid.xaml.cs">
-      <DependentUpon>TaskEditorDialogDataGrid.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="View\TaskConfigurationDialogTimedTask.xaml.cs">
-      <DependentUpon>TaskConfigurationDialogTimedTask.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\EventConfigurationDialogUnlockingEvent.xaml.cs">
       <DependentUpon>EventConfigurationDialogUnlockingEvent.xaml</DependentUpon>
@@ -388,16 +375,6 @@
     <Page Include="View\EventConfigurationDialogDoorMonEvent.xaml" />
     <Page Include="View\EventConfigurationDialogDoorMonEventDataGrid.xaml" />
     <Page Include="View\EventConfigurationDialogInputEvent.xaml" />
-    <Page Include="View\TaskEditorDialog.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="View\TaskEditorDialogDataGrid.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="View\TaskConfigurationDialogTimedTask.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
     <Page Include="View\EventConfigurationDialogUnlockingEvent.xaml" />
     <Page Include="View\EventConfigurationDialogUnlockingEventLockListDataGrid.xaml" />
     <Page Include="View\EventEditorDialog.xaml" />

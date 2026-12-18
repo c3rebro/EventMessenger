@@ -17,10 +17,8 @@
 			<view:CustomDialogBox x:Key="{x:Type vm:CustomDialogViewModel}" x:Shared="False" />
 			<view:ScheduleConfigurationDialog x:Key="{x:Type vm:ScheduleConfigurationDialogViewModel}" x:Shared="False" />
 			<view:EventEditorDialog x:Key="{x:Type vm:EventEditorDialogViewModel}" x:Shared="False" />
-            <view:TaskEditorDialog x:Key="{x:Type vm:TaskEditorDialogViewModel}" x:Shared="False" />
 			<view:ResponseEditorDialog x:Key="{x:Type vm:ResponseEditorDialogViewModel}" x:Shared="False" />
 			<view:ResponseConfigurationDialogTelegramMessageResponse x:Key="{x:Type vm:RespConfDlgTelegramBotVM}" x:Shared="False" />
-            <view:TaskConfigurationDialogTimedTask x:Key="{x:Type vm:TaskConfigurationDialogTimedTaskViewModel}" x:Shared="False" />
 			<view:EventConfigurationDialogUnlockingEvent x:Key="{x:Type vm:EventConfigurationDialogUnlockingEventViewModel}" x:Shared="False" />
 			<view:EventConfigurationDialogInputEvent x:Key="{x:Type vm:EventConfigurationDialogInputEventViewModel}" x:Shared="False" />
 			<view:EventConfigurationDialogDoorMonEvent x:Key="{x:Type vm:EventConfigurationDialogDoorMonEventViewModel}" x:Shared="False" />

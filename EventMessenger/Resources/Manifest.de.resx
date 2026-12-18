@@ -825,14 +825,8 @@ Bitte haben Sie einen Augenblick Geduld, bis der Administrator Ihr Endgerät reg
   <data name="messageBoxDuplicateObjectCaption" xml:space="preserve">
     <value>Doppeldeutigkeit erkannt</value>
   </data>
-  <data name="ENUM.TimedEvent" xml:space="preserve">
-    <value>Aufgabe erstellen</value>
-  </data>
   <data name="ENUM.ResponseRunApp" xml:space="preserve">
     <value>Ausführen: Programm</value>
-  </data>
-  <data name="ENUM.TaskTimerTick" xml:space="preserve">
-    <value>Nach Zeitplan</value>
   </data>
   <data name="ENUM.GenericPipeEvent" xml:space="preserve">
     <value>Pipe Ereignis (/.//pipe/GenericPipe)</value>

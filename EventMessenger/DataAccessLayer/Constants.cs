@@ -90,14 +90,6 @@ namespace EventMessenger
     /// <summary>
     /// 
     /// </summary>
-    public enum GeneralTaskTypes
-    {
-        TaskTimerTick = 0
-    }
-
-    /// <summary>
-    /// 
-    /// </summary>
     public enum GeneralEventTypes
 	{
         GenericPipeEvent = 0,

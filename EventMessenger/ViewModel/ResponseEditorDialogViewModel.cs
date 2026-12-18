@@ -19,7 +19,6 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Controls;
 using System.Linq;
-using EventMessenger.TaskObjects;
 using System.Collections;
 
 using GalaSoft.MvvmLight.Command;
@@ -105,12 +104,6 @@ namespace EventMessenger.ViewModel
 				ResponseObjectModel = (_selectedObjectModel as EventObjectModel).ResponseCollection[0];
 				SelectedDataGridItem = ResponseObjectModel;
 			}
-            else if ((_selectedObjectModel as TaskObjectModel)?.ResponseCollection != null && (_selectedObjectModel as TaskObjectModel)?.ResponseCollection.Count > 0)
-            {
-                ResponseCollection = (_selectedObjectModel as TaskObjectModel).ResponseCollection;
-                ResponseObjectModel = (_selectedObjectModel as TaskObjectModel).ResponseCollection[0];
-                SelectedDataGridItem = ResponseObjectModel;
-            }
             else
 			{
 				ResponseCollection = new ObservableCollection<ResponseObjectModel>();

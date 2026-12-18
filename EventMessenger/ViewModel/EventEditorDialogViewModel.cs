@@ -213,35 +213,6 @@ namespace EventMessenger.ViewModel
 		{
 			switch(this.SelectedGeneralEventType)
 			{
-                case "TimedEvent":
-                    this.Dialogs.Add(new TaskConfigurationDialogTimedTaskViewModel(SelectedDataGridItem)
-                    {
-                        OnOk = (sender) =>
-                        {
-                            if (sender.BeginDate != null)
-                            {
-                                objectModel.Type = this.SelectedGeneralEventType;
-      
-                                HasConfiguration = true;
-                            }
-
-                            else
-                                HasConfiguration = false;
-
-                            sender.Close();
-                        },
-
-                        OnCancel = (sender) =>
-                        {
-                            sender.Close();
-                        },
-
-                        OnCloseRequest = (sender) => {
-                            sender.Close();
-                        }
-                    });
-                    break;
-
                 case "UnlockingEvent":
 					this.Dialogs.Add(new EventConfigurationDialogUnlockingEventViewModel(SelectedDataGridItem)
 					                 {

@@ -823,14 +823,8 @@ A not yet registered user has contacted the EventMessenger application and asks 
   <data name="messageBoxDuplicateObjectCaption" xml:space="preserve">
     <value>Duplicate Object</value>
   </data>
-  <data name="ENUM.TimedEvent" xml:space="preserve">
-    <value>Create Task</value>
-  </data>
   <data name="ENUM.ResponseRunApp" xml:space="preserve">
     <value>Run: Application</value>
-  </data>
-  <data name="ENUM.TaskTimerTick" xml:space="preserve">
-    <value>Time Schedule</value>
   </data>
   <data name="ENUM.GenericPipeEvent" xml:space="preserve">
     <value>Piped Event (/.//pipe/GenericPipe)</value>

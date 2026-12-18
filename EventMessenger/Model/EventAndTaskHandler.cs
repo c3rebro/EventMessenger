@@ -6,7 +6,6 @@
  */
 
 using EventMessenger.EventObjects;
-using EventMessenger.TaskObjects;
 
 using System;
 using System.Collections.ObjectModel;
@@ -20,7 +19,6 @@ namespace RFiDGear.Model
     /// <summary>
     /// Description of ChipTaskHandlerModel.
     /// </summary>
-    [XmlInclude(typeof(TaskObjectModel))]
     [XmlInclude(typeof(EventObjectModel))]
     public class EventAndTaskService : ViewModelBase
     {
