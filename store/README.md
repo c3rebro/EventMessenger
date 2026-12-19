@@ -41,7 +41,7 @@ Verified on a Windows 11 machine with LSM installed, with the package registered
   & "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe" test -appxpackagepath .\artifacts\EventMessenger_<version>_x64.msix -reportoutputpath .\artifacts\wack.xml
   ```
 - **Start at logon**: the program recognizes a startup-task launch through the activation kind (`AppInstance.GetActivatedEventArgs`) and then starts to the tray. That path only runs at a real sign-in; if the recognition fails the program simply shows its window. Check once after enabling *Start with Windows* and signing out and in (the log line `Start: ... started to tray=True` in the data folder says what happened).
-- **Smart App Control** (it was off on the test machine): the connector is copied out of the package as a plain, unsigned exe. If Windows blocks it, the connector needs an Authenticode signature of its own (a code-signing certificate the owner has to obtain), see [certification-notes.md](certification-notes.md).
+- **Smart App Control** (it was off on the test machine, so the block itself was never seen): the connector is copied out of the package as a plain, unsigned exe, and Smart App Control has no exception list. The connector dialog warns when it is on, tests whether the connector runs (exit code 3 without arguments) and the program repeats that test at start; the only real fix is a signed `event_cmd.exe` (decided against for now). Verified: the dialog and the start test run correctly inside the packaged app; **not verified**: what Windows does when it really blocks (the mapping of the error codes 4551/1260 is from documentation).
 - **Another Windows account or session** for the pipe (LSM may run as a different user: the option *Allow all local users to send events* exists for that case, but it was only tested for the same user), **ARM64**, **Windows 10**, a machine **without any .NET installed**, and the actual Partner Center upload.
 
 ## Owner to-do list
@@ -50,6 +50,6 @@ Verified on a Windows 11 machine with LSM installed, with the package registered
 2. **Trademarks**: read [trademarks.md](trademarks.md) and decide; the listing mentions SimonsVoss and LSM.
 3. Real artwork (the images in `assets/` are generated placeholders), at least one screenshot taken with demo data (no real door or person names), see [listing.en.md](listing.en.md).
 4. Host the privacy policy, fill in the contact details marked `<...>` in it and in the listings.
-5. Decide about the code-signing certificate for the connector (see above) if Smart App Control on a customer machine blocks it.
+5. Code-signing certificate for the connector: **decided not to buy one** for now. Smart App Control is handled by the warning and the connector test; revisit it if customers report blocked connectors (a signed `event_cmd.exe` is the only real fix).
 6. Live checks that need real accounts: a Telegram bot with two Telegram accounts, a real mail server, a KMTronic relay, a RunApp program (the checklists of phases 5 and 6 in `REFACTOR_PLAN.md`), and one real LSM event end to end.
 7. The server that has run the old EventMessenger for years: set `autoCheckForUpdates` to `False` in its `settings.xml` while the old program still runs, and never let the old and the new program poll the same Telegram bot token at the same time.
