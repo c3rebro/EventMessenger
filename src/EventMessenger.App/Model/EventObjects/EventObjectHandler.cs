@@ -38,7 +38,7 @@ namespace EventMessenger.EventObjects
 
 		private EventObjectModel dynamicEventObject; // temporary event from pipeserver
 		private readonly List<ResponseObjectModel> responseQueue; // temporary list of all responses to execute after pipe message
-        private List<TelegramBotService> bots;
+		private readonly TelegramService telegram;
 		private string[] msgFromPipe;
 
 
@@ -57,30 +57,17 @@ namespace EventMessenger.EventObjects
 		#region constructors
 
 		/// <summary>
-		/// default constructor
 		/// </summary>
-		public EventObjectHandler()
+		/// <param name="telegramService">sends the messages of the Telegram responses</param>
+		public EventObjectHandler(TelegramService telegramService)
 		{
-			ManifestVersion = string.Format("{0}.{1}.{2}",Version.Major,Version.Minor,Version.Build);
-			
+			ManifestVersion = string.Format("{0}.{1}.{2}", Version.Major, Version.Minor, Version.Build);
+
 			responseQueue = new List<ResponseObjectModel>();
-			
+			telegram = telegramService;
+
 			tb = (TaskbarIcon) Application.Current.FindResource("TrayNotifyIcon");
 		}
-
-        /// <summary>
-        /// default constructor
-        /// </summary>
-        public EventObjectHandler(List<TelegramBotService> botServices)
-        {
-            ManifestVersion = string.Format("{0}.{1}.{2}", Version.Major, Version.Minor, Version.Build);
-
-            responseQueue = new List<ResponseObjectModel>();
-
-            tb = (TaskbarIcon)Application.Current.FindResource("TrayNotifyIcon");
-
-            bots = botServices;
-        }
 
         #endregion
 
@@ -340,6 +327,40 @@ namespace EventMessenger.EventObjects
 
 
         /// <summary>
+        /// The built-in Telegram text for a rule without a message template of its own, or null when there is none for this type of rule.
+        /// </summary>
+        /// <remarks>Moved unchanged out of EventComparer so it can be tested without WPF.</remarks>
+        internal static string DefaultTelegramMessage(string ruleType, EventObjectModel dynamicEventObject, DateTime now, Func<string, string> getResource)
+        {
+            switch (ruleType)
+            {
+                case "UnlockingEvent":
+                    return string.Format(getResource("defaultMessageTelegramMessageUnlockingEventMessage"),
+                                         dynamicEventObject.TransponderModel.TransponderName,
+                                         dynamicEventObject.TransponderModel.TransponderPHI,
+                                         dynamicEventObject.TransponderModel.LockModels[0].LockName,
+                                         dynamicEventObject.TransponderModel.LockModels[0].LockPHI,
+                                         now, getResource(string.Format("ENUM.{0}", dynamicEventObject.TransponderModel.SelectedTransponderTriggerType)));
+
+                case "DoorMonitoringEvent":
+                    return string.Format(getResource("defaultMessageTelegramMessageDoorMonitoringMessage"),
+                                         dynamicEventObject.TransponderModel.LockModels[0].LockName,
+                                         dynamicEventObject.TransponderModel.LockModels[0].LockPHI,
+                                         now, getResource(string.Format("ENUM.{0}", dynamicEventObject.Type)));
+
+                case "InputEvent":
+                    return string.Format(getResource("defaultMessageTelegramMessageInputEventMessage"),
+                                         getResource(string.Format("ENUM.{0}", dynamicEventObject.InputModel.InputName)),
+                                         getResource(string.Format("ENUM.{0}", dynamicEventObject.InputModel.InputTriggerType)),
+                                         dynamicEventObject.InputModel.Address,
+                                         now, getResource(string.Format("ENUM.{0}", dynamicEventObject.Type)));
+
+                default:
+                    return null;
+            }
+        }
+
+        /// <summary>
         /// Replaces the $placeholders of a user-defined Telegram message template with the values of the 'dynamic' event.
         /// </summary>
         /// <remarks>Moved unchanged out of EventComparer so it can be tested without WPF. Known quirks are kept on
@@ -436,7 +457,6 @@ namespace EventMessenger.EventObjects
 						if(responseQueue.Count > 0)
 						{
 							bool canExecute = true;
-                            TelegramBotService telegramBotService = null;
 
                             foreach (ResponseObjectModel response in responseQueue)
 							{
@@ -456,94 +476,15 @@ namespace EventMessenger.EventObjects
 										canExecute = false;
 								}
 								
-								if(response.ResponseObject as TelegramBotObjectModel != null && canExecute && response.IsEnabled)
+								if(response.ResponseObject is TelegramBotObjectModel telegramResponse && canExecute && response.IsEnabled)
 								{
-                                    if (bots?.Where(x => x.Token == (response.ResponseObject as TelegramBotObjectModel).Token).Any() == true)
-                                    {
-                                        telegramBotService = (bots?.Where(x => x.Token == (response.ResponseObject as TelegramBotObjectModel).Token).Single());
-                                    }
-                                    else
-                                    {
-                                        telegramBotService = new TelegramBotService((response.ResponseObject as TelegramBotObjectModel).Token);
-                                        telegramBotService.Bot = new Telegram.Bot.TelegramBotClient((response.ResponseObject as TelegramBotObjectModel).Token);
-                                    }
+									var telegramText = string.IsNullOrEmpty(telegramResponse.MessageToSend)
+										? DefaultTelegramMessage(staticEventObject.Type, dynamicEventObject, DateTime.Now, resMan.getResource)
+										: RenderTelegramMessage(telegramResponse.MessageToSend, dynamicEventObject, msgFromPipe, DateTime.Now, resMan.getResource);
 
-                                    telegramBotService.TelegramUsers = (response.ResponseObject as TelegramBotObjectModel).TelegramUsers;
-
-                                    if (string.IsNullOrEmpty
-									   ((response.ResponseObject as TelegramBotObjectModel).MessageToSend))
-									{
-										switch(staticEventObject.Type)
-										{
-											case "UnlockingEvent":
-                                                /*
-												if(true)
-												{
-                                                    await CallForWNStats("0x0048");
-                                                }
-                                                */
-                                                if (telegramBotService?.Bot?.IsReceiving != true)
-                                                {
-                                                    await telegramBotService.CreateBot();
-                                                }
-                                                await telegramBotService.SendTextMessageToChat(
-                                                    string.Format(resMan.getResource("defaultMessageTelegramMessageUnlockingEventMessage"),
-                                                                      dynamicEventObject.TransponderModel.TransponderName,
-                                                                      dynamicEventObject.TransponderModel.TransponderPHI,
-                                                                      dynamicEventObject.TransponderModel.LockModels[0].LockName,
-                                                                      dynamicEventObject.TransponderModel.LockModels[0].LockPHI,
-                                                                      DateTime.Now, resMan.getResource(string.Format("ENUM.{0}", dynamicEventObject.TransponderModel.SelectedTransponderTriggerType))
-                                                                      ));
-			
-												break;
-												
-											case "DoorMonitoringEvent":
-
-                                                if (telegramBotService?.Bot?.IsReceiving != true)
-                                                {
-                                                    await telegramBotService.CreateBot();
-                                                }
-                                                await telegramBotService.SendTextMessageToChat(
-                                                        string.Format(resMan.getResource("defaultMessageTelegramMessageDoorMonitoringMessage"),
-														              dynamicEventObject.TransponderModel.LockModels[0].LockName,
-														              dynamicEventObject.TransponderModel.LockModels[0].LockPHI,
-														              DateTime.Now, resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.Type))));
-                                                
-												break;
-												
-											case "InputEvent":
-
-                                                if (telegramBotService?.Bot?.IsReceiving != true)
-                                                {
-                                                    await telegramBotService.CreateBot();
-                                                }
-                                                
-                                                await telegramBotService.SendTextMessageToChat(
-                                                        string.Format(resMan.getResource("defaultMessageTelegramMessageInputEventMessage"),
-														              resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.InputModel.InputName)),
-														              resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.InputModel.InputTriggerType)),
-														              dynamicEventObject.InputModel.Address,
-														              DateTime.Now, resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.Type))));
-                                                
-												break;
-										}
-									}
-									else
-									{
-										string message = RenderTelegramMessage((response.ResponseObject as TelegramBotObjectModel).MessageToSend,
-										                                           dynamicEventObject, msgFromPipe, DateTime.Now, resMan.getResource);
-
-
-
-
-                                        if (telegramBotService?.Bot?.IsReceiving != true)
-                                        {
-                                            await telegramBotService.CreateBot();
-                                        }
-                                        await telegramBotService.SendTextMessageToChat(message);
-
-                                    }
-									
+									// the bot looks after its recipients and its own failures: a message that cannot be sent never stops the other responses
+									if (telegramText != null)
+										await telegram.SendAsync(telegramResponse.BotId, telegramText);
 								}
 								
 								else if(response.ResponseObject as EMailResponseObjectModel != null && canExecute && response.IsEnabled)

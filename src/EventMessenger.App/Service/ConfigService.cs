@@ -15,12 +15,18 @@ namespace EventMessenger.Service
 	/// A damaged file is reported and never overwritten; if there is no config.json yet but a database.xml of the original program,
 	/// that is imported once (the old files stay untouched).
 	/// </summary>
+	/// <remarks>
+	/// The Telegram bots (token, name, users) are part of the configuration and owned here, not by the responses that use them:
+	/// a response only names the bot (<see cref="BotConfig.Id"/>). The users of a bot change while the program runs (people write to
+	/// the bot) on threads of the Telegram sessions, so everything that touches the configuration is under one lock.
+	/// </remarks>
 	public sealed class ConfigService
 	{
 		public const string ConfigFileName = "config.json";
 		public const string LegacyDatabaseFileName = "database.xml";
 		public const string LegacySettingsFileName = "settings.xml";
 
+		private readonly object gate = new object();
 		private readonly ISecretProtector protector;
 		private readonly ConfigStore store;
 		private readonly string directory;
@@ -46,7 +52,10 @@ namespace EventMessenger.Service
 			Load();
 		}
 
-		/// <summary>The live settings (language, debug console). Call <see cref="SaveSettings"/> after changing them.</summary>
+		/// <summary>The bots were added or removed, or another configuration was opened (not: their users changed).</summary>
+		public event EventHandler BotsChanged;
+
+		/// <summary>The live settings (language, pipe access). Call <see cref="SaveSettings"/> after changing them.</summary>
 		public AppSettings Settings { get { return current.Settings; } }
 
 		/// <summary>Set when config.json could not be read. Saving is disabled so the file is not overwritten.</summary>
@@ -110,13 +119,17 @@ namespace EventMessenger.Service
 		/// <summary>Creates fresh editing models for the loaded rules.</summary>
 		public List<EventObjectModel> CreateEventModels()
 		{
-			return ConfigMapper.ToEventModels(current, warnings);
+			lock (gate)
+				return ConfigMapper.ToEventModels(current, warnings);
 		}
 
 		public void SaveSettings()
 		{
-			if (CanSave)
-				store.Save(current);
+			lock (gate)
+			{
+				if (CanSave)
+					store.Save(current);
+			}
 		}
 
 		/// <summary>Writes the rules (and the settings) to config.json. Does nothing while <see cref="CanSave"/> is false.</summary>
@@ -125,11 +138,15 @@ namespace EventMessenger.Service
 		{
 			var problems = new List<string>();
 
-			if (!CanSave)
-				return problems;
+			lock (gate)
+			{
+				if (!CanSave)
+					return problems;
 
-			current = ConfigMapper.ToConfig(events, current.Settings, current, problems);
-			store.Save(current);
+				current = ConfigMapper.ToConfig(events, current.Settings, current, problems);
+				store.Save(current);
+			}
+
 			return problems;
 		}
 
@@ -152,17 +169,111 @@ namespace EventMessenger.Service
 				opened = loaded.Config;
 			}
 
-			opened.Settings = current.Settings;     // language etc. belong to this installation, not to the opened file
-			current = opened;
-			return ConfigMapper.ToEventModels(current, problems);
+			List<EventObjectModel> models;
+
+			lock (gate)
+			{
+				opened.Settings = current.Settings;     // language etc. belong to this installation, not to the opened file
+				current = opened;
+				models = ConfigMapper.ToEventModels(current, problems);
+			}
+
+			BotsChanged?.Invoke(this, EventArgs.Empty);
+			return models;
 		}
 
 		/// <summary>Writes a copy of the configuration to a file of the user's choice. Secrets stay bound to this Windows account.</summary>
 		public List<string> Export(string path, IEnumerable<EventObjectModel> events)
 		{
 			var problems = new List<string>();
-			new ConfigStore(path, protector).Save(ConfigMapper.ToConfig(events, current.Settings, current, problems));
+
+			lock (gate)
+				new ConfigStore(path, protector).Save(ConfigMapper.ToConfig(events, current.Settings, current, problems));
+
 			return problems;
+		}
+
+		// ------------------------------------------------------------------ Telegram bots
+
+		/// <summary>The configured bots as copies: changing them changes nothing, use the methods below.</summary>
+		public List<BotConfig> GetBots()
+		{
+			lock (gate)
+				return current.Bots.Select(Copy).ToList();
+		}
+
+		/// <summary>Adds a bot and saves. The same token cannot be added twice (two pollers of one token fight each other).</summary>
+		public BotConfig AddBot(string name, string token)
+		{
+			BotConfig added;
+
+			lock (gate)
+			{
+				if (current.Bots.Any(b => b.Token.Value == token))
+					throw new InvalidOperationException("This bot is already configured.");
+
+				added = new BotConfig { Name = name, Token = token };
+				current.Bots.Add(added);
+				SaveQuietly();
+				added = Copy(added);
+			}
+
+			BotsChanged?.Invoke(this, EventArgs.Empty);
+			return added;
+		}
+
+		/// <summary>Removes a bot with its users and saves. Responses that still name it are dropped on the next save.</summary>
+		public void RemoveBot(Guid botId)
+		{
+			lock (gate)
+			{
+				current.Bots.RemoveAll(b => b.Id == botId);
+				SaveQuietly();
+			}
+
+			BotsChanged?.Invoke(this, EventArgs.Empty);
+		}
+
+		/// <summary>Stores the users of a bot (called whenever the Telegram session changes them) and saves.</summary>
+		public void SetBotUsers(Guid botId, IEnumerable<BotUserConfig> users)
+		{
+			lock (gate)
+			{
+				var bot = current.Bots.FirstOrDefault(b => b.Id == botId);
+
+				if (bot == null)
+					return;         // removed in the meantime
+
+				bot.Users = users.Select(u => new BotUserConfig { ChatId = u.ChatId, Status = u.Status, Name = u.Name, Unreachable = u.Unreachable }).ToList();
+				SaveQuietly();
+			}
+		}
+
+		// called from threads that cannot show a message: a failure is logged, the in-memory state stays and the next save writes it
+		private void SaveQuietly()
+		{
+			if (!CanSave)
+				return;
+
+			try
+			{
+				store.Save(current);
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				LogWriter.CreateLogEntry("The configuration could not be saved: " + ex.Message);
+			}
+		}
+
+		private static BotConfig Copy(BotConfig bot)
+		{
+			return new BotConfig
+			{
+				Id = bot.Id,
+				Name = bot.Name,
+				Token = bot.Token,
+				Users = bot.Users.Select(u => new BotUserConfig { ChatId = u.ChatId, Status = u.Status, Name = u.Name, Unreachable = u.Unreachable }).ToList()
+			};
 		}
 	}
 }

@@ -31,7 +31,7 @@ namespace EventMessenger.Tests.Characterization
             var de = Strings("de");
             var en = Strings("en");
 
-            Assert.Equal(251, de.Count);
+            Assert.Equal(307, de.Count);
             Assert.Equal(de.Keys.OrderBy(k => k), en.Keys.OrderBy(k => k));
         }
 
@@ -68,13 +68,14 @@ namespace EventMessenger.Tests.Characterization
         }
 
         [Fact]
-        public void The_application_and_all_23_views_are_compiled_to_baml()
+        public void The_application_and_all_24_views_are_compiled_to_baml()
         {
             var baml = CompiledWpfResources().Where(r => r.EndsWith(".baml")).ToList();
 
             Assert.Contains("app.baml", baml);
-            Assert.Equal(23, baml.Count(b => b.StartsWith("view/")));
+            Assert.Equal(24, baml.Count(b => b.StartsWith("view/")));
             Assert.Contains("view/eventsimulatordialog.baml", baml);
+            Assert.Contains("view/telegrambotsettingsdialog.baml", baml);
         }
     }
 }

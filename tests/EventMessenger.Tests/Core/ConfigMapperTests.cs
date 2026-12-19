@@ -22,6 +22,18 @@ namespace EventMessenger.Tests.Core
             return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestData", "legacy", file);
         }
 
+        // what the old status of a user is called in the new configuration
+        private static BotUserStatus Status(TelegramUserStatus legacy)
+        {
+            switch (legacy)
+            {
+                case TelegramUserStatus.UserIsAdmin: return BotUserStatus.Admin;
+                case TelegramUserStatus.UserIsRegistered: return BotUserStatus.Registered;
+                case TelegramUserStatus.UserIsBanned: return BotUserStatus.Banned;
+                default: return BotUserStatus.Pending;
+            }
+        }
+
         private static List<EventObjectModel> LegacyModels(string file)
         {
             using (var reader = new StreamReader(Fixture(file)))
@@ -54,7 +66,8 @@ namespace EventMessenger.Tests.Core
         public void Rules_loaded_through_the_importer_react_to_events_exactly_like_the_originals(string file)
         {
             var original = LegacyModels(file);
-            var viaConfig = ConfigMapper.ToEventModels(LegacyDatabaseImporter.ImportFile(Fixture(file)).Config);
+            var imported = LegacyDatabaseImporter.ImportFile(Fixture(file)).Config;
+            var viaConfig = ConfigMapper.ToEventModels(imported);
             var now = new DateTime(2026, 12, 18, 19, 45, 30);
 
             Assert.Equal(original.Count, viaConfig.Count);
@@ -80,9 +93,12 @@ namespace EventMessenger.Tests.Core
                 var b = (TelegramBotObjectModel)viaConfig[i].ResponseCollection.Single().ResponseObject;
 
                 Assert.Equal(a.MessageToSend, b.MessageToSend);
-                Assert.Equal(a.Token, b.Token);
+                // the token and the users of the old response are now the bot of the configuration that the new response names
+                var bot = imported.Bots.Single(x => x.Id == b.BotId);
+                Assert.Equal(a.Token, bot.Token.Value);
+                Assert.Equal(a.BotName, bot.Name);
                 Assert.Equal(a.BotName, b.BotName);
-                Assert.Equal(a.TelegramUsers.Select(u => u.UserStatus + ":" + u.chatID), b.TelegramUsers.Select(u => u.UserStatus + ":" + u.chatID));
+                Assert.Equal(a.TelegramUsers.Select(u => Status(u.UserStatus) + ":" + u.chatID), bot.Users.Select(u => u.Status + ":" + u.ChatId));
                 Assert.Equal(original[i].ResponseCollection.Single().IsEnabled, viaConfig[i].ResponseCollection.Single().IsEnabled);
                 Assert.Equal(original[i].ResponseCollection.Single().ResponseType, viaConfig[i].ResponseCollection.Single().ResponseType);
                 Assert.Equal(original[i].Name, viaConfig[i].Name);
@@ -113,27 +129,69 @@ namespace EventMessenger.Tests.Core
         }
 
         [Fact]
-        public void Responses_of_one_bot_share_a_single_user_list()
+        public void Responses_name_their_bot_by_id_and_carry_neither_token_nor_users()
         {
             var config = new AppConfig();
             var bot = new BotConfig { Name = "b", Token = "1:t", Users = { new BotUserConfig { ChatId = 5, Status = BotUserStatus.Admin } } };
             config.Bots.Add(bot);
-            config.Events.Add(new EventRuleConfig { Name = "a", Kind = EventKind.GenericPipe, Responses = { new TelegramResponseConfig { BotId = bot.Id } } });
+            config.Events.Add(new EventRuleConfig { Name = "a", Kind = EventKind.GenericPipe, Responses = { new TelegramResponseConfig { BotId = bot.Id, MessageTemplate = "hi" } } });
             config.Events.Add(new EventRuleConfig { Name = "b", Kind = EventKind.GenericPipe, Responses = { new TelegramResponseConfig { BotId = bot.Id } } });
 
             var models = ConfigMapper.ToEventModels(config);
             var first = (TelegramBotObjectModel)models[0].ResponseCollection.Single().ResponseObject;
             var second = (TelegramBotObjectModel)models[1].ResponseCollection.Single().ResponseObject;
 
-            Assert.Same(first.TelegramUsers, second.TelegramUsers);
+            Assert.Equal(bot.Id, first.BotId);
+            Assert.Equal(bot.Id, second.BotId);
+            Assert.Equal("hi", first.MessageToSend);
+            Assert.Equal("b", first.BotName);
+            Assert.Equal("", first.Token);               // the models of the program never hold a token any more
+            Assert.Null(first.TelegramUsers);
+        }
 
-            // a user the bot learns at runtime is part of the next save
-            first.TelegramUsers.Add(new TelegramUser(TelegramUserStatus.UserIsNotRegistered, 77));
+        [Fact]
+        public void The_bots_with_the_users_they_learned_meanwhile_are_what_a_save_writes()
+        {
+            var config = new AppConfig();
+            var bot = new BotConfig { Name = "b", Token = "1:t" };
+            config.Bots.Add(bot);
+            config.Events.Add(new EventRuleConfig { Name = "a", Kind = EventKind.GenericPipe, Responses = { new TelegramResponseConfig { BotId = bot.Id } } });
+            var models = ConfigMapper.ToEventModels(config);
+
+            // the Telegram session of the bot registers somebody while the rules are open in the editor
+            bot.Users.Add(new BotUserConfig { ChatId = 77, Status = BotUserStatus.Pending, Name = "Bob" });
+
             var saved = ConfigMapper.ToConfig(models, config.Settings, config);
 
             var savedBot = Assert.Single(saved.Bots);
-            Assert.Equal(bot.Id, savedBot.Id);               // id stays stable across saves
-            Assert.Equal(new long[] { 5, 77 }, savedBot.Users.Select(u => u.ChatId));
+            Assert.Equal(bot.Id, savedBot.Id);                               // the id is stable across saves
+            Assert.Equal(new long[] { 77 }, savedBot.Users.Select(u => u.ChatId));
+            Assert.Equal(savedBot.Id, ((TelegramResponseConfig)saved.Events.Single().Responses.Single()).BotId);
+        }
+
+        [Fact]
+        public void A_bot_that_no_response_uses_is_still_kept()
+        {
+            var config = new AppConfig { Bots = { new BotConfig { Name = "idle", Token = "1:t" } } };
+
+            var saved = ConfigMapper.ToConfig(Array.Empty<EventObjectModel>(), config.Settings, config);
+
+            Assert.Equal("idle", Assert.Single(saved.Bots).Name);
+        }
+
+        [Fact]
+        public void A_response_whose_bot_has_been_removed_is_not_saved_and_the_user_is_told()
+        {
+            var config = new AppConfig();
+            var rule = StaticEvents.UnlockAll("AccessGranted");
+            rule.Name = "e";
+            rule.ResponseCollection.Add(new ResponseObjectModel { ResponseName = "gone", ResponseObject = new TelegramBotObjectModel { BotId = Guid.NewGuid() } });
+            var warnings = new List<string>();
+
+            var saved = ConfigMapper.ToConfig(new[] { rule }, config.Settings, config, warnings);
+
+            Assert.Empty(saved.Events.Single().Responses);
+            Assert.Contains("does not exist", Assert.Single(warnings));
         }
 
         [Fact]

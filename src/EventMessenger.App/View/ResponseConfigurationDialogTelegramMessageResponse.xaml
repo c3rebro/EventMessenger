@@ -126,9 +126,9 @@
 				VerticalAlignment="Top"
 				Margin="8,8,8,0" />
 			<ComboBox
-				ItemsSource="{Binding Path=TelegramBotObjectCollection, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
-				DisplayMemberPath="BotName"
-				SelectedItem="{Binding SelectedTelegramBotObject, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+				ItemsSource="{Binding Bots}"
+				DisplayMemberPath="Title"
+				SelectedItem="{Binding SelectedBot, Mode=TwoWay}"
 				Height="26"
 				Grid.Column="1"
                 Grid.ColumnSpan="2"
@@ -137,8 +137,9 @@
 				VerticalAlignment="Top"
 				Margin="0,8,8,0" />
 			<Button
-				Content="{Binding LocalizationResourceSet,Converter={StaticResource Localization},ConverterParameter='labelResponseEditorConfigDialogTelegramMessageDialogRemoveBot' }"
-				Command="{Binding RemoveBot}"
+				Content="{Binding LocalizationResourceSet,Converter={StaticResource Localization},ConverterParameter='tgButtonBotSettings' }"
+				Command="{Binding BotSettings}"
+				IsEnabled="{Binding CanOpenBotSettings}"
 				Height="23"
 				Grid.Column="1"
 				Grid.Row="1"

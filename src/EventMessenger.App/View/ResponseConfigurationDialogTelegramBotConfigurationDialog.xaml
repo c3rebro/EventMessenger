@@ -9,7 +9,7 @@
 	xmlns:dlgs="clr-namespace:MvvmDialogs.Behaviors"
 	dlgs:DialogBehavior.DialogViewModels="{Binding Dialogs}"
 	
-	Title="EventMessenger.View"
+	Title="{Binding Caption}"
 	WindowStartupLocation="CenterOwner"
 	SizeToContent="WidthAndHeight">
 	

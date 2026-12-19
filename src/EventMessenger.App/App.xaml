@@ -27,6 +27,7 @@
             <view:ResponseConfigurationDialogEMailResponse x:Key="{x:Type vm:ResponseConfigurationDialogEMailMessageResponseViewModel}" x:Shared="False" />
 			<view:ResponseConfigurationDialogEMailResponseSMTPSettings x:Key="{x:Type vm:ResponseConfigurationDialogEMailResponseSMTPSettingsViewModel}" x:Shared="False" />
 			<view:ResponseConfigurationDialogTelegramBotConfigurationDialog x:Key="{x:Type vm:RespConfDlgTelegramBotConnVM}" x:Shared="False" />
+			<view:TelegramBotSettingsDialog x:Key="{x:Type vm:TelegramBotSettingsViewModel}" x:Shared="False" />
 			<view:ResponseConfigurationDialogKMTronicDeviceConfiguration x:Key="{x:Type vm:ResponseConfigurationDialogKMTronicDeviceConfigurationViewModel}" x:Shared="False" />
 			<view:ResponseConfigurationDialogKMTronicDeviceWebRelayConfiguration x:Key="{x:Type vm:ResponseConfigurationDialogKMTronicDeviceWebRelayConfigurationDialogViewModel}" x:Shared="False" />
 			

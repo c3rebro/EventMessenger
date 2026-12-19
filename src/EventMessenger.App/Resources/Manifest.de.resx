@@ -412,9 +412,6 @@ meldet foldendes Ereignis:
   <data name="labelResponseEditorConfigDialogTelegramMessageDialogAddBot" xml:space="preserve">
     <value>Neuer Bot...</value>
   </data>
-  <data name="labelResponseEditorConfigDialogTelegramMessageDialogRemoveBot" xml:space="preserve">
-    <value>Bot entfernen</value>
-  </data>
   <data name="toolTipResponseEditorConfigDialogTelegramMessageDialogMessageToolTip" xml:space="preserve">
     <value>Folgende Platzhalter sind möglich: 
 '$lockname' = wird durch die Türbezeichnung ersetzt, an der die Transponderaktion statt fand
@@ -612,34 +609,6 @@ LockNodeStatus:
   <data name="taskBarIconBalloonHeaderNewDoorMonitoringEvent" xml:space="preserve">
     <value>Neues Ereignis</value>
   </data>
-  <data name="telegramBotButtonAddUser" xml:space="preserve">
-    <value>Hinzufügen</value>
-  </data>
-  <data name="telegramBotButtonBlockUser" xml:space="preserve">
-    <value>Sperren</value>
-  </data>
-  <data name="telegramBotMessageWelcomeAdmin" xml:space="preserve">
-    <value>Willkommen Administrator.
-
-Ihre ID lautet: "{0}"
-Sie können nun weitere Nutzer die den Bot "ansprechen" hinzufügen oder sperren. Mit Außnahme des Administrators werden nur Nutzer die Sie der Empfängerliste hinzugefügt haben, Nachrichten vom EventMessenger erhalten.</value>
-  </data>
-  <data name="telegramBotMessageWelcomeBackAdmin" xml:space="preserve">
-    <value>Administrator.
-
-Ihre ID lautet: "{0}" 
-Sie sind bereis als Administrator registriert und erhalten Benachrichtigungen des EventMessengers.</value>
-  </data>
-  <data name="telegramBotMessageNewUserFound" xml:space="preserve">
-    <value>Administrator.
-
-Ein neuer Telegrambenutzer hat versucht mit der EventMessenger Applikation eine Verbindung auf zu bauen. Bitte fügen Sie den Benutzer "{0}" der Liste Registrierter Benutzer hinzu, wenn Sie möchten, das der Nutzer alle ihm zugeordneten Meldungen lesen kann. Blocken Sie Ihn, wenn Sie dies nicht wünschen und keine weiteren Meldungen über diesen Nutzer erhalten wollen.</value>
-  </data>
-  <data name="telegramBotMessageWaitForAdministrator" xml:space="preserve">
-    <value>Hallo Telegram Nutzer.
-
-Bitte haben Sie einen Augenblick Geduld, bis der Administrator Ihr Endgerät registriert hat.</value>
-  </data>
   <data name="ENUM.ResponseDeviceKMTronic" xml:space="preserve">
     <value>Gerät: KMTronic</value>
   </data>
@@ -755,12 +724,6 @@ Bitte haben Sie einen Augenblick Geduld, bis der Administrator Ihr Endgerät reg
   </data>
   <data name="contextMenuItemAddNewRelayContact" xml:space="preserve">
     <value>Einen neuen Relaiskontakt hinzufügen...</value>
-  </data>
-  <data name="messageBoxNoKnownTelegramUserCaption" xml:space="preserve">
-    <value>Fehlende Administrator ID</value>
-  </data>
-  <data name="messageBoxNoKnownTelegramUserMessage" xml:space="preserve">
-    <value>Es konnte keine Administrator ID gefunden werden. Bitte senden Sie eine beliebige Nachricht an den EventMessenger, um Ihr mobiles Gerät mit dem EventMessenger zu verbinden.</value>
   </data>
   <data name="buttonResponseEditorConfigDialogTelegramBotDialogConnect" xml:space="preserve">
     <value>Verbinden</value>
@@ -904,5 +867,200 @@ Das Speichern ist abgeschaltet, damit die Datei nicht überschrieben wird. Repar
   </data>
   <data name="simulatorSample_GenericWnStats" xml:space="preserve">
     <value>WaveNet-Statistik (WNGetStatCMD, Format angenommen)</value>
+  </data>
+  <data name="tgClaimInstructions" xml:space="preserve">
+    <value>Dieser Bot ist noch nicht eingerichtet. Der Besitzer übernimmt ihn, indem er den einmaligen Code sendet, den EventMessenger in den Bot-Einstellungen anzeigt: /claim CODE</value>
+  </data>
+  <data name="tgClaimWrongCode" xml:space="preserve">
+    <value>Dieser Code ist nicht richtig.</value>
+  </data>
+  <data name="tgClaimLocked" xml:space="preserve">
+    <value>Zu viele falsche Codes. Erzeugen Sie in den Bot-Einstellungen von EventMessenger einen neuen Code.</value>
+  </data>
+  <data name="tgClaimNotAvailable" xml:space="preserve">
+    <value>Dieser Bot ist bereits eingerichtet.</value>
+  </data>
+  <data name="tgWelcomeAdmin" xml:space="preserve">
+    <value>Willkommen, {0}. Sie sind jetzt Administrator dieses Bots (Chat-ID {1}). Neue Nutzer, die dem Bot schreiben, brauchen Ihre Freigabe, und Sie erhalten die Ereignismeldungen.</value>
+  </data>
+  <data name="tgWelcomeBackAdmin" xml:space="preserve">
+    <value>Hallo {0}, Sie sind Administrator dieses Bots (Chat-ID {1}) und erhalten die Ereignismeldungen.</value>
+  </data>
+  <data name="tgRegisteredInfo" xml:space="preserve">
+    <value>Sie sind registriert und erhalten die Ereignismeldungen dieses Bots.</value>
+  </data>
+  <data name="tgWaitForAdministrator" xml:space="preserve">
+    <value>Hallo. Ihre Anfrage wurde an den Administrator dieses Bots gesendet. Sie erfahren hier, sobald Sie freigegeben sind.</value>
+  </data>
+  <data name="tgStillWaiting" xml:space="preserve">
+    <value>Ihre Anfrage wartet noch auf den Administrator.</value>
+  </data>
+  <data name="tgNewUserRequest" xml:space="preserve">
+    <value>{0} (Chat-ID {1}) hat dem Bot geschrieben und möchte die Ereignismeldungen erhalten.</value>
+  </data>
+  <data name="tgButtonApprove" xml:space="preserve">
+    <value>Freigeben</value>
+  </data>
+  <data name="tgButtonDeny" xml:space="preserve">
+    <value>Ablehnen</value>
+  </data>
+  <data name="tgButtonBan" xml:space="preserve">
+    <value>Sperren</value>
+  </data>
+  <data name="tgUserApproved" xml:space="preserve">
+    <value>Sie sind freigegeben und erhalten jetzt die Ereignismeldungen.</value>
+  </data>
+  <data name="tgUserDenied" xml:space="preserve">
+    <value>Der Administrator hat Ihre Anfrage abgelehnt.</value>
+  </data>
+  <data name="tgOutcomeApproved" xml:space="preserve">
+    <value>Freigegeben: {0} (Chat-ID {1})</value>
+  </data>
+  <data name="tgOutcomeDenied" xml:space="preserve">
+    <value>Abgelehnt: {0} (Chat-ID {1})</value>
+  </data>
+  <data name="tgOutcomeBanned" xml:space="preserve">
+    <value>Gesperrt: {0} (Chat-ID {1})</value>
+  </data>
+  <data name="tgAlreadyHandled" xml:space="preserve">
+    <value>Diese Anfrage wurde bereits bearbeitet.</value>
+  </data>
+  <data name="tgNotAllowed" xml:space="preserve">
+    <value>Das darf nur der Administrator.</value>
+  </data>
+  <data name="tgStateStarting" xml:space="preserve">
+    <value>Verbinde mit Telegram...</value>
+  </data>
+  <data name="tgStateOnline" xml:space="preserve">
+    <value>Online als {0}.</value>
+  </data>
+  <data name="tgStateOnlineNoAdmin" xml:space="preserve">
+    <value>Online als {0}. Noch niemand verwaltet diesen Bot: Übernehmen Sie ihn mit dem Code unten.</value>
+  </data>
+  <data name="tgStateRetrying" xml:space="preserve">
+    <value>Keine Verbindung zu Telegram ({0}). Neuer Versuch folgt.</value>
+  </data>
+  <data name="tgStateConflict" xml:space="preserve">
+    <value>Ein anderes Programm holt gleichzeitig die Nachrichten dieses Bots ab (zum Beispiel ein zweiter EventMessenger mit demselben Token). Das kann nur eines.</value>
+  </data>
+  <data name="tgStateTokenRejected" xml:space="preserve">
+    <value>Telegram akzeptiert den Token dieses Bots nicht (falsch, oder der Bot wurde gelöscht bzw. der Token widerrufen). Entfernen Sie den Bot und fügen Sie ihn mit dem aktuellen Token neu hinzu.</value>
+  </data>
+  <data name="tgStateStopped" xml:space="preserve">
+    <value>Nicht aktiv.</value>
+  </data>
+  <data name="tgUserStatusPending" xml:space="preserve">
+    <value>Wartet auf Freigabe</value>
+  </data>
+  <data name="tgUserStatusRegistered" xml:space="preserve">
+    <value>Registriert</value>
+  </data>
+  <data name="tgUserStatusAdmin" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+  <data name="tgUserStatusBanned" xml:space="preserve">
+    <value>Gesperrt</value>
+  </data>
+  <data name="tgUserUnreachable" xml:space="preserve">
+    <value>hat den Bot blockiert</value>
+  </data>
+  <data name="tgConnectCaption" xml:space="preserve">
+    <value>Telegram-Bot hinzufügen</value>
+  </data>
+  <data name="tgConnectEnterToken" xml:space="preserve">
+    <value>Geben Sie den Token ein, den Sie von @BotFather erhalten haben.</value>
+  </data>
+  <data name="tgConnectBusy" xml:space="preserve">
+    <value>Verbinde...</value>
+  </data>
+  <data name="tgConnectOk" xml:space="preserve">
+    <value>Verbunden: {0}. Klicken Sie auf OK und übernehmen Sie dann den Bot.</value>
+  </data>
+  <data name="tgConnectDuplicate" xml:space="preserve">
+    <value>Dieser Bot wurde bereits hinzugefügt.</value>
+  </data>
+  <data name="tgConnectRejected" xml:space="preserve">
+    <value>Telegram akzeptiert diesen Token nicht. Prüfen Sie, ob Sie ihn vollständig kopiert haben.</value>
+  </data>
+  <data name="tgConnectFailed" xml:space="preserve">
+    <value>Verbindung zu Telegram fehlgeschlagen: {0}</value>
+  </data>
+  <data name="tgConnectFirst" xml:space="preserve">
+    <value>Klicken Sie zuerst auf Verbinden.</value>
+  </data>
+  <data name="tgNoBotSelected" xml:space="preserve">
+    <value>Kein Bot ausgewählt. Wählen Sie einen aus oder fügen Sie einen hinzu.</value>
+  </data>
+  <data name="tgButtonBotSettings" xml:space="preserve">
+    <value>Bot-Einstellungen...</value>
+  </data>
+  <data name="tgSettingsCaption" xml:space="preserve">
+    <value>Bot-Einstellungen: {0}</value>
+  </data>
+  <data name="tgSettingsClaimHeader" xml:space="preserve">
+    <value>Bot übernehmen</value>
+  </data>
+  <data name="tgSettingsClaim" xml:space="preserve">
+    <value>Öffnen Sie in Telegram den Bot @{0} und senden Sie ihm /claim gefolgt von diesem Code (er gilt nur einmal):</value>
+  </data>
+  <data name="tgSettingsClaimLocked" xml:space="preserve">
+    <value>Es wurden zu viele falsche Codes gesendet. Erzeugen Sie einen neuen Code.</value>
+  </data>
+  <data name="tgSettingsNewCode" xml:space="preserve">
+    <value>Neuer Code</value>
+  </data>
+  <data name="tgSettingsUsers" xml:space="preserve">
+    <value>Nutzer dieses Bots:</value>
+  </data>
+  <data name="tgColName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="tgColChatId" xml:space="preserve">
+    <value>Chat-ID</value>
+  </data>
+  <data name="tgColStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="tgButtonApproveUser" xml:space="preserve">
+    <value>Freigeben</value>
+  </data>
+  <data name="tgButtonBanUser" xml:space="preserve">
+    <value>Sperren</value>
+  </data>
+  <data name="tgButtonRemoveUser" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="tgButtonSendTest" xml:space="preserve">
+    <value>Testnachricht senden</value>
+  </data>
+  <data name="tgButtonRemoveBot" xml:space="preserve">
+    <value>Bot entfernen</value>
+  </data>
+  <data name="tgButtonClose" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="tgTestBusy" xml:space="preserve">
+    <value>Sende...</value>
+  </data>
+  <data name="tgTestMessage" xml:space="preserve">
+    <value>EventMessenger: Testnachricht.</value>
+  </data>
+  <data name="tgTestNobody" xml:space="preserve">
+    <value>Niemand erhält Nachrichten: Der Bot hat noch keinen Administrator oder registrierten Nutzer.</value>
+  </data>
+  <data name="tgTestOk" xml:space="preserve">
+    <value>Gesendet an {0} Empfänger.</value>
+  </data>
+  <data name="tgTestPartial" xml:space="preserve">
+    <value>Nur {0} von {1} Empfängern erreicht. {2}</value>
+  </data>
+  <data name="tgRemoveBotCaption" xml:space="preserve">
+    <value>Bot entfernen</value>
+  </data>
+  <data name="tgRemoveBotInUse" xml:space="preserve">
+    <value>Dieser Bot wird noch von {0} Antwort(en) verwendet. Entfernen Sie zuerst diese Antworten oder wählen Sie darin einen anderen Bot.</value>
+  </data>
+  <data name="tgRemoveBotConfirm" xml:space="preserve">
+    <value>Bot {0} mit allen seinen Nutzern entfernen?</value>
   </data>
 </root>

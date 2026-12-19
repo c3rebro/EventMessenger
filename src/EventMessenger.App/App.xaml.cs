@@ -41,6 +41,7 @@ namespace EventMessenger
 
 			services.AddSingleton<ConfigService>(_ => new ConfigService());
 			services.AddSingleton<MainWindowViewModel>();
+			services.AddSingleton<TelegramService>();
 
 			return services.BuildServiceProvider();
 		}

@@ -7,7 +7,7 @@
 | 2 Dead-code purge | done (updater, installer, autostart helper, KNX, Task trigger, Itinerary/ANTLR/Quartz, hyperstack references) |
 | 3 SDK-style net10.0-windows port + architecture | **done** - SDK-style net10.0-windows app, CommunityToolkit.Mvvm + DI, `src/EventMessenger.Core` with config model, JSON `ConfigStore` (DPAPI secrets), `LegacyDatabaseImporter` (also run automatically on first start), `ConfigMapper`, `ConfigService`, hard-coded passphrase removed from the app, `src/` layout. Deferred: Microsoft.Extensions.Logging (static `LogWriter` kept), moving the matching engine into Core (phases 4-6). Bugs fixed on the way are listed in the commit messages |
 | 4 Pipe server + event_cmd rewrite | **done** - new framed UTF-16 protocol with ACK/NAK (`src/EventMessenger.Core/Pipe`: server, client, `LsmEventDispatcher`), `event_cmd` rewritten as plain Win32 C++ (`src/event_cmd`, `tools/build-event-cmd.ps1`, VERSIONINFO, fallback file), in-app event simulator (Help menu) replacing the debug console, `PipeAllowAllUsers` setting, old `PipeServer`/messenger path deleted. Verified end to end with the real app and the real exe. Open for later: connector install/remove UI and signing (phase 7), `FILE_FLAG_FIRST_PIPE_INSTANCE` hardening |
-| 5 Telegram on Telegram.Bot 22.x | open |
+| 5 Telegram on Telegram.Bot 22.x | **done, live test pending** - `src/EventMessenger.Core/TelegramBots` (gateway = only file that knows the library, claim-code registration engine with real button callbacks, one polling session per bot with back-off/409/401/429 handling, registry), bots owned by the configuration, new dialogs (bot picker, add bot, bot settings with users/claim code/test message). Tested against the real client with a fake Bot API; **not yet against real Telegram** |
 | 6 Other responses (MailKit, KMTronic, RunApp) | open |
 | 7 MSIX + Store | open |
 | 8 Cleanup | open |
@@ -16,6 +16,17 @@ Decisions taken during phase 2: repeating time windows no longer apply before th
 (see `SchedulerTests`); the update server hyperstack.de is gone from the code (its domain is parked at a domain marketplace).
 
 Decisions taken during phase 4: no handshake token (it protected nothing); the pipe is limited to the current user and SYSTEM unless `PipeAllowAllUsers` is switched on; `event_cmd` returns non-zero exit codes when it could not deliver (LSM's reaction to that is unverified - it ignored exit codes so far); an oversize message cannot occur because a Windows command line is at most 32,767 characters = 65,534 bytes of UTF-16, below the 64 KB cap; the date field of a message is not interpreted (the app uses its own clock).
+
+Decisions taken during phase 5: the first stranger no longer becomes the administrator - the owner proves ownership with a claim code; the polling loop is our own on `getUpdates` instead of the library's receiver; bots (token, users) moved out of the responses into the configuration, so one bot is edited once and its users are saved the moment they change; a response whose bot is deleted is refused (while in use) or dropped on save; group chats cannot register; the sample commands (`/inline`, `/keyboard`, `/photo`, `/request`) and inline-query handling of the old code are gone.
+
+**Live checklist for phase 5** (needs a throwaway bot token from @BotFather and two Telegram accounts; nothing here has been run against the real service):
+1. Add the bot (Response dialog > Add Bot...): the name shows as @username, *Bot settings* shows the claim code. Account A sends `/claim CODE`: A becomes administrator, a second `/claim` with the same code is refused.
+2. Account B writes to the bot: B is told to wait, A gets a message with three buttons. Press Approve: B is told, A's message turns into "Approved", B appears as registered in *Bot settings*. Repeat with Deny and Ban.
+3. Simulate an LSM event with a rule that uses the bot (Help > Send test event): A and B receive it. Block the bot from B and send again: A still receives it, B shows as "blocked the bot".
+4. Restart the program: users are still registered, no second claim code, the bot comes online without any message to it.
+5. Start a second poller for the same token (e.g. the old program or `curl .../getUpdates`): the status shows the conflict, and it recovers when the other stops.
+6. Revoke the token in @BotFather: the status says the token is not accepted, one tray notification appears, the log has one line (not thousands).
+7. Leave the program running 24 h with Telegram reachable: log growth stays small, no 409 in the log.
 
 The text below is the plan as approved before implementation started; where it says "delete" for things that are already deleted,
 the work is done.

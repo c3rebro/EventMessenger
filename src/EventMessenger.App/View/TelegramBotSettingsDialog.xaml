@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+	x:Class="EventMessenger.View.TelegramBotSettingsDialog"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:EventMessenger"
+	xmlns:dlgs="clr-namespace:MvvmDialogs.Behaviors"
+	dlgs:DialogBehavior.DialogViewModels="{Binding Dialogs}"
+	Title="{Binding Caption}"
+	WindowStartupLocation="CenterOwner"
+	ShowInTaskbar="False"
+	Height="560"
+	Width="680"
+	MinHeight="480"
+	MinWidth="540">
+
+	<Window.Resources>
+		<local:ResourceLoader x:Key="Localization" />
+		<BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+	</Window.Resources>
+
+	<Grid Margin="12">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="*" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+		</Grid.RowDefinitions>
+
+		<!-- is Telegram reachable, is the token accepted -->
+		<TextBlock
+			Grid.Row="0"
+			TextWrapping="Wrap"
+			FontWeight="SemiBold"
+			Margin="0,0,0,12"
+			Text="{Binding StatusText}" />
+
+		<!-- taking charge of a bot that has no administrator yet -->
+		<GroupBox
+			Grid.Row="1"
+			Margin="0,0,0,12"
+			Visibility="{Binding HasClaim, Converter={StaticResource BoolToVisibility}}"
+			Header="{Binding LocalizationResourceSet, Converter={StaticResource Localization}, ConverterParameter='tgSettingsClaimHeader'}">
+			<StackPanel Margin="8">
+				<TextBlock
+					TextWrapping="Wrap"
+					Text="{Binding ClaimText}" />
+				<DockPanel Margin="0,8,0,0">
+					<Button
+						DockPanel.Dock="Right"
+						Width="130"
+						Margin="8,0,0,0"
+						Command="{Binding NewClaimCodeCommand}"
+						Content="{Binding LocalizationResourceSet, Converter={StaticResource Localization}, ConverterParameter='tgSettingsNewCode'}" />
+					<TextBox
+						IsReadOnly="True"
+						FontFamily="Consolas"
+						FontSize="22"
+						Padding="6,2"
+						Text="{Binding ClaimCode, Mode=OneWay}" />
+				</DockPanel>
+			</StackPanel>
+		</GroupBox>
+
+		<TextBlock
+			Grid.Row="2"
+			Margin="0,0,0,4"
+			Text="{Binding LocalizationResourceSet, Converter={StaticResource Localization}, ConverterParameter='tgSettingsUsers'}" />
+
+		<DataGrid
+			x:Name="usersGrid"
+			Grid.Row="3"
+			AutoGenerateColumns="False"
+			IsReadOnly="True"
+			SelectionMode="Single"
+			CanUserAddRows="False"
+			HeadersVisibility="Column"
+			ItemsSource="{Binding Users}"
+			SelectedItem="{Binding SelectedUser, Mode=TwoWay}">
+			<DataGrid.Columns>
+				<DataGridTextColumn x:Name="nameColumn" Width="2*" Binding="{Binding Name}" />
+				<DataGridTextColumn x:Name="idColumn" Width="*" Binding="{Binding ChatId}" />
+				<DataGridTextColumn x:Name="statusColumn" Width="*" Binding="{Binding StatusText}" />
+				<DataGridTextColumn x:Name="noteColumn" Width="*" Binding="{Binding Note}" />
+			</DataGrid.Columns>
+		</DataGrid>
+
+		<StackPanel
+			Grid.Row="4"
+			Orientation="Horizontal"
+			Margin="0,8,0,0">
+			<Button
+				Width="110"
+				Margin="0,0,8,0"
+				Command="{Binding ApproveCommand}"
+				Content="{Binding LocalizationResourceSet, Converter={StaticResource Localization}, ConverterParameter='tgButtonApproveUser'}" />
+			<Button
+				Width="110"
+				Margin="0,0,8,0"
+				Command="{Binding BanCommand}"
+				Content="{Binding LocalizationResourceSet, Converter={StaticResource Localization}, ConverterParameter='tgButtonBanUser'}" />
+			<Button
+				Width="110"
+				Command="{Binding RemoveUserCommand}"
+				Content="{Binding LocalizationResourceSet, Converter={StaticResource Localization}, ConverterParameter='tgButtonRemoveUser'}" />
+		</StackPanel>
+
+		<DockPanel
+			Grid.Row="5"
+			Margin="0,16,0,0">
+			<Button
+				DockPanel.Dock="Left"
+				Width="150"
+				Command="{Binding SendTestCommand}"
+				Content="{Binding LocalizationResourceSet, Converter={StaticResource Localization}, ConverterParameter='tgButtonSendTest'}" />
+			<TextBlock
+				Margin="12,0,0,0"
+				VerticalAlignment="Center"
+				TextWrapping="Wrap"
+				Text="{Binding TestResult}" />
+		</DockPanel>
+
+		<DockPanel
+			Grid.Row="6"
+			Margin="0,16,0,0"
+			LastChildFill="False">
+			<Button
+				DockPanel.Dock="Left"
+				Width="130"
+				Command="{Binding RemoveBotCommand}"
+				Content="{Binding LocalizationResourceSet, Converter={StaticResource Localization}, ConverterParameter='tgButtonRemoveBot'}" />
+			<Button
+				DockPanel.Dock="Right"
+				Width="110"
+				IsCancel="True"
+				IsDefault="True"
+				Command="{Binding CloseCommand}"
+				Content="{Binding LocalizationResourceSet, Converter={StaticResource Localization}, ConverterParameter='tgButtonClose'}" />
+		</DockPanel>
+	</Grid>
+</Window>

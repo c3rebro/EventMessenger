@@ -62,7 +62,7 @@ namespace EventMessenger.ViewModel
 		private LsmEventDispatcher dispatcher;
 		private EventSimulatorViewModel simulator;
 		private RelayCommand showEventSimulatorCommand;
-        private List<TelegramBotService> telegramBotServices;
+		private readonly TelegramService telegram;
         private EventAndTaskService eventAndTaskHandlerModel;
 		private EventObjectHandler eventObjectHandler;
         private bool configLoaded;
@@ -92,16 +92,16 @@ namespace EventMessenger.ViewModel
 		/// <summary>
 		/// init main
 		/// </summary>
-		public MainWindowViewModel(ConfigService configService)
+		public MainWindowViewModel(ConfigService configService, TelegramService telegramService)
 		{
 			config = configService;
+			telegram = telegramService;
 			
 			RunMutex(this,null);
 			
 			try{
 				dialogs = new ObservableCollection<IDialogViewModel>();
 				dialogs.CollectionChanged += OnDialogsChanged;
-                telegramBotServices = new List<TelegramBotService>();
 
 				
 				runSilent = Environment.GetCommandLineArgs().Contains<string>("runSilent");
@@ -117,7 +117,7 @@ namespace EventMessenger.ViewModel
 				resLoader = new ResourceLoader();
                 eventAndTaskHandlerModel = new EventAndTaskService();
                 eventAndTaskHandlerModel.Collection.CollectionChanged += (s, e) => eventObjectHandler?.Rules.Replace(eventAndTaskHandlerModel.Collection);
-				eventObjectHandler = new EventObjectHandler(telegramBotServices);
+				eventObjectHandler = new EventObjectHandler(telegram);
 
 				// The pipe is opened right away so that no event of LSM is lost while the configuration loads; the events are queued and
 				// handled one after the other as soon as the rules are in place (LoadCompleted).
@@ -127,6 +127,9 @@ namespace EventMessenger.ViewModel
 				dispatcher.StartListening();
 				
 				tb = (TaskbarIcon) Application.Current.FindResource("TrayNotifyIcon");
+
+				telegram.ProblemDetected += (botName, text) =>
+					Application.Current?.Dispatcher.BeginInvoke(new Action(() => tb?.ShowBalloonTip("Telegram", string.Format("{0}: {1}", botName, text), BalloonIcon.Error)));
 			}
 			catch(Exception e){
 				LogWriter.CreateLogEntry(string.Format("{0}\n{1}",e.Message, e.InnerException != null ? e.InnerException.Message : ""));
@@ -556,7 +559,7 @@ namespace EventMessenger.ViewModel
 		/// <summary>
 		/// Open a config.json or the database.xml of the original EventMessenger
 		/// </summary>
-		private async void OnNewOpenFileDialog()
+		private void OnNewOpenFileDialog()
 		{
 			var dlg = new OpenFileDialogViewModel {
 				Title = resLoader.getResource("fileDialogTitleOpenConfiguration"),
@@ -581,7 +584,7 @@ namespace EventMessenger.ViewModel
 				}
 
 				DataGridSource.Collection.Clear();
-				await RestoreFromDB(models);
+				RestoreFromDB(models);
 				SaveConfiguration();
 				ReportProblems(problems);
 			}
@@ -728,11 +731,12 @@ namespace EventMessenger.ViewModel
 				SaveConfiguration();
 				// close the pipe and give a running response a moment to finish (Wait is safe: the dispatcher never needs this thread)
 				dispatcher?.StopAsync(TimeSpan.FromSeconds(2)).Wait(TimeSpan.FromSeconds(5));
+				telegram.StopAsync(TimeSpan.FromSeconds(3)).Wait(TimeSpan.FromSeconds(5));
 				Environment.Exit(0);
 			}
 		}
 		
-		private async void LoadCompleted(object sender, EventArgs e) {
+		private void LoadCompleted(object sender, EventArgs e) {
 			
 			mw = (MainWindow) Application.Current.MainWindow;
 			mw.Title= string.Format("EventMessenger {0}.{1} {3}", Version.Major, Version.Minor, Version.Build , Version.Minor <= 1 ? "beta" : "");
@@ -744,7 +748,8 @@ namespace EventMessenger.ViewModel
 				if(runSilent)
 					mw.Hide();
 				
-				await RestoreFromDB(config.CreateEventModels());
+				telegram.Start();
+				RestoreFromDB(config.CreateEventModels());
 				configLoaded = true;
 				dispatcher?.StartProcessing();
 				ShowStartupNotices();
@@ -753,41 +758,16 @@ namespace EventMessenger.ViewModel
 		}
 		
 		/// <summary>
-		/// Puts the rules into the grid (which makes them active) and then connects their Telegram bots.
-		/// Connecting a bot can take long or fail (revoked token, no network at boot); that must neither delay the rules nor wait
-		/// for somebody to click a dialog away, so problems go to the log and a tray balloon.
+		/// Puts the rules into the grid, which makes them active. (The Telegram bots belong to the configuration and are started by
+		/// <see cref="TelegramService"/>; they connect in the background and never delay the rules.)
 		/// </summary>
-		private async Task RestoreFromDB(IEnumerable<EventObjectModel> models)
+		private void RestoreFromDB(IEnumerable<EventObjectModel> models)
 		{
-			var rules = models.ToList();
-
-			foreach (EventObjectModel rule in rules)
+			foreach (EventObjectModel rule in models.ToList())
 			{
 				DataGridSource.Collection.Add(rule);
 				SelectedDataGridItem = rule;
 				SelectedResponse = rule.ResponseCollection.FirstOrDefault();
-			}
-
-			foreach (EventObjectModel rule in rules)
-			{
-				foreach (var bot in rule.ResponseCollection.Select(r => r.ResponseObject).OfType<TelegramBotObjectModel>())
-				{
-					if (telegramBotServices.Any(x => x.Token == bot.Token))
-						continue;
-
-					try
-					{
-						var botService = new TelegramBotService(bot);
-						await botService.CreateBot();
-						telegramBotServices.Add(botService);
-					}
-					catch (Exception e)
-					{
-						var reason = (e.InnerException?.InnerException ?? e.InnerException ?? e).Message;
-						LogWriter.CreateLogEntry(string.Format("Telegram bot '{0}' could not be started: {1}", bot.BotName, reason));
-						tb?.ShowBalloonTip("Telegram", string.Format("{0}: {1}", bot.BotName, reason), BalloonIcon.Error);
-					}
-				}
 			}
 		}
 		

@@ -12,8 +12,8 @@ namespace EventMessenger.Model
 {
 	/// <summary>
 	/// Converts between the saved configuration (<see cref="AppConfig"/>, config.json) and the editing models the dialogs and the
-	/// data grid work with (<see cref="EventObjectModel"/> and friends). Loading gives all responses of one Telegram bot the SAME user
-	/// list instance, so what the bot learns at runtime is visible everywhere (the old file kept a drifting copy per response).
+	/// data grid work with (<see cref="EventObjectModel"/> and friends). The Telegram bots are not part of the models: they belong to the
+	/// configuration (<see cref="AppConfig.Bots"/>) and a Telegram response only names its bot by id.
 	/// </summary>
 	public static class ConfigMapper
 	{
@@ -25,8 +25,6 @@ namespace EventMessenger.Model
 		{
 			warnings = warnings ?? new List<string>();
 
-			var usersByBot = config.Bots.ToDictionary(b => b.Id, b => new ObservableCollection<TelegramUser>(
-				b.Users.Select(u => new TelegramUser(ToLegacy(u.Status), u.ChatId))));
 			var botsById = config.Bots.ToDictionary(b => b.Id);
 
 			var models = new List<EventObjectModel>();
@@ -66,7 +64,7 @@ namespace EventMessenger.Model
 
 				foreach (var response in rule.Responses)
 				{
-					var converted = ToResponseModel(response, botsById, usersByBot, rule.Name, warnings);
+					var converted = ToResponseModel(response, botsById, rule.Name, warnings);
 					if (converted != null)
 						model.ResponseCollection.Add(converted);
 				}
@@ -87,8 +85,7 @@ namespace EventMessenger.Model
 			return model;
 		}
 
-		private static ResponseObjectModel ToResponseModel(ResponseConfig response, Dictionary<Guid, BotConfig> bots,
-			Dictionary<Guid, ObservableCollection<TelegramUser>> users, string ruleName, List<string> warnings)
+		private static ResponseObjectModel ToResponseModel(ResponseConfig response, Dictionary<Guid, BotConfig> bots, string ruleName, List<string> warnings)
 		{
 			var model = new ResponseObjectModel
 			{
@@ -119,9 +116,8 @@ namespace EventMessenger.Model
 					model.ResponseObject = new TelegramBotObjectModel
 					{
 						MessageToSend = telegram.MessageTemplate ?? "",
-						Token = bot.Token.Value ?? "",
-						BotName = bot.Name,
-						TelegramUsers = users[bot.Id]
+						BotId = bot.Id,
+						BotName = bot.Name
 					};
 					break;
 
@@ -160,13 +156,12 @@ namespace EventMessenger.Model
 
 		// ------------------------------------------------------------------ models -> config
 
-		/// <param name="previous">the configuration that was loaded, to keep the ids of bots stable across saves</param>
+		/// <param name="previous">the configuration that was loaded: its Telegram bots (with the users they learned meanwhile) are carried over, and Telegram responses may only name these</param>
 		public static AppConfig ToConfig(IEnumerable<EventObjectModel> events, AppSettings settings, AppConfig previous = null, List<string> warnings = null)
 		{
 			warnings = warnings ?? new List<string>();
 
 			var config = new AppConfig { Settings = settings };
-			var bots = new Dictionary<string, BotConfig>(StringComparer.Ordinal);
 
 			foreach (var model in events)
 			{
@@ -227,7 +222,7 @@ namespace EventMessenger.Model
 
 				foreach (var response in model.ResponseCollection)
 				{
-					var converted = ToResponseConfig(response, bots, previous, model.Name, warnings);
+					var converted = ToResponseConfig(response, previous, model.Name, warnings);
 					if (converted != null)
 						rule.Responses.Add(converted);
 				}
@@ -235,46 +230,27 @@ namespace EventMessenger.Model
 				config.Events.Add(rule);
 			}
 
-			config.Bots.AddRange(bots.Values);
+			// the bots (with their users, which the Telegram sessions keep current) are not edited through the rules: carry them over
+			if (previous != null)
+				config.Bots.AddRange(previous.Bots);
+
 			return config;
 		}
 
-		private static ResponseConfig ToResponseConfig(ResponseObjectModel response, Dictionary<string, BotConfig> bots, AppConfig previous, string ruleName, List<string> warnings)
+		private static ResponseConfig ToResponseConfig(ResponseObjectModel response, AppConfig previous, string ruleName, List<string> warnings)
 		{
 			ResponseConfig converted;
 
 			switch (response.ResponseObject)
 			{
 				case TelegramBotObjectModel telegram:
-					if (string.IsNullOrWhiteSpace(telegram.Token))
+					if (previous == null || previous.Bots.All(b => b.Id != telegram.BotId))
 					{
-						warnings.Add(string.Format("The Telegram response '{0}' of event '{1}' has no bot token and was not saved.", response.ResponseName, ruleName));
+						warnings.Add(string.Format("The Telegram response '{0}' of event '{1}' names a bot that does not exist (any more) and was not saved.", response.ResponseName, ruleName));
 						return null;
 					}
 
-					if (!bots.TryGetValue(telegram.Token, out var bot))
-					{
-						bot = new BotConfig
-						{
-							Id = previous?.Bots.FirstOrDefault(b => b.Token.Value == telegram.Token)?.Id ?? Guid.NewGuid(),
-							Name = telegram.BotName ?? "",
-							Token = telegram.Token
-						};
-						bots[telegram.Token] = bot;
-					}
-
-					foreach (var user in telegram.TelegramUsers ?? new ObservableCollection<TelegramUser>())
-					{
-						var status = ConfigStatus(user.UserStatus);
-						var existing = bot.Users.FirstOrDefault(u => u.ChatId == user.chatID);
-
-						if (existing == null)
-							bot.Users.Add(new BotUserConfig { ChatId = user.chatID, Status = status });
-						else if (Rank(status) > Rank(existing.Status))
-							existing.Status = status;
-					}
-
-					converted = new TelegramResponseConfig { BotId = bot.Id, MessageTemplate = NullIfEmpty(telegram.MessageToSend) };
+					converted = new TelegramResponseConfig { BotId = telegram.BotId, MessageTemplate = NullIfEmpty(telegram.MessageToSend) };
 					break;
 
 				case EMailResponseObjectModel email:
@@ -356,39 +332,6 @@ namespace EventMessenger.Model
 				case "AccessGranted": return AccessFilter.Granted;
 				case "AccessDenied": return AccessFilter.Denied;
 				default: return AccessFilter.Both;
-			}
-		}
-
-		private static TelegramUserStatus ToLegacy(BotUserStatus status)
-		{
-			switch (status)
-			{
-				case BotUserStatus.Admin: return TelegramUserStatus.UserIsAdmin;
-				case BotUserStatus.Registered: return TelegramUserStatus.UserIsRegistered;
-				case BotUserStatus.Banned: return TelegramUserStatus.UserIsBanned;
-				default: return TelegramUserStatus.UserIsNotRegistered;
-			}
-		}
-
-		private static BotUserStatus ConfigStatus(TelegramUserStatus status)
-		{
-			switch (status)
-			{
-				case TelegramUserStatus.UserIsAdmin: return BotUserStatus.Admin;
-				case TelegramUserStatus.UserIsRegistered: return BotUserStatus.Registered;
-				case TelegramUserStatus.UserIsBanned: return BotUserStatus.Banned;
-				default: return BotUserStatus.Pending;
-			}
-		}
-
-		private static int Rank(BotUserStatus status)
-		{
-			switch (status)
-			{
-				case BotUserStatus.Admin: return 3;
-				case BotUserStatus.Registered: return 2;
-				case BotUserStatus.Banned: return 1;
-				default: return 0;
 			}
 		}
 
