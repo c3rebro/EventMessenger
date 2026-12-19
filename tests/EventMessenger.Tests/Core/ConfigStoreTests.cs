@@ -71,7 +71,7 @@ namespace EventMessenger.Tests.Core
 
             return new AppConfig
             {
-                Settings = new AppSettings { Language = "german", DebugConsole = true },
+                Settings = new AppSettings { Language = "german", PipeAllowAllUsers = true },
                 Bots = { bot },
                 Events =
                 {
@@ -145,7 +145,7 @@ namespace EventMessenger.Tests.Core
                 var config = loaded.Config;
 
                 Assert.Equal("german", config.Settings.Language);
-                Assert.True(config.Settings.DebugConsole);
+                Assert.True(config.Settings.PipeAllowAllUsers);
 
                 var bot = Assert.Single(config.Bots);
                 Assert.Equal(botId, bot.Id);

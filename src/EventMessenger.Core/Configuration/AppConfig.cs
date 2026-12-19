@@ -21,8 +21,12 @@ namespace EventMessenger.Configuration
         /// <summary>"english" or "german".</summary>
         public string Language { get; set; } = "english";
 
-        /// <summary>Shows the console that simulates LSM events (replaced by an in-app simulator later).</summary>
-        public bool DebugConsole { get; set; }
+        /// <summary>
+        /// false (default): only the Windows account that runs EventMessenger (and the system account) can hand events to it through
+        /// the pipe - that is the account LSM starts event_cmd.exe in when both run side by side. true: every local user may, which
+        /// is needed when LSM runs under another account and lets that account trigger responses (messages, relays).
+        /// </summary>
+        public bool PipeAllowAllUsers { get; set; }
     }
 
     // ------------------------------------------------------------------ Telegram bots

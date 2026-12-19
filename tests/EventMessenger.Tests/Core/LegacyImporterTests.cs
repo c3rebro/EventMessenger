@@ -333,7 +333,7 @@ namespace EventMessenger.Tests.Core
         // ------------------------------------------------------------------ settings.xml
 
         [Fact]
-        public void The_old_settings_file_provides_language_and_debug_switch()
+        public void The_old_settings_file_provides_the_language_and_nothing_else_carries_over()
         {
             var path = Path.Combine(Path.GetTempPath(), "em-settings-" + Guid.NewGuid().ToString("N") + ".xml");
             File.WriteAllText(path, "<EventMessengerSettings><defaultSettings defaultLanguage=\"german\" hasDebugConsole=\"True\" autoCheckForUpdates=\"True\" autoLoadDB=\"True\" autoLoadOnStartup=\"True\" /></EventMessengerSettings>");
@@ -343,7 +343,7 @@ namespace EventMessenger.Tests.Core
                 var settings = LegacyDatabaseImporter.ImportSettingsFile(path);
 
                 Assert.Equal("german", settings.Language);
-                Assert.True(settings.DebugConsole);
+                Assert.False(settings.PipeAllowAllUsers);        // the old debug console switch is gone and must not open anything up
             }
             finally
             {

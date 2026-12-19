@@ -27,7 +27,7 @@ namespace EventMessenger.Legacy
             return Import(XDocument.Parse(xml));
         }
 
-        /// <summary>Reads the language and debug switch of the old settings.xml.</summary>
+        /// <summary>Reads the language of the old settings.xml (its debug console switch and update settings have no counterpart any more).</summary>
         public static AppSettings ImportSettingsFile(string path)
         {
             var settings = new AppSettings();
@@ -39,9 +39,6 @@ namespace EventMessenger.Legacy
             var language = (string?)node.Attribute("defaultLanguage");
             if (language is "german" or "english")
                 settings.Language = language;
-
-            if (bool.TryParse((string?)node.Attribute("hasDebugConsole"), out var debug))
-                settings.DebugConsole = debug;
 
             return settings;
         }
