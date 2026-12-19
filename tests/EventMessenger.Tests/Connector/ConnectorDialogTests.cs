@@ -40,6 +40,11 @@ namespace EventMessenger.Tests.Connector
         private string openedFolder;
         private Exception openFails;
 
+        // what the Windows of this test says: Smart App Control state, and what happens when the connector is started
+        private SmartAppControlState sac = SmartAppControlState.Off;
+        private ConnectorRunResult runResult = new ConnectorRunResult(ConnectorRunOutcome.Runs, 3, "");
+        private readonly System.Collections.Generic.List<string> started = new System.Collections.Generic.List<string>();
+
         private ConnectorDialogViewModel Dialog(string installed = null, bool lsmInstalled = true, string packaged = "ours:2.0.0.0")
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Source)!);
@@ -51,7 +56,12 @@ namespace EventMessenger.Tests.Connector
             if (installed != null)
                 File.WriteAllText(Target, installed);
 
-            var service = new ConnectorService(new ConfigService(dir.File("data"), new FakeProtector()), new ConnectorInstaller(Source, LsmFolder, Read));
+            var service = new ConnectorService(new ConfigService(dir.File("data"), new FakeProtector()), new ConnectorInstaller(Source, LsmFolder, Read), () => sac,
+                (path, token) =>
+                {
+                    started.Add(path);
+                    return System.Threading.Tasks.Task.FromResult(runResult);
+                });
 
             return new ConnectorDialogViewModel(service, English, () => chosenFolder, folder =>
             {
@@ -222,6 +232,176 @@ namespace EventMessenger.Tests.Connector
             Assert.True(dialog.IsModal);
         }
 
+        // ------------------------------------------------------------------ Smart App Control and the start test
+
+        [Fact]
+        public async System.Threading.Tasks.Task When_the_connector_starts_the_dialog_says_so_and_has_no_warning()
+        {
+            var dialog = Dialog(installed: "ours:2.0.0.0");
+            await dialog.LastCheck;
+
+            Assert.Equal("Test: the connector starts.", dialog.TestText);
+            Assert.False(dialog.HasWarning);
+            Assert.Equal(new[] { Target }, started);
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task A_program_that_is_not_ours_is_never_started_for_the_test()
+        {
+            var dialog = Dialog(installed: "the old event_cmd of the previous program");
+            await dialog.LastCheck;
+
+            Assert.Equal("", dialog.TestText);
+            Assert.Empty(started);
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task Without_a_connector_there_is_no_test()
+        {
+            var dialog = Dialog();
+            await dialog.LastCheck;
+
+            Assert.Equal("", dialog.TestText);
+            Assert.Empty(started);
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task Installing_runs_the_test_on_the_new_connector()
+        {
+            var dialog = Dialog();
+            dialog.InstallCommand.Execute(null);
+            await dialog.LastCheck;
+
+            Assert.Equal(new[] { Target }, started);
+            Assert.Equal("Test: the connector starts.", dialog.TestText);
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task Smart_app_control_on_is_announced_before_anything_is_installed_with_the_way_out_and_the_hash()
+        {
+            sac = SmartAppControlState.On;
+            var dialog = Dialog();
+            await dialog.LastCheck;
+
+            Assert.True(dialog.HasWarning);
+            Assert.Contains("Smart App Control is on", dialog.WarningText);
+            Assert.Contains("no exception list", dialog.WarningText);
+            Assert.Contains("Smart App Control settings", dialog.WarningText);
+            Assert.Contains(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Source))), dialog.WarningText);
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task Evaluation_mode_is_a_warning_in_advance()
+        {
+            sac = SmartAppControlState.Evaluation;
+            var dialog = Dialog(installed: "ours:2.0.0.0");
+            await dialog.LastCheck;
+
+            Assert.Contains("evaluation mode", dialog.WarningText);
+            Assert.Equal("Test: the connector starts.", dialog.TestText);
+        }
+
+        [Theory]
+        [InlineData(SmartAppControlState.Off)]
+        [InlineData(SmartAppControlState.NotPresent)]
+        public async System.Threading.Tasks.Task Without_smart_app_control_there_is_no_warning(SmartAppControlState state)
+        {
+            sac = state;
+            var dialog = Dialog(installed: "ours:2.0.0.0");
+            await dialog.LastCheck;
+
+            Assert.False(dialog.HasWarning);
+            Assert.Equal("", dialog.WarningText);
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task A_connector_that_windows_blocks_is_reported_even_when_it_is_not_smart_app_control()
+        {
+            runResult = new ConnectorRunResult(ConnectorRunOutcome.Blocked, null, "blocked (4551)");
+            var dialog = Dialog(installed: "ours:2.0.0.0");
+            await dialog.LastCheck;
+
+            Assert.Contains("Windows blocked event_cmd.exe", dialog.TestText);
+            Assert.True(dialog.HasWarning);
+            Assert.Contains("policy", dialog.WarningText);
+            Assert.Contains(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Source))), dialog.WarningText);
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task With_smart_app_control_on_a_connector_that_cannot_start_is_most_likely_blocked()
+        {
+            sac = SmartAppControlState.On;
+            runResult = new ConnectorRunResult(ConnectorRunOutcome.CouldNotStart, null, "Access is denied (5)");
+            var dialog = Dialog(installed: "ours:2.0.0.0");
+            await dialog.LastCheck;
+
+            Assert.Contains("most likely the block", dialog.TestText);
+            Assert.Contains("Access is denied (5)", dialog.TestText);
+            Assert.Contains("Smart App Control is on", dialog.WarningText);
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task Another_reason_not_to_start_is_not_blamed_on_smart_app_control()
+        {
+            runResult = new ConnectorRunResult(ConnectorRunOutcome.CouldNotStart, null, "The system cannot find the file (2)");
+            var dialog = Dialog(installed: "ours:2.0.0.0");
+            await dialog.LastCheck;
+
+            Assert.Contains("could not be started: The system cannot find the file (2)", dialog.TestText);
+            Assert.False(dialog.HasWarning);
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task Another_exit_code_means_the_file_is_not_the_connector()
+        {
+            runResult = new ConnectorRunResult(ConnectorRunOutcome.UnexpectedExit, 7, "Exit code 7");
+            var dialog = Dialog(installed: "ours:2.0.0.0");
+            await dialog.LastCheck;
+
+            Assert.Contains("exit code 7", dialog.TestText);
+            Assert.Contains("expected 3", dialog.TestText);
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task A_test_that_does_not_end_is_reported()
+        {
+            runResult = new ConnectorRunResult(ConnectorRunOutcome.TimedOut, null, "");
+            var dialog = Dialog(installed: "ours:2.0.0.0");
+            await dialog.LastCheck;
+
+            Assert.Contains("did not end within 10 seconds", dialog.TestText);
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task Refreshing_runs_the_test_again_and_a_newer_result_wins()
+        {
+            var dialog = Dialog(installed: "ours:2.0.0.0");
+            await dialog.LastCheck;
+            runResult = new ConnectorRunResult(ConnectorRunOutcome.Blocked, null, "blocked");
+
+            dialog.RefreshCommand.Execute(null);
+            await dialog.LastCheck;
+
+            Assert.Equal(2, started.Count);
+            Assert.Contains("Windows blocked event_cmd.exe", dialog.TestText);
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task A_test_that_throws_is_shown_as_could_not_start_and_not_lost()
+        {
+            var service = new ConnectorService(new ConfigService(dir.File("data2"), new FakeProtector()), new ConnectorInstaller(Source, LsmFolder, Read), () => SmartAppControlState.Off,
+                (path, token) => throw new InvalidOperationException("boom"));
+            Directory.CreateDirectory(Path.GetDirectoryName(Source)!);
+            File.WriteAllText(Source, "ours:2.0.0.0");
+            Directory.CreateDirectory(LsmFolder);
+            File.WriteAllText(Target, "ours:2.0.0.0");
+
+            var dialog = new ConnectorDialogViewModel(service, English, () => null, f => { });
+            await dialog.LastCheck;
+
+            Assert.Contains("boom", dialog.TestText);
+        }
+
         // ------------------------------------------------------------------ the texts
 
         private static System.Collections.Generic.HashSet<string> Keys(string language)
@@ -245,6 +425,29 @@ namespace EventMessenger.Tests.Connector
             var missing = expected.Where(k => !keys.Contains(k)).ToList();
 
             Assert.True(missing.Count == 0, language + ": missing " + string.Join(", ", missing));
+        }
+
+        [Theory]
+        [InlineData("en")]
+        [InlineData("de")]
+        public void The_smart_app_control_and_test_texts_exist_and_take_what_the_dialog_gives_them(string language)
+        {
+            var culture = new CultureInfo(language);
+            var keys = Keys(language);
+
+            var all = new[]
+            {
+                "connectorSacOn", "connectorSacEvaluation", "connectorSacHelp", "connectorPolicyBlocked", "connectorTestRunning", "connectorTestOk",
+                "connectorTestBlocked", "connectorTestMaybeBlocked", "connectorTestFailed", "connectorTestUnexpectedExit", "connectorTestTimedOut",
+                "connectorBlockedBalloonCaption", "connectorBlockedBalloonMessage"
+            };
+
+            Assert.All(all, key => Assert.Contains(key, keys));
+            Assert.Contains("ABC123", string.Format(culture, Texts.GetString("connectorSacHelp", culture)!, "ABC123"));
+            Assert.Contains("ABC123", string.Format(culture, Texts.GetString("connectorPolicyBlocked", culture)!, "ABC123"));
+            Assert.Contains("(5)", string.Format(culture, Texts.GetString("connectorTestMaybeBlocked", culture)!, "x (5)"));
+            Assert.Contains("(5)", string.Format(culture, Texts.GetString("connectorTestFailed", culture)!, "x (5)"));
+            Assert.Contains("7", string.Format(culture, Texts.GetString("connectorTestUnexpectedExit", culture)!, 7));
         }
 
         [Theory]

@@ -8,11 +8,12 @@
 	WindowStartupLocation="CenterOwner"
 	ShowInTaskbar="False"
 	SizeToContent="Height"
-	Width="620"
-	MinWidth="480">
+	Width="720"
+	MinWidth="560">
 
 	<Window.Resources>
 		<local:ResourceLoader x:Key="Localization" />
+		<BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 	</Window.Resources>
 
 	<StackPanel Margin="12">
@@ -37,8 +38,25 @@
 			Text="{Binding StatusText}" />
 		<TextBlock
 			TextWrapping="Wrap"
-			Margin="0,0,0,12"
+			Margin="0,0,0,8"
 			Text="{Binding DetailText}" />
+
+		<TextBlock
+			TextWrapping="Wrap"
+			Margin="0,0,0,8"
+			Text="{Binding TestText}" />
+
+		<Border
+			Visibility="{Binding HasWarning, Converter={StaticResource BoolToVisibility}}"
+			BorderBrush="DarkRed"
+			BorderThickness="1"
+			Padding="8"
+			Margin="0,0,0,12">
+			<TextBlock
+				TextWrapping="Wrap"
+				Foreground="DarkRed"
+				Text="{Binding WarningText}" />
+		</Border>
 
 		<TextBlock
 			TextWrapping="Wrap"

@@ -1,4 +1,8 @@
 using System;
+using System.IO;
+using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
 
 using EventMessenger.Connector;
 
@@ -13,16 +17,23 @@ namespace EventMessenger.Service
 	{
 		private readonly ConfigService config;
 		private readonly ConnectorInstaller installer;
+		private readonly Func<SmartAppControlState> readSmartAppControl;
+		private readonly Func<string, CancellationToken, Task<ConnectorRunResult>> run;
 
 		public ConnectorService(ConfigService config)
 			: this(config, new ConnectorInstaller(AppEnvironment.ConnectorSourcePath, ConnectorInstaller.DefaultFolder, null, LogWriter.CreateLogEntry))
 		{
 		}
 
-		public ConnectorService(ConfigService config, ConnectorInstaller installer)
+		/// <param name="readSmartAppControl">replaceable for tests; by default the registry of this computer</param>
+		/// <param name="run">replaceable for tests; by default starts the connector without arguments (<see cref="ConnectorRunCheck"/>)</param>
+		public ConnectorService(ConfigService config, ConnectorInstaller installer, Func<SmartAppControlState> readSmartAppControl = null,
+			Func<string, CancellationToken, Task<ConnectorRunResult>> run = null)
 		{
 			this.config = config;
 			this.installer = installer;
+			this.readSmartAppControl = readSmartAppControl ?? SmartAppControl.Read;
+			this.run = run ?? ((path, token) => ConnectorRunCheck.RunAsync(path, null, token));
 		}
 
 		public string TargetFolder { get { return installer.TargetFolder; } }
@@ -57,6 +68,48 @@ namespace EventMessenger.Service
 		public ConnectorResult Export(string folder)
 		{
 			return installer.Export(folder);
+		}
+
+		public SmartAppControlState GetSmartAppControl()
+		{
+			return readSmartAppControl();
+		}
+
+		/// <summary>SHA-256 of the connector that comes with the program (what an administrator's App Control policy would name); null when it is missing.</summary>
+		public string GetConnectorSha256()
+		{
+			try
+			{
+				using (var stream = File.OpenRead(installer.SourcePath))
+					return Convert.ToHexString(SHA256.HashData(stream));
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				return null;
+			}
+		}
+
+		/// <summary>
+		/// Starts the installed connector once without arguments (it only ends with exit code 3) to see whether Windows lets it run.
+		/// A program that is not this program's connector - another event_cmd.exe, nothing at all - is never started.
+		/// </summary>
+		/// <returns>null when there is no connector of this program to test</returns>
+		public async Task<ConnectorRunResult> CheckRunsAsync(CancellationToken cancellationToken = default)
+		{
+			var status = installer.GetStatus();
+
+			if (status.State != ConnectorState.Current && status.State != ConnectorState.Outdated && status.State != ConnectorState.Newer)
+				return null;
+
+			return await run(status.TargetPath, cancellationToken);
+		}
+
+		/// <summary>Whether the result means that Windows (Smart App Control or a policy) is the reason the connector cannot run.</summary>
+		public static bool LooksBlocked(ConnectorRunResult result, SmartAppControlState smartAppControl)
+		{
+			return result != null
+				&& (result.Outcome == ConnectorRunOutcome.Blocked
+					|| (result.Outcome == ConnectorRunOutcome.CouldNotStart && SmartAppControl.IsActive(smartAppControl)));
 		}
 
 		/// <summary>

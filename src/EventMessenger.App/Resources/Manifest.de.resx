@@ -1292,4 +1292,43 @@ Die Connector-Einstellungen jetzt öffnen, um es zu installieren? (Das geht auch
   <data name="connectorFailureOther" xml:space="preserve">
     <value>Der Connector konnte nicht geändert werden: {1}</value>
   </data>
+  <data name="connectorSacOn" xml:space="preserve">
+    <value>Die Intelligente App-Steuerung (Smart App Control) ist eingeschaltet. Windows blockiert Programme, die nicht von einem vertrauenswürdigen Herausgeber signiert und Microsoft nicht gut bekannt sind, und die event_cmd.exe von EventMessenger ist nicht signiert. Ereignisse von LSM kommen möglicherweise nicht an.</value>
+  </data>
+  <data name="connectorSacEvaluation" xml:space="preserve">
+    <value>Die Intelligente App-Steuerung (Smart App Control) ist im Testmodus. Sie blockiert noch nichts, kann aber damit beginnen, und dann würde event_cmd.exe blockiert, weil sie nicht signiert ist.</value>
+  </data>
+  <data name="connectorSacHelp" xml:space="preserve">
+    <value>Die Intelligente App-Steuerung hat keine Ausnahmeliste, deshalb kann dieses Programm nicht einzeln erlaubt werden. Was hilft: die Intelligente App-Steuerung ausschalten (Windows-Sicherheit &gt; App- &amp; Browsersteuerung &gt; Einstellungen der Intelligenten App-Steuerung; bei älteren Windows-11-Versionen lässt sie sich nur durch Zurücksetzen von Windows wieder einschalten) oder auf einem Firmen-PC den Administrator um eine App-Control-for-Business-Richtlinie bitten, die diese Datei erlaubt (SHA-256: {0}).</value>
+  </data>
+  <data name="connectorPolicyBlocked" xml:space="preserve">
+    <value>Windows blockiert event_cmd.exe wegen einer Richtlinie auf diesem Computer (zum Beispiel AppLocker oder App Control for Business). Bitten Sie den Administrator, diese Datei zu erlauben (SHA-256: {0}). Bis dahin kommen Ereignisse von LSM nicht an.</value>
+  </data>
+  <data name="connectorTestRunning" xml:space="preserve">
+    <value>Test: Der Connector wird gestartet...</value>
+  </data>
+  <data name="connectorTestOk" xml:space="preserve">
+    <value>Test: Der Connector startet.</value>
+  </data>
+  <data name="connectorTestBlocked" xml:space="preserve">
+    <value>Test: Windows hat event_cmd.exe blockiert. Ereignisse von LSM kommen erst an, wenn das gelöst ist.</value>
+  </data>
+  <data name="connectorTestMaybeBlocked" xml:space="preserve">
+    <value>Test: event_cmd.exe konnte nicht gestartet werden ({0}). Bei aktiver Intelligenter App-Steuerung ist das sehr wahrscheinlich die Blockade.</value>
+  </data>
+  <data name="connectorTestFailed" xml:space="preserve">
+    <value>Test: event_cmd.exe konnte nicht gestartet werden: {0}</value>
+  </data>
+  <data name="connectorTestUnexpectedExit" xml:space="preserve">
+    <value>Test: event_cmd.exe wurde gestartet, endete aber mit dem Exitcode {0} (erwartet: 3). Den Connector bitte neu installieren.</value>
+  </data>
+  <data name="connectorTestTimedOut" xml:space="preserve">
+    <value>Test: event_cmd.exe endete nicht innerhalb von 10 Sekunden.</value>
+  </data>
+  <data name="connectorBlockedBalloonCaption" xml:space="preserve">
+    <value>Connector blockiert</value>
+  </data>
+  <data name="connectorBlockedBalloonMessage" xml:space="preserve">
+    <value>Windows blockiert event_cmd.exe, deshalb kommen Ereignisse von LSM nicht an. Details unter Optionen &gt; Connector.</value>
+  </data>
 </root>

@@ -31,7 +31,7 @@ namespace EventMessenger.Tests.Characterization
             var de = Strings("de");
             var en = Strings("en");
 
-            Assert.Equal(379, de.Count);
+            Assert.Equal(392, de.Count);
             Assert.Equal(de.Keys.OrderBy(k => k), en.Keys.OrderBy(k => k));
         }
 

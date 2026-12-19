@@ -108,6 +108,9 @@ namespace EventMessenger.Connector
 
         public string TargetFolder { get; }
 
+        /// <summary>The connector that comes with this program.</summary>
+        public string SourcePath => sourcePath;
+
         public string TargetPath => Path.Combine(TargetFolder, FileName);
 
         /// <summary>The version resource of the exe says whether it is ours (ProductName "EventMessenger") and which version.</summary>

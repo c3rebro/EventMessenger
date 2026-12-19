@@ -1290,4 +1290,43 @@ Open the connector settings to install it now? (You can do this later under Opti
   <data name="connectorFailureOther" xml:space="preserve">
     <value>The connector could not be changed: {1}</value>
   </data>
+  <data name="connectorSacOn" xml:space="preserve">
+    <value>Smart App Control is on. Windows blocks programs that are not signed by a trusted publisher and not well known to Microsoft, and event_cmd.exe of EventMessenger is not signed. Events from LSM may not arrive.</value>
+  </data>
+  <data name="connectorSacEvaluation" xml:space="preserve">
+    <value>Smart App Control is in evaluation mode. It blocks nothing yet, but it may start to, and then event_cmd.exe would be blocked because it is not signed.</value>
+  </data>
+  <data name="connectorSacHelp" xml:space="preserve">
+    <value>Smart App Control has no exception list, so this program cannot be allowed on its own. What helps: switch Smart App Control off (Windows Security &gt; App &amp; browser control &gt; Smart App Control settings; on older Windows 11 versions it cannot be switched on again without resetting Windows), or, on a company PC, ask the administrator for an App Control for Business policy that allows this file (SHA-256: {0}).</value>
+  </data>
+  <data name="connectorPolicyBlocked" xml:space="preserve">
+    <value>Windows blocks event_cmd.exe because of a policy on this computer (for example AppLocker or App Control for Business). Ask the administrator to allow this file (SHA-256: {0}). Events from LSM will not arrive until then.</value>
+  </data>
+  <data name="connectorTestRunning" xml:space="preserve">
+    <value>Test: starting the connector...</value>
+  </data>
+  <data name="connectorTestOk" xml:space="preserve">
+    <value>Test: the connector starts.</value>
+  </data>
+  <data name="connectorTestBlocked" xml:space="preserve">
+    <value>Test: Windows blocked event_cmd.exe. Events from LSM will not arrive until that is solved.</value>
+  </data>
+  <data name="connectorTestMaybeBlocked" xml:space="preserve">
+    <value>Test: event_cmd.exe could not be started ({0}). With Smart App Control active this is most likely the block.</value>
+  </data>
+  <data name="connectorTestFailed" xml:space="preserve">
+    <value>Test: event_cmd.exe could not be started: {0}</value>
+  </data>
+  <data name="connectorTestUnexpectedExit" xml:space="preserve">
+    <value>Test: event_cmd.exe started but ended with exit code {0} (expected 3). Install the connector again.</value>
+  </data>
+  <data name="connectorTestTimedOut" xml:space="preserve">
+    <value>Test: event_cmd.exe did not end within 10 seconds.</value>
+  </data>
+  <data name="connectorBlockedBalloonCaption" xml:space="preserve">
+    <value>Connector blocked</value>
+  </data>
+  <data name="connectorBlockedBalloonMessage" xml:space="preserve">
+    <value>Windows blocks event_cmd.exe, so events from LSM will not arrive. Open Options &gt; Connector for details.</value>
+  </data>
 </root>

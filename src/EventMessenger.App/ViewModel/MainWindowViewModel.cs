@@ -848,7 +848,7 @@ namespace EventMessenger.ViewModel
 
 			noticesPending = true;
 			_ = ReadStartupStateAsync(hidden);
-			_ = UpdateConnectorAsync();
+			_ = UpdateAndCheckConnectorAsync();
 
 			if (hidden)
 				AnnounceProblemsFromTray();
@@ -930,14 +930,41 @@ namespace EventMessenger.ViewModel
 			}
 		}
 
+		private async Task UpdateAndCheckConnectorAsync()
+		{
+			await UpdateConnectorAsync();
+			await CheckConnectorAtStartAsync();
+		}
+
+		// The failure that stops every event without anybody noticing: Windows (Smart App Control, a policy) refuses to run the connector.
+		// The connector is started once without arguments (it only ends with exit code 3); a connector that is not this program's is never started.
+		private async Task CheckConnectorAtStartAsync()
+		{
+			try
+			{
+				var result = await connector.CheckRunsAsync();
+				var smartAppControl = connector.GetSmartAppControl();
+
+				LogWriter.CreateLogEntry(string.Format("Connector self-test: {0}, Smart App Control: {1}",
+					result == null ? "no connector of this program installed" : result.Outcome + (result.Message.Length > 0 ? " (" + result.Message + ")" : ""), smartAppControl));
+
+				if (ConnectorService.LooksBlocked(result, smartAppControl))
+					tb?.ShowBalloonTip(resLoader.getResource("connectorBlockedBalloonCaption"), resLoader.getResource("connectorBlockedBalloonMessage"), BalloonIcon.Warning);
+			}
+			catch (Exception e)
+			{
+				LogWriter.CreateLogEntry("Connector self-test failed: " + e.Message);
+			}
+		}
+
 		private async Task ReadStartupStateAsync(bool hidden)
 		{
 			var state = await startup.GetStateAsync();
 			SetStartupState(state);
 
 			var connectorState = connector.GetStatus().State;
-			LogWriter.CreateLogEntry(string.Format("Start: EventMessenger {0}, packaged={1} ({2}), started to tray={3}, startup task={4}, connector={5}, data folder={6}",
-				Version, AppEnvironment.IsPackaged, AppEnvironment.PackageFamilyName ?? "-", hidden, state, connectorState, AppEnvironment.DataFolderOnDisk));
+			LogWriter.CreateLogEntry(string.Format("Start: EventMessenger {0}, packaged={1} ({2}), started to tray={3}, startup task={4}, connector={5}, data folder={6}, smart app control={7}",
+				Version, AppEnvironment.IsPackaged, AppEnvironment.PackageFamilyName ?? "-", hidden, state, connectorState, AppEnvironment.DataFolderOnDisk, connector.GetSmartAppControl()));
 		}
 		
 		/// <summary>
