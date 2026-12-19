@@ -27,6 +27,12 @@ namespace EventMessenger.Configuration
         /// is needed when LSM runs under another account and lets that account trigger responses (messages, relays).
         /// </summary>
         public bool PipeAllowAllUsers { get; set; }
+
+        /// <summary>
+        /// false (default): responses that start a program do not run (they are logged as skipped). Starting programs from events is
+        /// the most powerful thing this program can do, so it has to be switched on deliberately.
+        /// </summary>
+        public bool AllowRunApp { get; set; }
     }
 
     // ------------------------------------------------------------------ Telegram bots
@@ -159,6 +165,7 @@ namespace EventMessenger.Configuration
     [JsonDerivedType(typeof(TelegramResponseConfig), "telegram")]
     [JsonDerivedType(typeof(EmailResponseConfig), "email")]
     [JsonDerivedType(typeof(KMTronicResponseConfig), "kmtronic")]
+    [JsonDerivedType(typeof(RunAppResponseConfig), "runapp")]
     public abstract class ResponseConfig
     {
         public Guid Id { get; set; } = Guid.NewGuid();
@@ -231,5 +238,30 @@ namespace EventMessenger.Configuration
         public Secret Password { get; set; }
 
         public List<RelayContactConfig> Relays { get; set; } = new();
+    }
+
+    /// <summary>Starts a program when the rule fires.</summary>
+    public sealed class RunAppResponseConfig : ResponseConfig
+    {
+        /// <summary>Full path of the program (a relative name is not accepted: it would depend on the working directory).</summary>
+        public string ExePath { get; set; } = "";
+
+        /// <summary>
+        /// The arguments as one text, split like a Windows command line; every argument may contain $placeholders (replaced one
+        /// argument at a time, so a value cannot add or change arguments).
+        /// </summary>
+        public string Arguments { get; set; } = "";
+
+        /// <summary>Empty = the folder of the program.</summary>
+        public string WorkingDirectory { get; set; } = "";
+
+        /// <summary>The program is stopped (with everything it started) after this many seconds.</summary>
+        public int TimeoutSeconds { get; set; } = 30;
+
+        /// <summary>
+        /// SHA-256 of the program as it was when the user approved it. Only exactly this file is started: a changed or replaced program
+        /// has to be approved again.
+        /// </summary>
+        public string? ApprovedSha256 { get; set; }
     }
 }

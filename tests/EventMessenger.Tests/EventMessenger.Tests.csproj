@@ -23,10 +23,19 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\EventMessenger.App\EventMessenger.App.csproj" />
     <ProjectReference Include="..\..\src\EventMessenger.Core\EventMessenger.Core.csproj" />
+    <!-- a program for the RunApp tests to start; built with the tests, copied next to them (not referenced as code) -->
+    <ProjectReference Include="..\EchoArgs\EchoArgs.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>
     <None Update="TestData\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <Target Name="CopyEchoArgs" AfterTargets="Build">
+    <ItemGroup>
+      <EchoArgsFiles Include="$(MSBuildThisFileDirectory)..\EchoArgs\bin\$(Configuration)\net10.0\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(EchoArgsFiles)" DestinationFolder="$(OutDir)EchoArgs\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A test helper: a program that RunApp responses can start, which records what it was given and does what it is told. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>EchoArgs</AssemblyName>
+    <RootNamespace>EchoArgs</RootNamespace>
+    <UseAppHost>true</UseAppHost>
+  </PropertyGroup>
+
+</Project>
