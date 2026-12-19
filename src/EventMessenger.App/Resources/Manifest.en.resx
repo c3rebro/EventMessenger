@@ -1061,4 +1061,89 @@ Saving is switched off so that the file is not overwritten. Repair or remove the
   <data name="tgRemoveBotConfirm" xml:space="preserve">
     <value>Remove bot {0} with all its users?</value>
   </data>
+  <data name="menuItemAllowRunApp" xml:space="preserve">
+    <value>Allow events to start programs</value>
+  </data>
+  <data name="menuItemAllowRunAppToolTip" xml:space="preserve">
+    <value>Off (default): responses that start a program do not run. A program can do anything this Windows account can. Switch it on only if you know the approved programs and the rules that start them.</value>
+  </data>
+  <data name="runAppLabelProgram" xml:space="preserve">
+    <value>Program:</value>
+  </data>
+  <data name="runAppButtonBrowse" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="runAppBrowseTitle" xml:space="preserve">
+    <value>Choose a program</value>
+  </data>
+  <data name="runAppLabelArguments" xml:space="preserve">
+    <value>Arguments:</value>
+  </data>
+  <data name="runAppHintPlaceholders" xml:space="preserve">
+    <value>Placeholders in the arguments: $datetime, $lockname, $lockphi, $transpondername, $transponderphi, $accessresult. Each placeholder stays one single argument, even when its value contains spaces or quotes. Spaces separate arguments, quotes group them.</value>
+  </data>
+  <data name="runAppLabelWorkingDirectory" xml:space="preserve">
+    <value>Working folder:</value>
+  </data>
+  <data name="runAppLabelTimeout" xml:space="preserve">
+    <value>Time limit (s):</value>
+  </data>
+  <data name="runAppLabelPreview" xml:space="preserve">
+    <value>Command line (example):</value>
+  </data>
+  <data name="runAppLabelHash" xml:space="preserve">
+    <value>SHA-256:</value>
+  </data>
+  <data name="runAppButtonApprove" xml:space="preserve">
+    <value>Approve...</value>
+  </data>
+  <data name="runAppStatusNoProgram" xml:space="preserve">
+    <value>No program chosen.</value>
+  </data>
+  <data name="runAppStatusMissing" xml:space="preserve">
+    <value>The file was not found (a full path is needed).</value>
+  </data>
+  <data name="runAppStatusNotApproved" xml:space="preserve">
+    <value>Not approved yet: the program is not started until you approve it.</value>
+  </data>
+  <data name="runAppStatusApproved" xml:space="preserve">
+    <value>Approved: exactly this file may be started.</value>
+  </data>
+  <data name="runAppStatusChanged" xml:space="preserve">
+    <value>The file has changed since it was approved. It is not started until you approve it again.</value>
+  </data>
+  <data name="runAppWarningInterpreter" xml:space="preserve">
+    <value>Warning: this program runs whatever its arguments say (shell, script host or interpreter). Anybody who can influence the arguments or the names of locks and transponders can make it run any command.</value>
+  </data>
+  <data name="runAppNoticeDisabled" xml:space="preserve">
+    <value>Starting programs is switched off. This response only runs once you switch on "Allow events to start programs" in the Options menu.</value>
+  </data>
+  <data name="runAppNoticeEnabled" xml:space="preserve">
+    <value>Starting programs is switched on (Options menu).</value>
+  </data>
+  <data name="runAppApproveCaption" xml:space="preserve">
+    <value>Approve Program</value>
+  </data>
+  <data name="runAppApproveMessage" xml:space="preserve">
+    <value>When the rule fires, EventMessenger will start this program:
+
+{0}
+
+Command line (example):
+{1}
+
+SHA-256 of the file:
+{2}
+
+Only exactly this file is started. Approve?</value>
+  </data>
+  <data name="runAppApproveInterpreterMessage" xml:space="preserve">
+    <value>"{0}" runs whatever its arguments say. With it, this rule can run any command with the rights of this Windows account. Really approve?</value>
+  </data>
+  <data name="kmtronicPlainHttpNote" xml:space="preserve">
+    <value>Note: the relay is addressed over plain HTTP. The user name and password can be read on the network - use it in a trusted network only.</value>
+  </data>
+  <data name="emailSslToolTip" xml:space="preserve">
+    <value>Port 465: encrypted from the first byte (SSL/TLS). Any other port: STARTTLS is required, otherwise nothing is sent. Off: not encrypted.</value>
+  </data>
 </root>

@@ -87,7 +87,7 @@ namespace EventMessenger.Tests.Characterization
             var template = ((TelegramBotObjectModel)unlocking.ResponseCollection.Single().ResponseObject).MessageToSend;
             var dynamic = StaticEvents.Dynamic(LsmSamples.UnlockGranted);
 
-            var message = EventObjectHandler.RenderTelegramMessage(template, dynamic, dynamic.PipeVars, Now, key => "[" + key + "]");
+            var message = EventObjectHandler.RenderMessage(template, dynamic, dynamic.PipeVars, Now, key => "[" + key + "]");
 
             Assert.Contains(Now.ToString(), message);
             Assert.Contains("Nachname Vorname", message);
@@ -105,7 +105,7 @@ namespace EventMessenger.Tests.Characterization
             var template = ((TelegramBotObjectModel)generic.ResponseCollection.Single().ResponseObject).MessageToSend;
             var dynamic = StaticEvents.Dynamic(LsmSamples.GenericWnStats);
 
-            var message = EventObjectHandler.RenderTelegramMessage(template, dynamic, dynamic.PipeVars, Now, key => key);
+            var message = EventObjectHandler.RenderMessage(template, dynamic, dynamic.PipeVars, Now, key => key);
 
             Assert.Contains("0x0048", message);
             Assert.Contains("-70", message);

@@ -1063,4 +1063,89 @@ Das Speichern ist abgeschaltet, damit die Datei nicht überschrieben wird. Repar
   <data name="tgRemoveBotConfirm" xml:space="preserve">
     <value>Bot {0} mit allen seinen Nutzern entfernen?</value>
   </data>
+  <data name="menuItemAllowRunApp" xml:space="preserve">
+    <value>Ereignisse dürfen Programme starten</value>
+  </data>
+  <data name="menuItemAllowRunAppToolTip" xml:space="preserve">
+    <value>Aus (Standard): Antworten, die ein Programm starten, werden nicht ausgeführt. Ein Programm kann alles tun, was dieses Windows-Konto darf. Schalten Sie das nur ein, wenn Sie die freigegebenen Programme und die Regeln dazu kennen.</value>
+  </data>
+  <data name="runAppLabelProgram" xml:space="preserve">
+    <value>Programm:</value>
+  </data>
+  <data name="runAppButtonBrowse" xml:space="preserve">
+    <value>Durchsuchen...</value>
+  </data>
+  <data name="runAppBrowseTitle" xml:space="preserve">
+    <value>Programm wählen</value>
+  </data>
+  <data name="runAppLabelArguments" xml:space="preserve">
+    <value>Argumente:</value>
+  </data>
+  <data name="runAppHintPlaceholders" xml:space="preserve">
+    <value>Platzhalter in den Argumenten: $datetime, $lockname, $lockphi, $transpondername, $transponderphi, $accessresult. Jeder Platzhalter bleibt ein einziges Argument, auch wenn sein Wert Leerzeichen oder Anführungszeichen enthält. Leerzeichen trennen Argumente, Anführungszeichen fassen sie zusammen.</value>
+  </data>
+  <data name="runAppLabelWorkingDirectory" xml:space="preserve">
+    <value>Arbeitsordner:</value>
+  </data>
+  <data name="runAppLabelTimeout" xml:space="preserve">
+    <value>Zeitlimit (s):</value>
+  </data>
+  <data name="runAppLabelPreview" xml:space="preserve">
+    <value>Befehlszeile (Beispiel):</value>
+  </data>
+  <data name="runAppLabelHash" xml:space="preserve">
+    <value>SHA-256:</value>
+  </data>
+  <data name="runAppButtonApprove" xml:space="preserve">
+    <value>Freigeben...</value>
+  </data>
+  <data name="runAppStatusNoProgram" xml:space="preserve">
+    <value>Kein Programm gewählt.</value>
+  </data>
+  <data name="runAppStatusMissing" xml:space="preserve">
+    <value>Die Datei wurde nicht gefunden (ein vollständiger Pfad ist nötig).</value>
+  </data>
+  <data name="runAppStatusNotApproved" xml:space="preserve">
+    <value>Noch nicht freigegeben: Das Programm wird erst gestartet, wenn Sie es freigegeben haben.</value>
+  </data>
+  <data name="runAppStatusApproved" xml:space="preserve">
+    <value>Freigegeben: genau diese Datei darf gestartet werden.</value>
+  </data>
+  <data name="runAppStatusChanged" xml:space="preserve">
+    <value>Die Datei hat sich seit der Freigabe geändert. Sie wird nicht gestartet, bis Sie sie erneut freigeben.</value>
+  </data>
+  <data name="runAppWarningInterpreter" xml:space="preserve">
+    <value>Achtung: Dieses Programm führt aus, was seine Argumente sagen (Shell, Skript-Host oder Interpreter). Wer Argumente oder die Namen von Schlössern und Transpondern beeinflussen kann, kann damit beliebige Befehle ausführen lassen.</value>
+  </data>
+  <data name="runAppNoticeDisabled" xml:space="preserve">
+    <value>Das Starten von Programmen ist ausgeschaltet. Diese Antwort läuft erst, wenn Sie im Menü Optionen "Ereignisse dürfen Programme starten" einschalten.</value>
+  </data>
+  <data name="runAppNoticeEnabled" xml:space="preserve">
+    <value>Das Starten von Programmen ist eingeschaltet (Menü Optionen).</value>
+  </data>
+  <data name="runAppApproveCaption" xml:space="preserve">
+    <value>Programm freigeben</value>
+  </data>
+  <data name="runAppApproveMessage" xml:space="preserve">
+    <value>Wenn die Regel ausgelöst wird, startet EventMessenger dieses Programm:
+
+{0}
+
+Befehlszeile (Beispiel):
+{1}
+
+SHA-256 der Datei:
+{2}
+
+Nur genau diese Datei wird gestartet. Freigeben?</value>
+  </data>
+  <data name="runAppApproveInterpreterMessage" xml:space="preserve">
+    <value>"{0}" führt aus, was seine Argumente sagen. Damit kann diese Regel beliebige Befehle mit den Rechten dieses Windows-Kontos ausführen. Wirklich freigeben?</value>
+  </data>
+  <data name="kmtronicPlainHttpNote" xml:space="preserve">
+    <value>Hinweis: Das Relais wird über unverschlüsseltes HTTP angesprochen. Benutzername und Passwort sind im Netzwerk lesbar - nur in einem vertrauenswürdigen Netz verwenden.</value>
+  </data>
+  <data name="emailSslToolTip" xml:space="preserve">
+    <value>Port 465: von Anfang an verschlüsselt (SSL/TLS). Jeder andere Port: STARTTLS ist Pflicht, sonst wird nicht gesendet. Aus: unverschlüsselt.</value>
+  </data>
 </root>

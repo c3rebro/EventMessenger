@@ -111,8 +111,8 @@ namespace EventMessenger.Tests.Core
             var template = ((TelegramBotObjectModel)unlocking.ResponseCollection.Single().ResponseObject).MessageToSend;
             var originalTemplate = ((TelegramBotObjectModel)original.First(m => m.Type == "UnlockingEvent").ResponseCollection.Single().ResponseObject).MessageToSend;
             Assert.Equal(
-                EventObjectHandler.RenderTelegramMessage(originalTemplate, dynamicUnlock, dynamicUnlock.PipeVars, now, k => k),
-                EventObjectHandler.RenderTelegramMessage(template, dynamicUnlock, dynamicUnlock.PipeVars, now, k => k));
+                EventObjectHandler.RenderMessage(originalTemplate, dynamicUnlock, dynamicUnlock.PipeVars, now, k => k),
+                EventObjectHandler.RenderMessage(template, dynamicUnlock, dynamicUnlock.PipeVars, now, k => k));
         }
 
         // ------------------------------------------------------------------ models <-> config

@@ -63,6 +63,7 @@ namespace EventMessenger.ViewModel
 		private EventSimulatorViewModel simulator;
 		private RelayCommand showEventSimulatorCommand;
 		private readonly TelegramService telegram;
+		private readonly ResponseService responses;
         private EventAndTaskService eventAndTaskHandlerModel;
 		private EventObjectHandler eventObjectHandler;
         private bool configLoaded;
@@ -92,10 +93,11 @@ namespace EventMessenger.ViewModel
 		/// <summary>
 		/// init main
 		/// </summary>
-		public MainWindowViewModel(ConfigService configService, TelegramService telegramService)
+		public MainWindowViewModel(ConfigService configService, TelegramService telegramService, ResponseService responseService)
 		{
 			config = configService;
 			telegram = telegramService;
+			responses = responseService;
 			
 			RunMutex(this,null);
 			
@@ -117,7 +119,7 @@ namespace EventMessenger.ViewModel
 				resLoader = new ResourceLoader();
                 eventAndTaskHandlerModel = new EventAndTaskService();
                 eventAndTaskHandlerModel.Collection.CollectionChanged += (s, e) => eventObjectHandler?.Rules.Replace(eventAndTaskHandlerModel.Collection);
-				eventObjectHandler = new EventObjectHandler(telegram);
+				eventObjectHandler = new EventObjectHandler(responses);
 
 				// The pipe is opened right away so that no event of LSM is lost while the configuration loads; the events are queued and
 				// handled one after the other as soon as the rules are in place (LoadCompleted).
@@ -458,6 +460,22 @@ namespace EventMessenger.ViewModel
 		}
 
 		/// <summary>
+		/// May responses start programs? Off until the user switches it on: a rule that starts a program can do anything this Windows
+		/// account can, so it is a decision of its own and not part of configuring a rule.
+		/// </summary>
+		public bool AllowRunApp {
+			get { return config.Settings.AllowRunApp; }
+			set {
+				if (config.Settings.AllowRunApp == value)
+					return;
+
+				config.Settings.AllowRunApp = value;
+				config.SaveSettings();
+				OnPropertyChanged(nameof(AllowRunApp));
+			}
+		}
+
+		/// <summary>
 		/// Opens the dialog that sends test events through the pipe (only one at a time).
 		/// </summary>
 		public ICommand ShowEventSimulatorCommand {
@@ -731,6 +749,8 @@ namespace EventMessenger.ViewModel
 				SaveConfiguration();
 				// close the pipe and give a running response a moment to finish (Wait is safe: the dispatcher never needs this thread)
 				dispatcher?.StopAsync(TimeSpan.FromSeconds(2)).Wait(TimeSpan.FromSeconds(5));
+				// what is still queued (a mail, a relay) gets a few seconds; timed relays that are on are switched off now
+				responses.ShutdownAsync(TimeSpan.FromSeconds(8)).Wait(TimeSpan.FromSeconds(20));
 				telegram.StopAsync(TimeSpan.FromSeconds(3)).Wait(TimeSpan.FromSeconds(5));
 				Environment.Exit(0);
 			}

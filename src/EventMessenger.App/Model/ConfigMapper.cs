@@ -146,6 +146,18 @@ namespace EventMessenger.Model
 					model.ResponseObject = device;
 					break;
 
+				case RunAppResponseConfig runApp:
+					model.ResponseType = GeneralResponseTypes.ResponseRunApp.ToString();
+					model.ResponseObject = new RunAppModel
+					{
+						AppPath = runApp.ExePath,
+						Arguments = runApp.Arguments,
+						WorkingDirectory = runApp.WorkingDirectory,
+						TimeoutSeconds = runApp.TimeoutSeconds,
+						ApprovedSha256 = runApp.ApprovedSha256
+					};
+					break;
+
 				default:
 					warnings.Add(string.Format("The response '{0}' of event '{1}' has an unsupported type and was skipped.", response.Name, ruleName));
 					return null;
@@ -254,33 +266,15 @@ namespace EventMessenger.Model
 					break;
 
 				case EMailResponseObjectModel email:
-					converted = new EmailResponseConfig
-					{
-						From = email.FromAddress ?? "",
-						To = email.ToAddress ?? "",
-						Subject = email.Subject ?? "",
-						Body = NullIfEmpty(email.MessageBody),
-						SmtpServer = email.SMTPServerName ?? "",
-						Port = email.PortNumber,
-						UseSsl = email.IsSSLEnabled,
-						UseDefaultCredentials = email.UseDefaultCredentials,
-						UserName = NullIfEmpty(email.SMTPCredentials?.UserName),
-						Password = email.SMTPCredentials?.Password
-					};
+					converted = ToEmailConfig(email);
 					break;
 
 				case KMTronicModel relay:
-					var kmtronic = new KMTronicResponseConfig
-					{
-						DeviceType = relay.DeviceType,
-						Host = relay.HostName ?? "",
-						Port = relay.PortNumber,
-						UserName = NullIfEmpty(relay.UserName),
-						Password = relay.Password
-					};
-					foreach (var contact in relay.RelayContactCollection ?? new ObservableCollection<RelayContact>())
-						kmtronic.Relays.Add(new RelayContactConfig { Number = contact.RelayNumber, Behavior = contact.Behavior, Seconds = contact.Time });
-					converted = kmtronic;
+					converted = ToKMTronicConfig(relay);
+					break;
+
+				case RunAppModel runApp:
+					converted = ToRunAppConfig(runApp);
 					break;
 
 				default:
@@ -300,6 +294,57 @@ namespace EventMessenger.Model
 			}
 
 			return converted;
+		}
+
+		// ------------------------------------------------------------------ one response as the saved settings (also what is executed)
+
+		/// <summary>The settings of an e-mail response as the sender needs them. Used for saving and for every mail that is sent.</summary>
+		public static EmailResponseConfig ToEmailConfig(EMailResponseObjectModel email)
+		{
+			return new EmailResponseConfig
+			{
+				From = email.FromAddress ?? "",
+				To = email.ToAddress ?? "",
+				Subject = email.Subject ?? "",
+				Body = NullIfEmpty(email.MessageBody),
+				SmtpServer = email.SMTPServerName ?? "",
+				Port = email.PortNumber,
+				UseSsl = email.IsSSLEnabled,
+				UseDefaultCredentials = email.UseDefaultCredentials,
+				UserName = NullIfEmpty(email.SMTPCredentials?.UserName),
+				Password = email.SMTPCredentials?.Password
+			};
+		}
+
+		/// <summary>The settings of a relay response as the relay controller needs them.</summary>
+		public static KMTronicResponseConfig ToKMTronicConfig(KMTronicModel relay)
+		{
+			var config = new KMTronicResponseConfig
+			{
+				DeviceType = relay.DeviceType,
+				Host = relay.HostName ?? "",
+				Port = relay.PortNumber,
+				UserName = NullIfEmpty(relay.UserName),
+				Password = relay.Password
+			};
+
+			foreach (var contact in relay.RelayContactCollection ?? new ObservableCollection<RelayContact>())
+				config.Relays.Add(new RelayContactConfig { Number = contact.RelayNumber, Behavior = contact.Behavior, Seconds = contact.Time });
+
+			return config;
+		}
+
+		/// <summary>The settings of a "start a program" response as the launcher needs them.</summary>
+		public static RunAppResponseConfig ToRunAppConfig(RunAppModel app)
+		{
+			return new RunAppResponseConfig
+			{
+				ExePath = app.AppPath ?? "",
+				Arguments = app.Arguments ?? "",
+				WorkingDirectory = app.WorkingDirectory ?? "",
+				TimeoutSeconds = app.TimeoutSeconds,
+				ApprovedSha256 = NullIfEmpty(app.ApprovedSha256)
+			};
 		}
 
 		// ------------------------------------------------------------------ small conversions

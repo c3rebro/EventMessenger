@@ -194,5 +194,13 @@
 			Height="23"
 			VerticalAlignment="Bottom"
 			Margin="0,0,8,8" />
+			<TextBlock
+				Text="{Binding LocalizationResourceSet, Converter={StaticResource Localization}, ConverterParameter='kmtronicPlainHttpNote'}"
+				TextWrapping="Wrap"
+				FontSize="11"
+				Foreground="DarkRed"
+				HorizontalAlignment="Stretch"
+				VerticalAlignment="Bottom"
+				Margin="95,0,95,4" />
 	</Grid>
 </Window>

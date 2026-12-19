@@ -38,7 +38,7 @@ namespace EventMessenger.EventObjects
 
 		private EventObjectModel dynamicEventObject; // temporary event from pipeserver
 		private readonly List<ResponseObjectModel> responseQueue; // temporary list of all responses to execute after pipe message
-		private readonly TelegramService telegram;
+		private readonly ResponseService responses;
 		private string[] msgFromPipe;
 
 
@@ -58,15 +58,15 @@ namespace EventMessenger.EventObjects
 
 		/// <summary>
 		/// </summary>
-		/// <param name="telegramService">sends the messages of the Telegram responses</param>
-		public EventObjectHandler(TelegramService telegramService)
+		/// <param name="responseService">runs the responses of the rules that fire</param>
+		public EventObjectHandler(ResponseService responseService)
 		{
 			ManifestVersion = string.Format("{0}.{1}.{2}", Version.Major, Version.Minor, Version.Build);
 
 			responseQueue = new List<ResponseObjectModel>();
-			telegram = telegramService;
+			responses = responseService;
 
-			tb = (TaskbarIcon) Application.Current.FindResource("TrayNotifyIcon");
+			tb = Application.Current?.TryFindResource("TrayNotifyIcon") as TaskbarIcon;      // none without a window (tests): no balloons then
 		}
 
         #endregion
@@ -81,7 +81,7 @@ namespace EventMessenger.EventObjects
         /// Called by the <c>LsmEventDispatcher</c> strictly one message after the other, which is what makes the single
         /// in-flight event (<c>dynamicEventObject</c>, <c>responseQueue</c>, <c>msgFromPipe</c>) safe. Never throws.
         /// </remarks>
-        public async Task HandleAsync(string message)
+        public Task HandleAsync(string message)
         {
             try
             {
@@ -93,7 +93,7 @@ namespace EventMessenger.EventObjects
                 if (builtEvent == null)
                 {
                     LogWriter.CreateLogEntry(string.Format("Ignored a message with an unknown event id: {0}", Shorten(message)));
-                    return;
+                    return Task.CompletedTask;
                 }
 
                 dynamicEventObject = builtEvent;
@@ -102,13 +102,14 @@ namespace EventMessenger.EventObjects
                 LogWriter.CreateLogEntry(string.Format("LSM event {0} received, {1} matching rule(s)", builtEvent.Type,
                                                        Rules.Snapshot().Sum(rule => CountMatches(rule, builtEvent))));
 
-                await EventComparer();
+                FireResponses();
             }
             catch (Exception e)
             {
                 LogWriter.CreateLogEntry(string.Format("Unable to Parse Message: {0}; {1}; {2}; message: {3}", DateTime.Now, e.Message,
                                                        e.InnerException != null ? e.InnerException.Message : "", Shorten(message)));
             }
+            return Task.CompletedTask;
         }
 
         // a message that could not be understood is worth keeping in the log (that is how a new message format shows up), but not endlessly long
@@ -327,10 +328,74 @@ namespace EventMessenger.EventObjects
 
 
         /// <summary>
-        /// The built-in Telegram text for a rule without a message template of its own, or null when there is none for this type of rule.
+        /// Replaces the $placeholders of a message template (Telegram text, e-mail subject and body, argument of a program) with the
+        /// values of the 'dynamic' event. One renderer for all of them; the rules are in <see cref="Responses.MessageTemplate"/>.
+        /// </summary>
+        internal static string RenderMessage(string template, EventObjectModel dynamicEventObject, string[] msgFromPipe, DateTime now, Func<string, string> getResource)
+        {
+            return Responses.MessageTemplate.Render(template, EventTemplateValues.Create(dynamicEventObject, msgFromPipe, now, getResource));
+        }
+
+        /// <summary>Whether a response may run now: it is enabled and, if it has a schedule, inside one of its time windows.</summary>
+        internal static bool IsDue(ResponseObjectModel response, DateTime now)
+        {
+            if (!response.IsEnabled)
+                return false;
+
+            if (!response.HasSchedule)
+                return true;
+
+            // a schedule without any window never runs
+            return response.Scheduler != null && response.Scheduler.Schedule.Count > 0 && response.Scheduler.IsOnTime(now);
+        }
+
+        /// <summary>
+        /// Compares the 'dynamic' event (from LSM) with all 'static' events of the user and hands the responses of every rule that fits to
+        /// the <see cref="ResponseService"/>, which runs them away from this thread.
+        /// </summary>
+        private void FireResponses()
+        {
+            var now = DateTime.Now;
+
+            using (var resMan = new ResourceLoader())
+            {
+                foreach (EventObjectModel staticEventObject in Rules.Snapshot())
+                {
+                    int matchCount = CountMatches(staticEventObject, dynamicEventObject);
+
+                    for (int match = 0; match < matchCount; match++)
+                    {
+                        staticEventObject.LastSeenDataGridRowContent = now.ToString();
+                        ShowEventBalloon(resMan, staticEventObject.Type);
+
+                        foreach (ResponseObjectModel response in staticEventObject.ResponseCollection)
+                            responseQueue.Add(response);
+                    }
+
+                    // every response is judged by itself (the old code carried a "may not run" over to the responses after it)
+                    foreach (ResponseObjectModel response in responseQueue)
+                    {
+                        if (!IsDue(response, now))
+                            continue;
+
+                        var ruleType = staticEventObject.Type;
+                        responses.Dispatch(response, new EventContext(
+                            template => RenderMessage(template, dynamicEventObject, msgFromPipe, now, resMan.getResource),
+                            () => DefaultMessage(ruleType, dynamicEventObject, now, resMan.getResource)));
+                    }
+
+                    responseQueue.Clear();
+                }
+            }
+
+            dynamicEventObject = null;
+        }
+
+        /// <summary>
+        /// The built-in text (Telegram and e-mail) for a rule without a message template of its own, or null when there is none for this type of rule.
         /// </summary>
         /// <remarks>Moved unchanged out of EventComparer so it can be tested without WPF.</remarks>
-        internal static string DefaultTelegramMessage(string ruleType, EventObjectModel dynamicEventObject, DateTime now, Func<string, string> getResource)
+        internal static string DefaultMessage(string ruleType, EventObjectModel dynamicEventObject, DateTime now, Func<string, string> getResource)
         {
             switch (ruleType)
             {
@@ -360,206 +425,7 @@ namespace EventMessenger.EventObjects
             }
         }
 
-        /// <summary>
-        /// Replaces the $placeholders of a user-defined Telegram message template with the values of the 'dynamic' event.
-        /// </summary>
-        /// <remarks>Moved unchanged out of EventComparer so it can be tested without WPF. Known quirks are kept on
-        /// purpose until they are decided deliberately: IndexOf is case-insensitive but Replace is case-sensitive.</remarks>
-        internal static string RenderTelegramMessage(string template, EventObjectModel dynamicEventObject, string[] msgFromPipe, DateTime now, Func<string, string> getResource)
-        {
-            string message = template;
 
-            if(message.IndexOf("$datetime",StringComparison.CurrentCultureIgnoreCase) != -1)
-                message = message.Replace("$datetime",now.ToString());
-
-            if (dynamicEventObject.Name != "GenericPipeEvent")
-            {
-                if (message.IndexOf("$lockname", StringComparison.CurrentCultureIgnoreCase) != -1)
-                    message = message.Replace("$lockname", dynamicEventObject.TransponderModel.LockModels[0].LockName);
-                if (message.IndexOf("$lockphi", StringComparison.CurrentCultureIgnoreCase) != -1)
-                    message = message.Replace("$lockphi", dynamicEventObject.TransponderModel.LockModels[0].LockPHI);
-                if (message.IndexOf("$transpondername", StringComparison.CurrentCultureIgnoreCase) != -1)
-                    message = message.Replace("$transpondername", dynamicEventObject.TransponderModel.TransponderName);
-                if (message.IndexOf("$transponderphi", StringComparison.CurrentCultureIgnoreCase) != -1)
-                    message = message.Replace("$transponderphi", dynamicEventObject.TransponderModel.TransponderPHI);
-                if (message.IndexOf("$accessresult", StringComparison.CurrentCultureIgnoreCase) != -1)
-                    message = message.Replace("$accessresult", getResource(string.Format("ENUM.{0}", dynamicEventObject.TransponderModel.SelectedTransponderTriggerType)));
-            }
-            else
-            {
-                foreach (var item in msgFromPipe)
-                {
-                    var s = item.Insert(0, "$");
-                    var foundAt = message.IndexOf(s.Split(':')[0], StringComparison.CurrentCultureIgnoreCase);
-                    if (foundAt != -1)
-                    {
-                        message = message.Replace(s.Split(':')[0], "");
-                        message = message.Insert(foundAt, s.Split(':')[1]);
-                    }
-                }
-            }
-
-            return message;
-        }
-
-        /// <summary>
-        /// Replaces the $placeholders of a user-defined e-mail body with the values of the 'dynamic' event.
-        /// </summary>
-        /// <remarks>Moved unchanged out of EventComparer. Differs from the Telegram variant (no $accessresult, no pipe fields).</remarks>
-        internal static string RenderEmailMessage(string template, EventObjectModel dynamicEventObject, DateTime now)
-        {
-            string message = template;
-
-            if(message.IndexOf("$lockname",StringComparison.CurrentCultureIgnoreCase) != -1)
-                message = message.Replace("$lockname",dynamicEventObject.TransponderModel.LockModels[0].LockName);
-            if(message.IndexOf("$lockphi",StringComparison.CurrentCultureIgnoreCase) != -1)
-                message = message.Replace("$lockphi",dynamicEventObject.TransponderModel.LockModels[0].LockPHI);
-            if(message.IndexOf("$transpondername",StringComparison.CurrentCultureIgnoreCase) != -1)
-                message = message.Replace("$transpondername",dynamicEventObject.TransponderModel.TransponderName);
-            if(message.IndexOf("$transponderphi",StringComparison.CurrentCultureIgnoreCase) != -1)
-                message = message.Replace("$transponderphi",dynamicEventObject.TransponderModel.TransponderPHI);
-            if(message.IndexOf("$datetime",StringComparison.CurrentCultureIgnoreCase) != -1)
-                message = message.Replace("$datetime",now.ToString());
-
-            return message;
-        }
-
-
-		/// <summary>
-		/// This method compares a 'dynamic' event object with all 'static' events in the user created list and fires the accociated responses.
-		/// </summary>
-		private async Task EventComparer()
-		{
-			try{
-				
-				using (var resMan = new ResourceLoader())
-				{
-					//perform check for each created 'static' event
-					foreach(EventObjectModel staticEventObject in Rules.Snapshot())
-					{
-						#region check 'static' <=> 'dynamic' event filter
-						int matchCount = CountMatches(staticEventObject, dynamicEventObject);
-
-						for(int match = 0; match < matchCount; match++)
-						{
-							staticEventObject.LastSeenDataGridRowContent = DateTime.Now.ToString();
-
-							ShowEventBalloon(resMan, staticEventObject.Type);
-
-							foreach(ResponseObjectModel rom in staticEventObject.ResponseCollection){
-								responseQueue.Add(rom);
-							}
-						}
-						#endregion
-						
-						#region fire responses
-
-						if(responseQueue.Count > 0)
-						{
-							bool canExecute = true;
-
-                            foreach (ResponseObjectModel response in responseQueue)
-							{
-								if(response.HasSchedule)
-								{
-									if(response.Scheduler != null && response.Scheduler.Schedule.Count > 0)
-									{
-										if(response.Scheduler.IsOnTime())
-										{
-											canExecute = true;
-										}
-										else
-											canExecute = false;
-									}
-									
-									else
-										canExecute = false;
-								}
-								
-								if(response.ResponseObject is TelegramBotObjectModel telegramResponse && canExecute && response.IsEnabled)
-								{
-									var telegramText = string.IsNullOrEmpty(telegramResponse.MessageToSend)
-										? DefaultTelegramMessage(staticEventObject.Type, dynamicEventObject, DateTime.Now, resMan.getResource)
-										: RenderTelegramMessage(telegramResponse.MessageToSend, dynamicEventObject, msgFromPipe, DateTime.Now, resMan.getResource);
-
-									// the bot looks after its recipients and its own failures: a message that cannot be sent never stops the other responses
-									if (telegramText != null)
-										await telegram.SendAsync(telegramResponse.BotId, telegramText);
-								}
-								
-								else if(response.ResponseObject as EMailResponseObjectModel != null && canExecute && response.IsEnabled)
-								{
-									
-									if(string.IsNullOrEmpty((response.ResponseObject as EMailResponseObjectModel).MessageBody))
-									{
-										switch(staticEventObject.Type)
-										{
-											case "UnlockingEvent":
-												(response.ResponseObject as EMailResponseObjectModel).MessageBody = string.Format(
-													resMan.getResource("defaultMessageTelegramMessageUnlockingEventMessage"),
-													dynamicEventObject.TransponderModel.TransponderName,
-													dynamicEventObject.TransponderModel.TransponderPHI,
-													dynamicEventObject.TransponderModel.LockModels[0].LockName,
-													dynamicEventObject.TransponderModel.LockModels[0].LockPHI,
-													DateTime.Now, resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.TransponderModel.SelectedTransponderTriggerType)));
-												break;
-												
-											case "DoorMonitoringEvent":
-
-												(response.ResponseObject as EMailResponseObjectModel).MessageBody =	string.Format(
-													resMan.getResource("defaultMessageTelegramMessageDoorMonitoringMessage"),
-													dynamicEventObject.TransponderModel.LockModels[0].LockName,
-													dynamicEventObject.TransponderModel.LockModels[0].LockPHI,
-													DateTime.Now, resMan.getResource(string.Format("ENUM.{0}",dynamicEventObject.Type)));
-												break;
-										}
-										
-										
-										(response.ResponseObject as EMailResponseObjectModel).SendMessage();
-										(response.ResponseObject as EMailResponseObjectModel).MessageBody = "";
-									}
-									else
-									{
-										string message = RenderEmailMessage((response.ResponseObject as EMailResponseObjectModel).MessageBody,
-										                                    dynamicEventObject, DateTime.Now);
-
-										
-										(response.ResponseObject as EMailResponseObjectModel).MessageBody = message;
-										
-										(response.ResponseObject as EMailResponseObjectModel).SendMessage();
-										
-										(response.ResponseObject as EMailResponseObjectModel).MessageBody = null;
-									}
-								}
-								
-								else if(response.ResponseObject as KMTronicModel != null && canExecute && response.IsEnabled)
-								{
-									(response.ResponseObject as KMTronicModel).ProcessRelays();
-								}
-							}
-						}
-						
-						#endregion
-						
-						responseQueue.Clear();
-					}
-					responseQueue.Clear();
-				}
-
-				dynamicEventObject = null;
-				
-			}
-			catch(Exception e)
-			{
-				LogWriter.CreateLogEntry(string.Format("Unable to Parse Message: {0}; {1}; {2}",DateTime.Now,e.Message, e.InnerException != null ? e.InnerException.Message : ""));
-				return;
-			}
-		}
-
-        private void P_Exited(object sender, EventArgs e)
-        {
-            throw new NotImplementedException();
-        }
         #endregion
     }
 }

@@ -14,7 +14,8 @@ namespace EventMessenger.Tests.Support
         [ModuleInitializer]
         internal static void Initialize()
         {
-            TelegramTexts.Lookup = key => key;
+            UiTexts.Lookup = key => key;
+            ResourceLoader.LanguageSource = () => "english";
             LogWriter.Directory = Path.Combine(Path.GetTempPath(), "em-test-log-" + System.Diagnostics.Process.GetCurrentProcess().Id);
         }
     }

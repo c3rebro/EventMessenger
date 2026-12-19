@@ -92,10 +92,13 @@ namespace EventMessenger
 	/// </summary>
 	public sealed class ResourceLoader : IValueConverter, IDisposable
 	{
+		/// <summary>Where the language comes from; tests replace it (the default reads the settings of the running application).</summary>
+		internal static Func<string> LanguageSource = () => App.Services.GetRequiredService<ConfigService>().Settings.Language;
+
 		/// <summary>The language chosen in the settings ("german" or "english").</summary>
 		internal static string CurrentLanguage
 		{
-			get { return App.Services.GetRequiredService<ConfigService>().Settings.Language; }
+			get { return LanguageSource(); }
 		}
 
 		

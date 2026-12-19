@@ -283,7 +283,7 @@ namespace EventMessenger.Tests.TelegramBots
         }
     }
 
-    public class DefaultTelegramMessageTests
+    public class DefaultMessageTests
     {
         // the texts are replaced by their own numbered placeholders, so the test shows which value lands where
         private static string Resource(string key)
@@ -304,7 +304,7 @@ namespace EventMessenger.Tests.TelegramBots
         {
             var dynamic = StaticEvents.Dynamic(LsmSamples.UnlockGranted);
 
-            var text = EventObjectHandler.DefaultTelegramMessage("UnlockingEvent", dynamic, Now, Resource);
+            var text = EventObjectHandler.DefaultMessage("UnlockingEvent", dynamic, Now, Resource);
 
             Assert.Equal(string.Format("Nachname Vorname|01UHE7N|Tuerbezeichnung|009P7BL|{0}|<ENUM.AccessGranted>", Now), text);
         }
@@ -314,7 +314,7 @@ namespace EventMessenger.Tests.TelegramBots
         {
             var dynamic = StaticEvents.Dynamic(LsmSamples.DoorOpened);
 
-            var text = EventObjectHandler.DefaultTelegramMessage("DoorMonitoringEvent", dynamic, Now, Resource);
+            var text = EventObjectHandler.DefaultMessage("DoorMonitoringEvent", dynamic, Now, Resource);
 
             Assert.Equal(string.Format("Tuerbezeichnung|009P7BL|{0}|<ENUM.DoorHasBeenOpened>", Now), text);
         }
@@ -324,7 +324,7 @@ namespace EventMessenger.Tests.TelegramBots
         {
             var dynamic = StaticEvents.Dynamic(LsmSamples.Input2Falling);
 
-            var text = EventObjectHandler.DefaultTelegramMessage("InputEvent", dynamic, Now, Resource);
+            var text = EventObjectHandler.DefaultMessage("InputEvent", dynamic, Now, Resource);
 
             Assert.Equal(string.Format("<ENUM.Input2>|<ENUM.FallingEdge>|0xffff0026|{0}|<ENUM.InputEvent>", Now), text);
         }
@@ -332,7 +332,7 @@ namespace EventMessenger.Tests.TelegramBots
         [Fact]
         public void Generic_messages_have_no_built_in_text_so_nothing_is_sent_without_a_template()
         {
-            Assert.Null(EventObjectHandler.DefaultTelegramMessage("GenericPipeEvent", StaticEvents.Dynamic(LsmSamples.GenericWnStats), Now, Resource));
+            Assert.Null(EventObjectHandler.DefaultMessage("GenericPipeEvent", StaticEvents.Dynamic(LsmSamples.GenericWnStats), Now, Resource));
         }
     }
 }

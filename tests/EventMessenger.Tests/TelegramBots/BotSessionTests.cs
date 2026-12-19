@@ -112,10 +112,12 @@ namespace EventMessenger.Tests.TelegramBots
             // the administrator presses "Approve" on that message
             h.Gateway.Enqueue(Updates.Press(11, "cb-1", Owner, Owner, 55, request.Keyboard[0][0].Data));
 
+            // the user is registered first; then the session carries out its reactions one by one (answer the button, edit the
+            // administrator's message, tell the user), so each one is waited for - not only the first
             Assert.True(await Wait.Until(() => h.Session.Users.Find(200)?.Status == BotUserStatus.Registered));
             Assert.True(await Wait.Until(() => h.Gateway.Calls.Contains("answer:cb-1:")));
-            Assert.Contains("edit:100:55:OutcomeApproved(Bob,200)", h.Gateway.Calls);
-            Assert.Contains(h.Gateway.SentMessages, m => m.ChatId == 200 && m.Text == "UserApproved");
+            Assert.True(await Wait.Until(() => h.Gateway.Calls.Contains("edit:100:55:OutcomeApproved(Bob,200)")));
+            Assert.True(await Wait.Until(() => h.Gateway.SentMessages.Any(m => m.ChatId == 200 && m.Text == "UserApproved")));
 
             // update 10 was confirmed with offset 11, update 11 with offset 12
             Assert.True(await Wait.Until(() => h.Gateway.PollOffsets.Contains(12)));

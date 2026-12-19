@@ -141,6 +141,16 @@
 						IsCheckable="True"
 						IsChecked="{Binding PipeAllowAllUsers, Mode=TwoWay}">
 					</MenuItem>
+					<MenuItem
+						Header="{Binding LocalizationResourceSet,
+						Converter={StaticResource Localization},
+						ConverterParameter='menuItemAllowRunApp'}"
+						ToolTip="{Binding LocalizationResourceSet,
+						Converter={StaticResource Localization},
+						ConverterParameter='menuItemAllowRunAppToolTip'}"
+						IsCheckable="True"
+						IsChecked="{Binding AllowRunApp, Mode=TwoWay}">
+					</MenuItem>
 					
 				</MenuItem>
 				<MenuItem

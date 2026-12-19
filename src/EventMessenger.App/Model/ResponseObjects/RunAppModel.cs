@@ -2,56 +2,39 @@
  * Created by SharpDevelop.
  * Date: 20.03.2017
  * Time: 15:11
- * 
+ *
  */
-using System;
-
 namespace EventMessenger.Model
 {
     /// <summary>
-    /// Description of RunAppModel.
+    /// The editing model of a "start a program" response. Starting is done by <c>AppLauncher</c> (Core) from the
+    /// <c>RunAppResponseConfig</c> that <c>ConfigMapper.ToRunAppConfig</c> makes of this model.
     /// </summary>
     public class RunAppModel
     {
-        /// <summary>
-        /// 
-        /// </summary>
         public RunAppModel()
         {
-
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="name"></param>
-        /// <param name="type"></param>
-        /// <param name="exePath"></param>
         public RunAppModel(string exePath, string argList)
         {
-            args = argList;
+            Arguments = argList;
             AppPath = exePath;
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        public string AppPath
-        {
-            get { return path; }
-            set { path = value; }
-        }
-        private string path;
+        /// <summary>Full path of the program.</summary>
+        public string AppPath { get; set; } = "";
 
-        /// <summary>
-        /// 
-        /// </summary>
-        public string Arguments
-        {
-            get { return args; }
-            set { args = value; }
-        }
-        private string args;
+        /// <summary>The arguments as one text; every argument may contain $placeholders.</summary>
+        public string Arguments { get; set; } = "";
 
+        /// <summary>Empty = the folder of the program.</summary>
+        public string WorkingDirectory { get; set; } = "";
+
+        /// <summary>The program is stopped after this many seconds.</summary>
+        public int TimeoutSeconds { get; set; } = 30;
+
+        /// <summary>SHA-256 of the program as the user approved it; only exactly that file is started.</summary>
+        public string ApprovedSha256 { get; set; }
     }
 }

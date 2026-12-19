@@ -17,25 +17,10 @@ namespace EventMessenger.Service
 			return Text("tg" + text, args);
 		}
 
-		/// <summary>Where the texts come from; tests replace it (the default needs the running application for the language).</summary>
-		internal static Func<string, string> Lookup = key =>
-		{
-			using (var resources = new ResourceLoader())
-				return resources.getResource(key);
-		};
-
+		/// <summary>The text of a resource key (see <see cref="UiTexts"/>).</summary>
 		public static string Text(string key, params object[] args)
 		{
-			var format = Lookup(key) ?? key;
-
-			try
-			{
-				return args.Length == 0 ? format : string.Format(format, args);
-			}
-			catch (FormatException)
-			{
-				return format;      // a broken translation must not break the message
-			}
+			return UiTexts.Text(key, args);
 		}
 
 		/// <summary>One sentence about the state of a bot for the dialogs.</summary>

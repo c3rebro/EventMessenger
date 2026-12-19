@@ -41,6 +41,9 @@ namespace EventMessenger.Tests.TelegramBots
 
         public bool Disposed { get; private set; }
 
+        /// <summary>When set, every send waits for it (a Telegram that does not answer).</summary>
+        public Task SendGate { get; set; }
+
         public void Enqueue(params TelegramUpdate[] updates) => script.Enqueue(updates.ToList());
 
         public void EnqueueFailure(Exception exception) => script.Enqueue(exception);
@@ -82,15 +85,17 @@ namespace EventMessenger.Tests.TelegramBots
             return Array.Empty<TelegramUpdate>();
         }
 
-        public Task SendTextAsync(long chatId, string text, IReadOnlyList<IReadOnlyList<TelegramButton>> keyboard, CancellationToken cancellationToken)
+        public async Task SendTextAsync(long chatId, string text, IReadOnlyList<IReadOnlyList<TelegramButton>> keyboard, CancellationToken cancellationToken)
         {
             Record("send:" + chatId);
+
+            if (SendGate != null)
+                await SendGate.WaitAsync(cancellationToken);
 
             if (Refusing.TryGetValue(chatId, out var failure))
                 throw new TelegramGatewayException(failure, "Forbidden: bot was blocked by the user", 403);
 
             lock (gate) sent.Add(new Sent(chatId, text, keyboard));
-            return Task.CompletedTask;
         }
 
         public Task EditTextAsync(long chatId, int messageId, string text, CancellationToken cancellationToken)
@@ -122,13 +127,20 @@ namespace EventMessenger.Tests.TelegramBots
 
             while (DateTime.UtcNow < end)
             {
-                if (condition())
-                    return true;
+                try
+                {
+                    if (condition())
+                        return true;
+                }
+                catch (Exception)
+                {
+                    // the thing looked at is in the middle of a change (a file being replaced, a list being rebuilt): look again
+                }
 
                 await Task.Delay(5);
             }
 
-            return condition();
+            return condition();         // the last look is not forgiven: a condition that keeps throwing is a failure and says why
         }
     }
 

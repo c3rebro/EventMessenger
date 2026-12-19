@@ -8,7 +8,7 @@
 | 3 SDK-style net10.0-windows port + architecture | **done** - SDK-style net10.0-windows app, CommunityToolkit.Mvvm + DI, `src/EventMessenger.Core` with config model, JSON `ConfigStore` (DPAPI secrets), `LegacyDatabaseImporter` (also run automatically on first start), `ConfigMapper`, `ConfigService`, hard-coded passphrase removed from the app, `src/` layout. Deferred: Microsoft.Extensions.Logging (static `LogWriter` kept), moving the matching engine into Core (phases 4-6). Bugs fixed on the way are listed in the commit messages |
 | 4 Pipe server + event_cmd rewrite | **done** - new framed UTF-16 protocol with ACK/NAK (`src/EventMessenger.Core/Pipe`: server, client, `LsmEventDispatcher`), `event_cmd` rewritten as plain Win32 C++ (`src/event_cmd`, `tools/build-event-cmd.ps1`, VERSIONINFO, fallback file), in-app event simulator (Help menu) replacing the debug console, `PipeAllowAllUsers` setting, old `PipeServer`/messenger path deleted. Verified end to end with the real app and the real exe. Open for later: connector install/remove UI and signing (phase 7), `FILE_FLAG_FIRST_PIPE_INSTANCE` hardening |
 | 5 Telegram on Telegram.Bot 22.x | **done, live test pending** - `src/EventMessenger.Core/TelegramBots` (gateway = only file that knows the library, claim-code registration engine with real button callbacks, one polling session per bot with back-off/409/401/429 handling, registry), bots owned by the configuration, new dialogs (bot picker, add bot, bot settings with users/claim code/test message). Tested against the real client with a fake Bot API; **not yet against real Telegram** |
-| 6 Other responses (MailKit, KMTronic, RunApp) | open |
+| 6 Other responses (MailKit, KMTronic, RunApp) | **done, live test pending** - one `MessageTemplate` renderer (the old quirks fixed), `ResponseExecutor` (per-response order, responses side by side, time limits), `EmailSender` on MailKit, `KMTronicRelays` on HttpClient (state, awaited timed switch-off, off at exit), `AppLauncher` + approval dialog for RunApp behind an off-by-default setting. Tested with a fake SMTP server, a scripted relay device and a real helper program; verified end to end with the real app and `event_cmd.exe`. Not yet against a real mail server or relay |
 | 7 MSIX + Store | open |
 | 8 Cleanup | open |
 
@@ -27,6 +27,14 @@ Decisions taken during phase 5: the first stranger no longer becomes the adminis
 5. Start a second poller for the same token (e.g. the old program or `curl .../getUpdates`): the status shows the conflict, and it recovers when the other stops.
 6. Revoke the token in @BotFather: the status says the token is not accepted, one tray notification appears, the log has one line (not thousands).
 7. Leave the program running 24 h with Telegram reachable: log growth stays small, no 409 in the log.
+
+Decisions taken during phase 6: starting programs from events is the most dangerous feature, so it is off until the user switches it on, and a program only runs when the user approved exactly that file (SHA-256), with a second question for shells and interpreters; e-mail never encrypts opportunistically ("SSL" on 465 is implicit TLS, elsewhere STARTTLS is required, unticked means plain, like before); responses run away from the event thread and in order per response; the old placeholder renderers were replaced by one that no longer crashes or corrupts (list in `TemplateRenderingTests`); relay contacts that are still on when the program closes are switched off.
+
+**Live checklist for phase 6** (nothing here has been run against real services):
+1. E-mail: a real mailbox on port 587 ("SSL" ticked = STARTTLS) and on 465 (implicit TLS): the mail arrives with umlauts in subject and text, with `Name <address>` as sender and two recipients. A wrong password gives one log line and no crash.
+2. Relay: a real KMTronic device: static on/off, toggle over two events, timed (switches off by itself; close the program during the time: the contact goes off). Check whether the device takes POST (otherwise GET is used after a 405).
+3. RunApp: Options > allow programs; add a RunApp response for a harmless program, approve it in the dialog (command line and hash shown), fire an event: the log shows the exit code. Replace or update the program file: the next event logs "has changed since it was approved". Try a shell (`cmd.exe`): the second warning appears.
+4. Look at the three dialogs on screen (RunApp, relay with the plain-HTTP note, SMTP with the SSL tooltip); the layouts were written without a designer.
 
 The text below is the plan as approved before implementation started; where it says "delete" for things that are already deleted,
 the work is done.

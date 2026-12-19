@@ -21,6 +21,7 @@ namespace EventMessenger.Tests.Simulator
             yield return new object[] { "TelegramBotSettingsDialog.xaml", typeof(TelegramBotSettingsViewModel), new[] { typeof(TelegramUserItem) } };
             yield return new object[] { "ResponseConfigurationDialogTelegramMessageResponse.xaml", typeof(RespConfDlgTelegramBotVM), new[] { typeof(TelegramBotItem) } };
             yield return new object[] { "ResponseConfigurationDialogTelegramBotConfigurationDialog.xaml", typeof(RespConfDlgTelegramBotConnVM), new Type[0] };
+            yield return new object[] { "ResponseConfigurationDialogRunAppResponse.xaml", typeof(ResponseConfigurationDialogRunAppResponseViewModel), new Type[0] };
         }
 
         private static string FindXaml(string file)

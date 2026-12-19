@@ -124,6 +124,8 @@
 			<CheckBox
 				Content="{Binding LocalizationResourceSet,Converter={StaticResource Localization},ConverterParameter='labelResponseEditorConfigDialogEMailResponseSMTUseSSL' }"
 				IsChecked="{Binding SSLEnabled, Mode=TwoWay}"
+				ToolTip="{Binding LocalizationResourceSet,Converter={StaticResource Localization},ConverterParameter='emailSslToolTip' }"
+				ToolTipService.ShowDuration="30000"
 				TabIndex="3"
 				Grid.Column="0"
 				Grid.Row="0"
