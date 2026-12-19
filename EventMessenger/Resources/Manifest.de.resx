@@ -456,9 +456,6 @@ LockNodeStatus:
   <data name="contextMenuItemDeleteSelectedItem" xml:space="preserve">
     <value>Eintrag löschen</value>
   </data>
-  <data name="menuItemAutoLoadDBHeader" xml:space="preserve">
-    <value>Letztes Projekt automatisch beim _Programmstart laden</value>
-  </data>
   <data name="messageBoxLoadDefaultDatabaseMessage" xml:space="preserve">
     <value>Die Standarddatenbank enthält bereits Objekte. Sollen diese jetzt geladen werden?</value>
   </data>
@@ -797,5 +794,28 @@ Bitte haben Sie einen Augenblick Geduld, bis der Administrator Ihr Endgerät reg
   </data>
   <data name="ENUM.GenericPipeEvent" xml:space="preserve">
     <value>Pipe Ereignis (/.//pipe/GenericPipe)</value>
+  </data>
+  <data name="messageBoxConfigImportedCaption" xml:space="preserve">
+    <value>Konfiguration übernommen</value>
+  </data>
+  <data name="messageBoxConfigImportedMessage" xml:space="preserve">
+    <value>Ihre bisherige Konfiguration (database.xml) wurde in das neue Format (config.json) umgewandelt. Die alten Dateien wurden nicht verändert.</value>
+  </data>
+  <data name="messageBoxConfigErrorCaption" xml:space="preserve">
+    <value>Konfiguration konnte nicht gelesen werden</value>
+  </data>
+  <data name="messageBoxConfigErrorMessage" xml:space="preserve">
+    <value>{0}
+
+Das Speichern ist abgeschaltet, damit die Datei nicht überschrieben wird. Reparieren oder entfernen Sie die Datei und starten Sie EventMessenger neu.</value>
+  </data>
+  <data name="messageBoxConfigWarningsCaption" xml:space="preserve">
+    <value>Hinweise zur Konfiguration</value>
+  </data>
+  <data name="fileDialogTitleOpenConfiguration" xml:space="preserve">
+    <value>Konfiguration öffnen (config.json oder database.xml)</value>
+  </data>
+  <data name="fileDialogTitleExportConfiguration" xml:space="preserve">
+    <value>Konfiguration exportieren</value>
   </data>
 </root>

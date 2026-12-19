@@ -1,4 +1,6 @@
-﻿using EventMessenger;
+﻿using System.Collections.Specialized;
+using EventMessenger.Configuration;
+using EventMessenger;
 using EventMessenger.EventObjects;
 using EventMessenger.Model;
 using EventMessenger.Model.ResponseObjects;
@@ -55,12 +57,12 @@ namespace EventMessenger.ViewModel
         private readonly RelayCommand _cmdAddNewResponse;
 		
 		private readonly ResourceLoader resLoader;
-		private SettingsReaderWriter settingsReaderWriter;
+		private readonly ConfigService config;
 		private PipeServer pipeServer;
         private List<TelegramBotService> telegramBotServices;
         private EventAndTaskService eventAndTaskHandlerModel;
 		private EventObjectHandler eventObjectHandler;
-        private DatabaseReaderWriter dbReaderWriter;
+        private bool configLoaded;
 		
 		private bool firstRun = true;
 		private bool runSilent = false;
@@ -87,13 +89,15 @@ namespace EventMessenger.ViewModel
 		/// <summary>
 		/// init main
 		/// </summary>
-		public MainWindowViewModel()
+		public MainWindowViewModel(ConfigService configService)
 		{
+			config = configService;
 			
 			RunMutex(this,null);
 			
 			try{
 				dialogs = new ObservableCollection<IDialogViewModel>();
+				dialogs.CollectionChanged += OnDialogsChanged;
                 telegramBotServices = new List<TelegramBotService>();
 
 				
@@ -105,13 +109,12 @@ namespace EventMessenger.ViewModel
 				return;
 			}
 			
-			settingsReaderWriter = new SettingsReaderWriter();
-			dbReaderWriter = new DatabaseReaderWriter();
 			
 			try{
 				resLoader = new ResourceLoader();
 				pipeServer = new PipeServer();
                 eventAndTaskHandlerModel = new EventAndTaskService();
+                eventAndTaskHandlerModel.Collection.CollectionChanged += (s, e) => eventObjectHandler?.Rules.Replace(eventAndTaskHandlerModel.Collection);
 				eventObjectHandler = new EventObjectHandler(telegramBotServices);
 				
 				tb = (TaskbarIcon) Application.Current.FindResource("TrayNotifyIcon");
@@ -324,39 +327,15 @@ namespace EventMessenger.ViewModel
 			                 });
 		}
 
-        /// <summary>
-        /// 
-        /// </summary>
-        private void DeleteRow()
-		{
-			DataGridSource.Collection.Remove(selectedDataGridItem);
-		}
-		
 		/// <summary>
 		/// Expose Command to Save As Menu Item
 		/// </summary>
 		public ICommand SaveToProjectFileDialogCommand { get { return new RelayCommand(OnNewSaveToProjectFileCommand); } }
-		private void OnNewSaveToProjectFileCommand()
-		{
-			var dlg = new SaveFileDialogViewModel {
-				Title = "Select a file (I won't actually do anything with it)",
-				Filter = "All files (*.xml)|*.xml",
-			};
-			
-			if (dlg.Show(this.Dialogs) && dlg.FileName != null)
-			{
-				dbReaderWriter.WriteDatabase(DataGridSource, dlg.FileName);
-			}
-		}
 		
 		/// <summary>
 		/// Expose Command to Save Menu Item
 		/// </summary>
 		public ICommand SaveToDatabaseCommand { get { return new RelayCommand(OnSaveToDatabaseCommand); } }
-		private void OnSaveToDatabaseCommand()
-		{
-			dbReaderWriter.WriteDatabase(DataGridSource);
-		}
 		
 		/// <summary>
 		/// Expose Command to Exit App Command
@@ -371,40 +350,12 @@ namespace EventMessenger.ViewModel
 		/// Expose Command to switch language command
 		/// </summary>
 		public ICommand SwitchLanguageToGerman { get { return new RelayCommand(SetGermanLanguage); } }
-		private void SetGermanLanguage()
-		{
-			if (settingsReaderWriter.DefaultLanguage != "german") {
-				settingsReaderWriter.DefaultLanguage = "german";
-				this.RestartRequiredDialog();
-			}
-		}
 		
 		/// <summary>
 		/// 
 		/// </summary>
 		public ICommand SwitchLanguageToEnglish { get { return new RelayCommand(SetEnglishLanguage); } }
-		private void SetEnglishLanguage()
-		{
-			if (settingsReaderWriter.DefaultLanguage != "english") {
-				settingsReaderWriter.DefaultLanguage = "english";
-				this.RestartRequiredDialog();
-			}
-		}
 		
-		
-		/// <summary>
-		/// 
-		/// </summary>
-		public ICommand SwitchAutoLoadDB { get { return new RelayCommand(ToggleAutoLoadDB); } }
-		private void ToggleAutoLoadDB()
-		{
-			if (!settingsReaderWriter.AutoLoadDB)
-				settingsReaderWriter.AutoLoadDB = true;
-			else
-				settingsReaderWriter.AutoLoadDB = false;
-			
-			OnPropertyChanged("IsAutoLoadDBActive");
-		}
 		
 
 
@@ -412,24 +363,6 @@ namespace EventMessenger.ViewModel
 		/// 
 		/// </summary>
 		public ICommand NewOpenFileDialogCommand { get { return new RelayCommand(OnNewOpenFileDialog); } }
-		private void OnNewOpenFileDialog()
-		{
-			var dlg = new OpenFileDialogViewModel {
-				Title = "Select a file (I won't actually do anything with it)",
-				Filter = "All files (*.xml)|*.xml",
-				Multiselect = false
-			};
-			
-			if (dlg.Show(this.Dialogs) && dlg.FileName != null)
-			{
-				if(DataGridSource != null && DataGridSource.Collection.Count > 0)
-					DataGridSource.Collection.Clear();
-				
-				dbReaderWriter.ReadDatabase(dlg.FileName);
-				
-				RestoreFromDB();
-			}
-		}
 
 		/// <summary>
 		/// 
@@ -437,6 +370,7 @@ namespace EventMessenger.ViewModel
 		public ICommand CloseApplication { get { return new RelayCommand(OnCloseRequest); } }
 		private void OnCloseRequest()
 		{
+			SaveConfiguration();
 			Environment.Exit(0);
 		}
 		
@@ -499,9 +433,10 @@ namespace EventMessenger.ViewModel
 		/// 
 		/// </summary>
 		public bool IsDebugWindowVisible {
-			get { return settingsReaderWriter != null ? settingsReaderWriter.HasDebugConsole : false; }
+			get { return config.Settings.DebugConsole; }
 			set {
-				settingsReaderWriter.HasDebugConsole = value;
+				config.Settings.DebugConsole = value;
+				config.SaveSettings();
 				RestartRequiredDialog();
 				OnPropertyChanged("IsDebugWindowVisible");
 
@@ -511,21 +446,10 @@ namespace EventMessenger.ViewModel
 		/// <summary>
 		/// 
 		/// </summary>
-		public bool IsAutoLoadDBActive {
-			get { return settingsReaderWriter != null ? settingsReaderWriter.AutoLoadDB : false; }
-			set {
-				settingsReaderWriter.AutoLoadDB = value;
-				OnPropertyChanged("IsAutoLoadDBActive");
-			}
-		}
-		
-		/// <summary>
-		/// 
-		/// </summary>
 		public bool RadioButtonGermanLanguageSelectedState {
-			get { return settingsReaderWriter != null ? (settingsReaderWriter.DefaultLanguage == "german" ? true : false) : false; }
+			get { return config.Settings.Language == "german"; }
 			set {
-				if (settingsReaderWriter.DefaultLanguage == "english")
+				if (config.Settings.Language == "english")
 					value = false;
 				OnPropertyChanged("RadioButtonGermanLanguageSelectedState");
 			}
@@ -535,9 +459,9 @@ namespace EventMessenger.ViewModel
 		/// 
 		/// </summary>
 		public bool RadioButtonEnglishLanguageSelectedState {
-			get { return settingsReaderWriter != null ? (settingsReaderWriter.DefaultLanguage != "german" ? true : false) : true;	}
+			get { return config.Settings.Language != "german";	}
 			set {
-				if (settingsReaderWriter.DefaultLanguage == "german")
+				if (config.Settings.Language == "german")
 					value = false;
 				OnPropertyChanged("RadioButtonEnglishLanguageSelectedState");
 			}
@@ -560,6 +484,159 @@ namespace EventMessenger.ViewModel
 			}
 			
 		}
+
+		/// <summary>
+		/// Export the configuration to a file of the user's choice
+		/// </summary>
+		private void OnNewSaveToProjectFileCommand()
+		{
+			var dlg = new SaveFileDialogViewModel {
+				Title = resLoader.getResource("fileDialogTitleExportConfiguration"),
+				Filter = "EventMessenger configuration (*.json)|*.json",
+			};
+
+			if (dlg.Show(this.Dialogs) && dlg.FileName != null)
+			{
+				try
+				{
+					ReportProblems(config.Export(dlg.FileName, CurrentRules()));
+				}
+				catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+				{
+					LogWriter.CreateLogEntry(string.Format("{0}\n{1}", e.Message, e.InnerException != null ? e.InnerException.Message : ""));
+					ShowMessage("Error", e.Message);
+				}
+			}
+		}
+
+		/// <summary>
+		/// Save now (the configuration is also saved whenever a dialog is closed and when the program ends)
+		/// </summary>
+		private void OnSaveToDatabaseCommand()
+		{
+			SaveConfiguration();
+		}
+
+		private void SetGermanLanguage()
+		{
+			if (config.Settings.Language != "german") {
+				config.Settings.Language = "german";
+				config.SaveSettings();
+				this.RestartRequiredDialog();
+			}
+		}
+
+		private void SetEnglishLanguage()
+		{
+			if (config.Settings.Language != "english") {
+				config.Settings.Language = "english";
+				config.SaveSettings();
+				this.RestartRequiredDialog();
+			}
+		}
+
+		/// <summary>
+		/// Open a config.json or the database.xml of the original EventMessenger
+		/// </summary>
+		private async void OnNewOpenFileDialog()
+		{
+			var dlg = new OpenFileDialogViewModel {
+				Title = resLoader.getResource("fileDialogTitleOpenConfiguration"),
+				Filter = "EventMessenger configuration (*.json;*.xml)|*.json;*.xml",
+				Multiselect = false
+			};
+
+			if (dlg.Show(this.Dialogs) && dlg.FileName != null)
+			{
+				var problems = new List<string>();
+				List<EventObjectModel> models;
+
+				try
+				{
+					models = config.Open(dlg.FileName, problems);
+				}
+				catch (Exception e) when (e is ConfigLoadException || e is System.Xml.XmlException || e is IOException || e is UnauthorizedAccessException)
+				{
+					LogWriter.CreateLogEntry(string.Format("{0}\n{1}", e.Message, e.InnerException != null ? e.InnerException.Message : ""));
+					ShowMessage(resLoader.getResource("messageBoxConfigErrorCaption"), e.Message);
+					return;
+				}
+
+				DataGridSource.Collection.Clear();
+				await RestoreFromDB(models);
+				SaveConfiguration();
+				ReportProblems(problems);
+			}
+		}
+
+		private void DeleteRow()
+		{
+			DataGridSource.Collection.Remove(selectedDataGridItem);
+			SaveConfiguration();
+		}
+
+
+		private IEnumerable<EventObjectModel> CurrentRules()
+		{
+			return DataGridSource.Collection.OfType<EventObjectModel>().ToList();
+		}
+
+		// every closed dialog may have changed a rule or a response: keep config.json current
+		private void OnDialogsChanged(object sender, NotifyCollectionChangedEventArgs e)
+		{
+			if (e.Action == NotifyCollectionChangedAction.Remove)
+				SaveConfiguration();
+		}
+
+		private void SaveConfiguration()
+		{
+			// nothing is saved before the stored configuration has been loaded, and never over a file that could not be read
+			if (!configLoaded || !config.CanSave || DataGridSource == null)
+				return;
+
+			try
+			{
+				ReportProblems(config.Save(CurrentRules()));
+			}
+			catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+			{
+				LogWriter.CreateLogEntry(string.Format("{0}\n{1}", e.Message, e.InnerException != null ? e.InnerException.Message : ""));
+				ShowMessage("Error", e.Message);
+			}
+		}
+
+		private void ShowStartupNotices()
+		{
+			if (config.LoadError != null)
+				ShowMessage(resLoader.getResource("messageBoxConfigErrorCaption"), string.Format(resLoader.getResource("messageBoxConfigErrorMessage"), config.LoadError));
+			else if (config.ImportedFromLegacy)
+				ShowMessage(resLoader.getResource("messageBoxConfigImportedCaption"), resLoader.getResource("messageBoxConfigImportedMessage"));
+
+			ReportProblems(config.Warnings.ToList());
+		}
+
+		private void ReportProblems(IList<string> problems)
+		{
+			if (problems.Count == 0)
+				return;
+
+			foreach (var problem in problems)
+				LogWriter.CreateLogEntry("Configuration: " + problem);
+
+			ShowMessage(resLoader.getResource("messageBoxConfigWarningsCaption"), string.Join("\n", problems.Take(8)) + (problems.Count > 8 ? "\n..." : ""));
+		}
+
+		private void ShowMessage(string caption, string message)
+		{
+			this.Dialogs.Add(new CustomDialogViewModel {
+			                 	Message = message,
+			                 	Caption = caption,
+			                 	OnOk = (sender) => { sender.Close(); },
+			                 	OnCancel = (sender) => { sender.Close(); },
+			                 	OnCloseRequest = (sender) => { sender.Close(); }
+			                 });
+		}
+
 
 		private void RestartRequiredDialog()
 		{
@@ -606,6 +683,7 @@ namespace EventMessenger.ViewModel
 
 			else
 			{
+				SaveConfiguration();
 				pipeServer.StopAllWorkers();
 				Environment.Exit(0);
 			}
@@ -624,101 +702,51 @@ namespace EventMessenger.ViewModel
 				if(runSilent)
 					mw.Hide();
 				
-				if(IsAutoLoadDBActive)
-				{
-					if(!dbReaderWriter.ReadDatabase())
-					{
-						//TODO: decide if asking user before restoring or just restore without bothering
-//						if (new MessageBoxViewModel
-//						    {
-//						    	Caption = resLoader.getResource("messageBoxLoadDefaultDatabaseCaption"),
-//						    	Message = resLoader.getResource("messageBoxLoadDefaultDatabaseMessage"),
-//						    	Buttons = MessageBoxButton.YesNo,
-//						    	Image = MessageBoxImage.Question
-//						    }.Show(this.Dialogs) == MessageBoxResult.Yes)
-//						{
-//							RestoreFromDB();
-//						}
-//
-//						else
-//						{
-//							dbReaderWriter.eventObjects.Clear();
-//						}
-						await RestoreFromDB();
-					}
-
-				}
+				await RestoreFromDB(config.CreateEventModels());
+				configLoaded = true;
+				ShowStartupNotices();
 			}
 
 		}
 		
-		private async Task RestoreFromDB()
+		/// <summary>
+		/// Puts the rules into the grid (which makes them active) and then connects their Telegram bots.
+		/// Connecting a bot can take long or fail (revoked token, no network at boot); that must neither delay the rules nor wait
+		/// for somebody to click a dialog away, so problems go to the log and a tray balloon.
+		/// </summary>
+		private async Task RestoreFromDB(IEnumerable<EventObjectModel> models)
 		{
-            foreach (object o in dbReaderWriter.EventAndTasks.Collection)
-            {
-                if (o is EventObjectModel)
-                {
-                    foreach (ResponseObjectModel rom in (o as EventObjectModel).ResponseCollection)
-                    {
-                        if (rom.ResponseObject is TelegramBotObjectModel)
-                        {
-                            try
-                            {
-                                //does this rom bot token already exist as botService?
-                                if (telegramBotServices.Where(x => x.Token == (rom.ResponseObject as TelegramBotObjectModel).Token).Any())
-                                {
-                                    continue;
-                                }
-                                else
-                                {
-                                    TelegramBotService botService = new TelegramBotService((rom.ResponseObject as TelegramBotObjectModel).Token);
-                                    await botService.CreateBot();
-                                    telegramBotServices.Add(botService);
+			var rules = models.ToList();
 
-                                }
-                            }
-                            catch (Exception e)
-                            {
-                                if (e.InnerException.GetType().ToString() == "System.Net.Http.HttpRequestException")
-                                {
-                                    LogWriter.CreateLogEntry(string.Format("{0}\n{1}", e.Message, e.InnerException != null ? e.InnerException.Message : ""));
+			foreach (EventObjectModel rule in rules)
+			{
+				DataGridSource.Collection.Add(rule);
+				SelectedDataGridItem = rule;
+				SelectedResponse = rule.ResponseCollection.FirstOrDefault();
+			}
 
-                                    this.Dialogs.Add(new CustomDialogViewModel
-                                    {
-                                        Message = e.InnerException.InnerException.Message,
-                                        Caption = "Error",
+			foreach (EventObjectModel rule in rules)
+			{
+				foreach (var bot in rule.ResponseCollection.Select(r => r.ResponseObject).OfType<TelegramBotObjectModel>())
+				{
+					if (telegramBotServices.Any(x => x.Token == bot.Token))
+						continue;
 
-                                        OnOk = (sender2) => {
-                                            sender2.Close();
-                                        },
-
-                                        OnCancel = (sender2) => {
-                                            sender2.Close();
-                                        },
-
-                                        OnCloseRequest = (sender2) => {
-                                            sender2.Close();
-                                        }
-                                    });
-                                }
-                            }
-                        }
-
-                        else if (rom.ResponseObject is EMailResponseObjectModel)
-                        {
-
-                        }
-
-                    }
-
-                    DataGridSource.Collection.Add(o);
-                    SelectedDataGridItem = o;
-                    SelectedResponse = (SelectedDataGridItem as EventObjectModel).ResponseCollection.FirstOrDefault();
-                }
-
-                eventObjectHandler.StaticEvents.Add(o as EventObjectModel);
-            }
-        }
+					try
+					{
+						var botService = new TelegramBotService(bot);
+						await botService.CreateBot();
+						telegramBotServices.Add(botService);
+					}
+					catch (Exception e)
+					{
+						var reason = (e.InnerException?.InnerException ?? e.InnerException ?? e).Message;
+						LogWriter.CreateLogEntry(string.Format("Telegram bot '{0}' could not be started: {1}", bot.BotName, reason));
+						tb?.ShowBalloonTip("Telegram", string.Format("{0}: {1}", bot.BotName, reason), BalloonIcon.Error);
+					}
+				}
+			}
+		}
 		
 		#endregion
 	}

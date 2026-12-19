@@ -131,18 +131,6 @@
 							IsChecked="{Binding RadioButtonEnglishLanguageSelectedState, Mode=TwoWay}"
 							Command="{Binding SwitchLanguageToEnglish}" />
 					</MenuItem>
-					<MenuItem
-						Header="{Binding LocalizationResourceSet,
-						Converter={StaticResource Localization},
-						ConverterParameter='menuItemAutoLoadDBHeader'}"
-						VerticalContentAlignment="Center"
-						VerticalAlignment="Top"
-						RenderTransformOrigin="0.5,0.5"
-						
-						IsChecked="{Binding IsAutoLoadDBActive, Mode=TwoWay}"
-						Command="{Binding SwitchAutoLoadDB}" >
-					
-					</MenuItem>
 					
 				</MenuItem>
 				<MenuItem

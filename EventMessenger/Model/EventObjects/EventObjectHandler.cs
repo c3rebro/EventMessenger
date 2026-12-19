@@ -49,14 +49,10 @@ namespace EventMessenger.EventObjects
 		
 		public string ManifestVersion { get; set; }
 
-		/// <summary>
-		/// offers the user-created 'static' events
-		/// </summary>
-		public ObservableCollection<EventObjectModel> StaticEvents
-		{
-			get { return listOfStaticEvents; }
-			set { listOfStaticEvents = value; }
-		} private ObservableCollection<EventObjectModel> listOfStaticEvents;
+			/// <summary>
+			/// the user-created 'static' events the engine reacts to (kept in sync with the grid by the main view model)
+			/// </summary>
+			public RuleSet Rules { get; } = new RuleSet();
 		
 		#endregion
 
@@ -70,7 +66,6 @@ namespace EventMessenger.EventObjects
 			ManifestVersion = string.Format("{0}.{1}.{2}",Version.Major,Version.Minor,Version.Build);
 			
 			responseQueue = new List<ResponseObjectModel>();
-			listOfStaticEvents = new ObservableCollection<EventObjectModel>();
 			
 			tb = (TaskbarIcon) Application.Current.FindResource("TrayNotifyIcon");
 		}
@@ -83,7 +78,6 @@ namespace EventMessenger.EventObjects
             ManifestVersion = string.Format("{0}.{1}.{2}", Version.Major, Version.Minor, Version.Build);
 
             responseQueue = new List<ResponseObjectModel>();
-            listOfStaticEvents = new ObservableCollection<EventObjectModel>();
 
             tb = (TaskbarIcon)Application.Current.FindResource("TrayNotifyIcon");
 
@@ -426,7 +420,7 @@ namespace EventMessenger.EventObjects
 				using (var resMan = new ResourceLoader())
 				{
 					//perform check for each created 'static' event
-					foreach(EventObjectModel staticEventObject in listOfStaticEvents)
+					foreach(EventObjectModel staticEventObject in Rules.Snapshot())
 					{
 						#region check 'static' <=> 'dynamic' event filter
 						int matchCount = CountMatches(staticEventObject, dynamicEventObject);

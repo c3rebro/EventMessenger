@@ -454,9 +454,6 @@ the Result was:
   <data name="contextMenuItemDeleteSelectedItem" xml:space="preserve">
     <value>Delete Selected Item</value>
   </data>
-  <data name="menuItemAutoLoadDBHeader" xml:space="preserve">
-    <value>_Load default Database automatically</value>
-  </data>
   <data name="messageBoxLoadDefaultDatabaseMessage" xml:space="preserve">
     <value>The Default Database contains Objects. Do you want to load them into the queue now?</value>
   </data>
@@ -795,5 +792,28 @@ A not yet registered user has contacted the EventMessenger application and asks 
   </data>
   <data name="ENUM.GenericPipeEvent" xml:space="preserve">
     <value>Piped Event (/.//pipe/GenericPipe)</value>
+  </data>
+  <data name="messageBoxConfigImportedCaption" xml:space="preserve">
+    <value>Configuration imported</value>
+  </data>
+  <data name="messageBoxConfigImportedMessage" xml:space="preserve">
+    <value>Your existing configuration (database.xml) was converted into the new format (config.json). The old files were left untouched.</value>
+  </data>
+  <data name="messageBoxConfigErrorCaption" xml:space="preserve">
+    <value>Configuration could not be read</value>
+  </data>
+  <data name="messageBoxConfigErrorMessage" xml:space="preserve">
+    <value>{0}
+
+Saving is switched off so that the file is not overwritten. Repair or remove the file and restart EventMessenger.</value>
+  </data>
+  <data name="messageBoxConfigWarningsCaption" xml:space="preserve">
+    <value>Configuration notes</value>
+  </data>
+  <data name="fileDialogTitleOpenConfiguration" xml:space="preserve">
+    <value>Open configuration (config.json or database.xml)</value>
+  </data>
+  <data name="fileDialogTitleExportConfiguration" xml:space="preserve">
+    <value>Export configuration</value>
   </data>
 </root>

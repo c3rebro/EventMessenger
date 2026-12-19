@@ -1,4 +1,6 @@
-﻿using System;
+using Microsoft.Extensions.DependencyInjection;
+using EventMessenger.Service;
+using System;
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Data;
@@ -47,7 +49,6 @@ namespace EventMessenger
 	/// </summary>
 	public sealed class EnumerateExtension : MarkupExtension
 	{
-		private readonly SettingsReaderWriter settings;
 		private readonly CultureInfo cultureInfo;
 		private readonly ResourceManager resManager;
 		
@@ -64,11 +65,9 @@ namespace EventMessenger
 		{
 			this.Type = type;
 			
-			settings = new SettingsReaderWriter();
 			resManager = new ResourceManager("EventMessenger.Resources.Manifest", System.Reflection.Assembly.GetExecutingAssembly());
-			settings.ReadSettings();
 			
-			cultureInfo = (settings.DefaultLanguage == "german") ? new CultureInfo("de") : new CultureInfo("en");
+			cultureInfo = (ResourceLoader.CurrentLanguage == "german") ? new CultureInfo("de") : new CultureInfo("en");
 		}
 
 		/// <summary>
@@ -93,8 +92,13 @@ namespace EventMessenger
 	/// </summary>
 	public sealed class ResourceLoader : IValueConverter, IDisposable
 	{
+		/// <summary>The language chosen in the settings ("german" or "english").</summary>
+		internal static string CurrentLanguage
+		{
+			get { return App.Services.GetRequiredService<ConfigService>().Settings.Language; }
+		}
+
 		
-		private readonly SettingsReaderWriter settings;
 		private readonly CultureInfo cultureInfo;
 		private readonly ResourceManager resManager;
 		
@@ -103,11 +107,9 @@ namespace EventMessenger
 		/// </summary>
 		public ResourceLoader()
 		{
-			settings = new SettingsReaderWriter();
 			resManager = new ResourceManager("EventMessenger.Resources.Manifest", System.Reflection.Assembly.GetExecutingAssembly());
-			settings.ReadSettings();
 			
-			cultureInfo = (settings.DefaultLanguage == "german") ? new CultureInfo("de") : new CultureInfo("en");
+			cultureInfo = (CurrentLanguage == "german") ? new CultureInfo("de") : new CultureInfo("en");
 		}
 		
 		/// <summary>

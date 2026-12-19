@@ -4,6 +4,8 @@
  * Time: 15:33
  * 
  */
+using Microsoft.Extensions.DependencyInjection;
+using EventMessenger.Service;
 using CommunityToolkit.Mvvm.Messaging;
 using EventMessenger.Messages;
 
@@ -22,7 +24,7 @@ namespace EventMessenger
 	public class PipeServer
 	{
 		private bool showDemoConsole;
-		private SettingsReaderWriter settingsReader = new SettingsReaderWriter();
+		private readonly ConfigService config = App.Services.GetRequiredService<ConfigService>();
 		
 		[DllImport("Kernel32")]
 		public static extern void AllocConsole();
@@ -34,7 +36,6 @@ namespace EventMessenger
 		
 		public PipeServer()
 		{
-			settingsReader.ReadSettings();
 			
 			bw.DoWork += new DoWorkEventHandler(ServerStart);
 			bw.RunWorkerCompleted += new RunWorkerCompletedEventHandler(ServerFinished);
@@ -58,7 +59,7 @@ namespace EventMessenger
 		{
 			try{
 				
-				if(settingsReader.HasDebugConsole)
+				if(config.Settings.DebugConsole)
 				{
 					AllocConsole();
 					

@@ -168,11 +168,27 @@ namespace EventMessenger.Service
 
         private void BotOnReceiveError(object sender, ReceiveErrorEventArgs receiveErrorEventArgs)
         {
-            LogWriter.CreateLogEntry(string.Format("error: {0}; {1}",
-                                                   receiveErrorEventArgs.ApiRequestException.Message,
-                                                   receiveErrorEventArgs.ApiRequestException.InnerException));
+            LogWriter.CreateLogEntry(string.Format("Telegram receive error: {0}; {1}",
+                                                   receiveErrorEventArgs.ApiRequestException?.Message,
+                                                   receiveErrorEventArgs.ApiRequestException?.InnerException?.Message));
 
-            (sender as TelegramBotClient).DeleteWebhookAsync(true).Wait();
+            // this used to be DeleteWebhookAsync(true).Wait() right here: it froze the window and, when Telegram rejected the token or
+            // the network was down, the exception it threw ended the whole program
+            var client = sender as TelegramBotClient;
+            if (client != null)
+                _ = DeleteWebhookQuietly(client);
+        }
+
+        private static async Task DeleteWebhookQuietly(TelegramBotClient client)
+        {
+            try
+            {
+                await Task.Run(() => client.DeleteWebhookAsync(true)).ConfigureAwait(false);
+            }
+            catch (Exception e)
+            {
+                LogWriter.CreateLogEntry("Telegram: the webhook could not be reset: " + e.Message);
+            }
         }
 
         private void BotOnChosenInlineResultReceived(object sender, ChosenInlineResultEventArgs chosenInlineResultEventArgs)

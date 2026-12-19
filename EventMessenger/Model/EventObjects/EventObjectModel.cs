@@ -310,6 +310,10 @@ namespace EventMessenger.EventObjects
 		/// <returns>true if 'this' and obj are the same. false otherwise</returns>
 		public override bool Equals(Object obj)
 		{
+			// the same instance is always equal to itself; without this a generic pipe rule could not be found (and deleted) in the grid
+			if (ReferenceEquals(this, obj))
+				return true;
+
 			if (obj == null || !(obj is EventObjectModel))
 				return false;
 			
