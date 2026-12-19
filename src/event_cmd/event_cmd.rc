@@ -1,0 +1,35 @@
+#include <winres.h>
+
+// The file version is what the EventMessenger application compares to decide whether the copy in LSM's config folder is outdated.
+// Raise it whenever event_cmd.cpp changes in a way that matters to an installed copy.
+#define EVENT_CMD_VERSION_NUMBER 1,0,0,0
+#define EVENT_CMD_VERSION_TEXT   "1.0.0.0"
+
+1 24 "event_cmd.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION EVENT_CMD_VERSION_NUMBER
+ PRODUCTVERSION EVENT_CMD_VERSION_NUMBER
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+ FILEFLAGS 0
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "FileDescription", "EventMessenger connector for SimonsVoss LSM"
+            VALUE "FileVersion", EVENT_CMD_VERSION_TEXT
+            VALUE "InternalName", "event_cmd"
+            VALUE "OriginalFilename", "event_cmd.exe"
+            VALUE "ProductName", "EventMessenger"
+            VALUE "ProductVersion", EVENT_CMD_VERSION_TEXT
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200
+    END
+END
