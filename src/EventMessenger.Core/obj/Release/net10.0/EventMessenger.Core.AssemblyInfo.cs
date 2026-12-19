@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EventMessenger.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3d202d7c11645cdbee4979256936f8905d2a4122")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+adc1a4db5d8f8a16294a339fd4c83e126cac11d7")]
 [assembly: System.Reflection.AssemblyProductAttribute("EventMessenger.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EventMessenger.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

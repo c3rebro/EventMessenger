@@ -12,7 +12,7 @@ The app has run on the owner's own server for years. It predates AI tooling and 
 
 Characterization tests for the legacy logic exist in `tests/` (see Build); there is no linter and no `.editorconfig`. Code is Windows-only. UI strings and many comments are German/English mixed.
 
-**Roadmap and status:** `REFACTOR_PLAN.md` (phases 0-2 are done: snapshot + MSIX spike, characterization tests, dead-code purge; phase 3 is half done: the app is SDK-style on net10 with CommunityToolkit.Mvvm/DI, still persisting with the legacy XmlSerializer files).
+**Roadmap and status:** `REFACTOR_PLAN.md` (phases 0-3 are done: snapshot + MSIX spike, characterization tests, dead-code purge, net10 port with Core library and JSON configuration; next is phase 4, the pipe server and `event_cmd` rewrite).
 
 ## Build
 
@@ -20,17 +20,17 @@ SDK-style projects on `net10.0-windows10.0.19041.0` (WPF); .NET SDK 10 is instal
 
 ```powershell
 # app and tests (default globbing: new .cs/.xaml files are picked up automatically)
-dotnet build EventMessenger -c Release
+dotnet build src\EventMessenger.App -c Release
 
 # connector (not verified here)
 MSBuild.exe event_cmd\event_cmd.vcxproj -p:Configuration=Release -p:Platform=Win32   # needs VS C++ workload, v143 toolset, static MFC
 ```
 
-- `EventMessenger.sln` (root) contains the app and `event_cmd`; the test project is built directly by path.
+- `EventMessenger.sln` (root) lists Core, the app, the tests and `event_cmd`. Build the .NET projects by path (`dotnet` cannot build the C++ project that is also in the solution).
 - NuGet: plain PackageReference (global package cache); there is no `packages` folder any more.
-- The only vendored code left is `EventMessenger\3rdParty\MVVMDialogs` and `3rdParty\Presenters` (the dialog framework behind the `{x:Type vm:...}` resources in `App.xaml`).
+- The only vendored code left is `src\EventMessenger.App\3rdParty\MVVMDialogs` and `3rdParty\Presenters` (the dialog framework behind the `{x:Type vm:...}` resources in `App.xaml`).
 
-**Tests** (`tests/EventMessenger.Tests`, xUnit on net10, 84 tests): they pin down the *legacy* behaviour that the refactor must reproduce or change deliberately. Tests named `Quirk_*` document behaviour that is probably unintended. Run:
+**Tests** (`tests/EventMessenger.Tests`, xUnit on net10, 145 tests): they pin down the *legacy* behaviour that the refactor must reproduce or change deliberately. Tests named `Quirk_*` document behaviour that is probably unintended. Run:
 
 ```powershell
 dotnet test tests\EventMessenger.Tests -c Release   # add --filter "FullyQualifiedName~Scheduler" to select
@@ -43,6 +43,8 @@ To exercise the pipeline without LSM, enable the debug console (`hasDebugConsole
 Command-line switches of the app: `runSilent` (start minimised to tray, used by the autostart entry), `IAmNotified_DoUpdate` (second launch by the updater flow). A named mutex (`"App"`) enforces a single instance.
 
 ## Architecture
+
+Layout: `src/EventMessenger.Core` (net10.0, no UI: configuration model, JSON store, legacy import), `src/EventMessenger.App` (WPF), `tests/EventMessenger.Tests`, `event_cmd` (C++). Paths below are relative to `src/EventMessenger.App/` unless they start with `src/` or `event_cmd/`.
 
 Three executables cooperate. The data path is:
 
@@ -63,17 +65,19 @@ LSM  --launches-->  event_cmd.exe  --named pipe "EA2pipe"-->  EventMessenger.exe
 
 ### UI layer
 
-WPF + CommunityToolkit.Mvvm; `App.Services` (Microsoft.Extensions.DependencyInjection) creates the main view model and `ViewModelLocator.Main` exposes it to XAML (only `MainWindowViewModel` is registered). `MainWindowViewModel` is the god-object: it creates the mutex, `SettingsReaderWriter`, `DatabaseReaderWriter`, `PipeServer`, `EventObjectHandler` and the tray icon (Hardcodet `TaskbarIcon`, resource key `TrayNotifyIcon` in `App.xaml`, which handlers also look up directly).
+WPF + CommunityToolkit.Mvvm; `App.Services` (Microsoft.Extensions.DependencyInjection) creates the main view model and `ViewModelLocator.Main` exposes it to XAML (only `MainWindowViewModel` is registered). `MainWindowViewModel` is the god-object: it gets the `ConfigService` injected and creates the mutex, `PipeServer`, `EventObjectHandler` and the tray icon (Hardcodet `TaskbarIcon`, resource key `TrayNotifyIcon` in `App.xaml`, which handlers also look up directly).
 
-Dialogs use the vendored MVVMDialogs pattern: each dialog ViewModel type is mapped to its View by a resource keyed `{x:Type vm:...}` in `App.xaml`. **A new dialog needs an `App.xaml` entry** in addition to the csproj entries. Event/response/task editors each have a `*Dialog.xaml` plus a `*DialogDataGrid.xaml` (the grid is a separate UserControl).
+Dialogs use the vendored MVVMDialogs pattern: each dialog ViewModel type is mapped to its View by a resource keyed `{x:Type vm:...}` in `App.xaml`. **A new dialog needs an `App.xaml` entry**. Event/response editors each have a `*Dialog.xaml` plus a `*DialogDataGrid.xaml` (the grid is a separate UserControl).
 
-All UI text comes from `Resources/Manifest.de.resx` and `Manifest.en.resx` via `ResourceLoader.getResource(key)`. Language is chosen from `settings.xml`, and a key must exist in both files. A few strings are still hard-coded (e.g. the German "Neue Aufgabe..." menu item).
+All UI text comes from `Resources/Manifest.de.resx` and `Manifest.en.resx` via `ResourceLoader.getResource(key)`. The language is `ConfigService.Settings.Language`, and a key must exist in both files (`EmbeddedResourceTests` checks parity). A few strings (file dialog filters, some error captions) are still hard-coded English.
 
 ### Persistence (all under `%LOCALAPPDATA%\EventMessenger\`)
 
-- `database.xml`: the whole user configuration, serialised with `XmlSerializer` from `Model/EventAndTaskHandler.cs` (`EventAndTaskService`, which holds `ObservableCollection<object>` with `[XmlInclude]` for the event type). Renaming a type, namespace or public property changes the XML schema. That is acceptable (no customers), but the owner's own server database would then need recreating. `ManifestVersion` is compared by concatenating major+minor+build into an int, so a newer DB refuses to load in an older build.
-- `settings.xml`, `log\log.txt`.
-- Mail passwords are stored AES+HMAC encrypted (`DataAccessLayer/Security.cs`) with a **hard-coded passphrase** in `EMailResponseObjectModel`. Telegram tokens are plaintext in the XML.
+- **`config.json`** (types in `src/EventMessenger.Core/Configuration`): the whole configuration - settings, Telegram bots with their registered users, event rules with their responses - as plain `AppConfig` objects with a schema version. `ConfigStore` writes it atomically (temp file + replace, the previous version stays as `config.json.bak`). Bot tokens and passwords are `Secret`s, stored as DPAPI-protected `enc:v1:...` values bound to the Windows account. A secret that cannot be decrypted becomes a warning and an empty value; a damaged or newer file switches saving off (`ConfigService.LoadError`) and is never overwritten.
+- The editing models the dialogs bind to (`EventObjectModel` and friends in `Model/`) are **not** the file format: `Model/ConfigMapper.cs` converts in both directions (a wildcard is `null` in the config and the literal `"$dont care"` in the editing models). All responses of one bot share one user list instance.
+- `Service/ConfigService.cs` owns loading and saving. The configuration is saved whenever a dialog closes, after deleting a rule and when the program ends. "Open" reads a `config.json` or a legacy `database.xml`; "Save As" exports a `.json`. On the first start without `config.json`, an existing `database.xml`/`settings.xml` of the original program is imported automatically (`src/EventMessenger.Core/Legacy/LegacyDatabaseImporter.cs`: XML read with LINQ to XML, old SMTP passwords decrypted with a port of the original AES/HMAC scheme); the old files are left untouched.
+- The engine reacts to `EventObjectHandler.Rules` (a thread-safe `RuleSet`) that follows the grid, so rule changes are live at once and processing works on a snapshot.
+- `log\log.txt` (`LogWriter`: complete time-stamped lines, rotated at 1 MB to `log.1.txt`).
 
 ### Updates, autostart, installer: removed
 
@@ -89,6 +93,9 @@ The self-updater, `arc.exe` and the MSI are already gone. What is left to design
 
 ## Known hazards (as of this review)
 
-- Namespaces are inconsistent (`RFiDGear.Model` for `EventAndTaskService` was copied from another project; `EventMessenger.EventObjects`, root `EventMessenger` for DAL classes).
-- Error handling: pipe errors call `Environment.Exit(0)`; `SettingsReaderWriter` re-reads `settings.xml` on every property getter; `LogWriter` swallows all exceptions; `EventObjectHandler` builds events with large inline string-slicing expressions on the `/`-separated `lockName`/`transName` fields (`"Name / SerialNumber"`).
-- `EventComparer` keeps shared mutable state (`dynamicEventObject`, `responseQueue`, `msgFromPipe`) while being invoked from `Task.Run` per message, so concurrent events can race.
+- **Telegram is the old design** (Telegram.Bot 16 event polling, removed in v17; rewrite planned in phase 5): a rejected token is retried without back-off (thousands of log lines per minute), each event may start another `getUpdates` loop for the same token, the admin approval buttons carry no callback data (approving a user cannot work), and `.Single()`/`async void` appear throughout `TelegramBotService`. The unhandled-exception handler in `App.xaml.cs` only keeps these from ending the program.
+- `EventObjectModel.Equals` is overloaded as the *matching* function (bidirectional case-insensitive substring match), not as identity (only `ReferenceEquals` is special-cased); the tests named `Quirk_*` document the surprises.
+- Pipe errors call `Environment.Exit(0)`; `PipeServer` is single-instance and decodes bytes as Latin-1 (phase 4 rewrites it together with `event_cmd`).
+- Namespaces are inconsistent (`RFiDGear.Model` for `EventAndTaskService` was copied from another project). The editing models still carry XmlSerializer attributes; only the tests need them (they write legacy XML with the original classes).
+- `EventObjectHandler.EventComparer` keeps shared mutable state (`dynamicEventObject`, `responseQueue`, `msgFromPipe`) while being invoked from `Task.Run` per message, so concurrent events can race.
+- Logging is still the static `LogWriter`; `Microsoft.Extensions.Logging` is planned together with the engine move into Core.

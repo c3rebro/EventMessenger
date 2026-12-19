@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -26,7 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\src\EventMessenger.Core\EventMessenger.Core.csproj" />
+    <ProjectReference Include="..\EventMessenger.Core\EventMessenger.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
