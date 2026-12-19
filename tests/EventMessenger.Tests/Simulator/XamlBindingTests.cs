@@ -22,6 +22,8 @@ namespace EventMessenger.Tests.Simulator
             yield return new object[] { "ResponseConfigurationDialogTelegramMessageResponse.xaml", typeof(RespConfDlgTelegramBotVM), new[] { typeof(TelegramBotItem) } };
             yield return new object[] { "ResponseConfigurationDialogTelegramBotConfigurationDialog.xaml", typeof(RespConfDlgTelegramBotConnVM), new Type[0] };
             yield return new object[] { "ResponseConfigurationDialogRunAppResponse.xaml", typeof(ResponseConfigurationDialogRunAppResponseViewModel), new Type[0] };
+            yield return new object[] { "ConnectorDialog.xaml", typeof(ConnectorDialogViewModel), new Type[0] };
+            yield return new object[] { "MainWindow.xaml", typeof(MainWindowViewModel), new Type[0] };
         }
 
         private static string FindXaml(string file)
@@ -49,8 +51,8 @@ namespace EventMessenger.Tests.Simulator
             var xaml = File.ReadAllText(FindXaml(file));
             var known = Properties(new[] { viewModel }.Concat(itemTypes).ToArray());
 
-            // {Binding Name ...} and {Binding Path=Name ...}; a binding relative to the control itself (RelativeSource ...) has no view model path
-            var bound = Regex.Matches(xaml, @"\{Binding\s+(?:Path=)?(?<path>[A-Za-z_][A-Za-z0-9_.]*)")
+            // {Binding Name ...} and {Binding Path=Name ...}; a binding that starts with another property (Source=..., RelativeSource=...) has no view model path
+            var bound = Regex.Matches(xaml, @"\{Binding\s+(?:Path=)?(?<path>[A-Za-z_][A-Za-z0-9_.]*)(?![A-Za-z0-9_.]|\s*=)")
                              .Cast<Match>().Select(m => m.Groups["path"].Value).Where(p => p != "RelativeSource").Select(p => p.Split('.')[0]);
             var displayed = Regex.Matches(xaml, @"DisplayMemberPath=""(?<path>[^""]+)""").Cast<Match>().Select(m => m.Groups["path"].Value);
 

@@ -151,6 +151,21 @@
 						IsCheckable="True"
 						IsChecked="{Binding AllowRunApp, Mode=TwoWay}">
 					</MenuItem>
+						<MenuItem
+							Header="{Binding LocalizationResourceSet,
+							Converter={StaticResource Localization},
+							ConverterParameter='menuItemStartWithWindows'}"
+							ToolTip="{Binding StartWithWindowsToolTip}"
+							IsCheckable="True"
+							IsEnabled="{Binding StartWithWindowsAvailable}"
+							IsChecked="{Binding StartWithWindows, Mode=TwoWay}">
+						</MenuItem>
+						<MenuItem
+							Header="{Binding LocalizationResourceSet,
+							Converter={StaticResource Localization},
+							ConverterParameter='menuItemConnector'}"
+							Command="{Binding ShowConnectorDialogCommand}">
+						</MenuItem>
 					
 				</MenuItem>
 				<MenuItem
@@ -166,6 +181,12 @@
 						ConverterParameter='menuItemSendTestEvent'}"
 						Command="{Binding ShowEventSimulatorCommand}">
 					</MenuItem>
+						<MenuItem
+							Header="{Binding LocalizationResourceSet,
+							Converter={StaticResource Localization},
+							ConverterParameter='menuItemOpenDataFolder'}"
+							Command="{Binding OpenDataFolderCommand}">
+						</MenuItem>
 				</MenuItem>
 			</Menu>
 		</DockPanel>

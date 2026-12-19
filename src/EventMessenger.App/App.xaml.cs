@@ -1,5 +1,6 @@
 using EventMessenger.Service;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using EventMessenger.ViewModel;
@@ -27,8 +28,44 @@ namespace EventMessenger
 				args.SetObserved();
 			};
 
+			// one program per Windows session: a second start asks the first one to show its window and ends
+			singleInstance = new SingleInstance();
+
+			if (!singleInstance.IsFirst)
+			{
+				singleInstance.SignalFirstInstance();
+				singleInstance.Dispose();
+				singleInstance = null;
+				Shutdown();
+				return;
+			}
+
+			// started by the startup task at logon: straight to the tray, no window
+			var toTray = StartupService.StartedByStartupTask() || e.Args.Contains("--minimized");
+
 			base.OnStartup(e);
+
+			// the window creates its view model (the data context is the locator's Main), so the window comes first
+			var window = new MainWindow();
+			MainWindow = window;
+			var viewModel = Services.GetRequiredService<MainWindowViewModel>();
+
+			if (!toTray)
+				window.Show();
+
+			viewModel.Start(toTray);
+
+			singleInstance.ShowRequested += () => Dispatcher.BeginInvoke(new Action(viewModel.ShowMainWindow));
+			singleInstance.StartListening();
 		}
+
+		protected override void OnExit(ExitEventArgs e)
+		{
+			singleInstance?.Dispose();
+			base.OnExit(e);
+		}
+
+		private SingleInstance singleInstance;
 
 		/// <summary>
 		/// The application's service provider. Created on first access (before the first window binds to it).
@@ -43,6 +80,8 @@ namespace EventMessenger
 			services.AddSingleton<MainWindowViewModel>();
 			services.AddSingleton<TelegramService>();
 			services.AddSingleton<ResponseService>();
+			services.AddSingleton<ConnectorService>(sp => new ConnectorService(sp.GetRequiredService<ConfigService>()));
+			services.AddSingleton<StartupService>(_ => new StartupService());
 
 			return services.BuildServiceProvider();
 		}

@@ -6,7 +6,6 @@
              xmlns:view="clr-namespace:EventMessenger.View"
              xmlns:pre="clr-namespace:EventMessenger.Presenters"
              xmlns:ti="http://www.hardcodet.net/taskbar"
-             StartupUri="View\MainWindow.xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              d1p1:Ignorable="d"
              xmlns:d1p1="http://schemas.openxmlformats.org/markup-compatibility/2006">
@@ -16,6 +15,7 @@
 
 			<view:CustomDialogBox x:Key="{x:Type vm:CustomDialogViewModel}" x:Shared="False" />
 			<view:EventSimulatorDialog x:Key="{x:Type vm:EventSimulatorViewModel}" x:Shared="False" />
+				<view:ConnectorDialog x:Key="{x:Type vm:ConnectorDialogViewModel}" x:Shared="False" />
 			<view:ScheduleConfigurationDialog x:Key="{x:Type vm:ScheduleConfigurationDialogViewModel}" x:Shared="False" />
 			<view:EventEditorDialog x:Key="{x:Type vm:EventEditorDialogViewModel}" x:Shared="False" />
 			<view:ResponseEditorDialog x:Key="{x:Type vm:ResponseEditorDialogViewModel}" x:Shared="False" />

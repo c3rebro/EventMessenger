@@ -34,4 +34,14 @@
     <InternalsVisibleTo Include="EventMessenger.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The connector (src\event_cmd, built by tools\build-event-cmd.ps1) travels with the program: ConnectorInstaller copies it into LSM's folder on request. -->
+    <Content Include="..\event_cmd\bin\Win32\Release\event_cmd.exe" Link="Connector\event_cmd.exe" CopyToOutputDirectory="PreserveNewest"
+             Condition="Exists('..\event_cmd\bin\Win32\Release\event_cmd.exe')" />
+  </ItemGroup>
+
+  <Target Name="WarnConnectorMissing" BeforeTargets="Build" Condition="!Exists('..\event_cmd\bin\Win32\Release\event_cmd.exe')">
+    <Warning Text="The connector is not built (run tools\build-event-cmd.ps1): this build cannot install event_cmd.exe into LSM's folder." />
+  </Target>
+
 </Project>

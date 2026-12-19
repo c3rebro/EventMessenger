@@ -1146,4 +1146,148 @@ Only exactly this file is started. Approve?</value>
   <data name="emailSslToolTip" xml:space="preserve">
     <value>Port 465: encrypted from the first byte (SSL/TLS). Any other port: STARTTLS is required, otherwise nothing is sent. Off: not encrypted.</value>
   </data>
+  <data name="menuItemStartWithWindows" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="menuItemStartWithWindowsToolTip" xml:space="preserve">
+    <value>Starts EventMessenger minimized in the notification area when you sign in to Windows.</value>
+  </data>
+  <data name="menuItemConnector" xml:space="preserve">
+    <value>Connector (event__cmd.exe)...</value>
+  </data>
+  <data name="menuItemOpenDataFolder" xml:space="preserve">
+    <value>Open data folder</value>
+  </data>
+  <data name="messageBoxStartupCaption" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="startupToolTipNotPackaged" xml:space="preserve">
+    <value>Only available in the installed version (Microsoft Store).</value>
+  </data>
+  <data name="startupToolTipDisabled" xml:space="preserve">
+    <value>Windows did not switch it on. Check Settings &gt; Apps &gt; Startup.</value>
+  </data>
+  <data name="startupToolTipDisabledByUser" xml:space="preserve">
+    <value>Windows has this switched off for EventMessenger. Turn it on in Settings &gt; Apps &gt; Startup.</value>
+  </data>
+  <data name="startupToolTipDisabledByPolicy" xml:space="preserve">
+    <value>Switched off by your organization.</value>
+  </data>
+  <data name="startupToolTipEnabledByPolicy" xml:space="preserve">
+    <value>Switched on by your organization.</value>
+  </data>
+  <data name="startupToolTipEnabled" xml:space="preserve">
+    <value>Starts EventMessenger minimized in the notification area when you sign in to Windows.</value>
+  </data>
+  <data name="startupToolTipUnknown" xml:space="preserve">
+    <value>Windows did not report the state of the startup task.</value>
+  </data>
+  <data name="connectorHintCaption" xml:space="preserve">
+    <value>Connector</value>
+  </data>
+  <data name="connectorHintMessage" xml:space="preserve">
+    <value>LSM reports its events through a small program, event_cmd.exe, which has to be in LSM's folder:
+{0}
+
+Open the connector settings to install it now? (You can do this later under Options &gt; Connector.)</value>
+  </data>
+  <data name="connectorUpdateFailedCaption" xml:space="preserve">
+    <value>Connector not updated</value>
+  </data>
+  <data name="connectorUpdateFailedMessage" xml:space="preserve">
+    <value>The connector in LSM's folder ({0}) could not be updated. Open Options &gt; Connector for details.</value>
+  </data>
+  <data name="connectorCaption" xml:space="preserve">
+    <value>Connector for LSM</value>
+  </data>
+  <data name="connectorIntro" xml:space="preserve">
+    <value>LSM reports events by starting a small program, event_cmd.exe, from its configuration folder. EventMessenger brings that program with it and can copy it there for you. Nothing in LSM's folder is changed until you press Install. The Windows account that runs EventMessenger needs write access to the folder; otherwise use "Copy to..." and let an administrator put the file there.</value>
+  </data>
+  <data name="connectorFolderLabel" xml:space="preserve">
+    <value>LSM folder</value>
+  </data>
+  <data name="connectorStateSourceMissing" xml:space="preserve">
+    <value>This copy of EventMessenger does not contain the connector (event_cmd.exe).</value>
+  </data>
+  <data name="connectorStateFolderMissing" xml:space="preserve">
+    <value>LSM's folder does not exist on this computer: LSM is not installed here, or it uses another folder. You can still copy the connector to another folder.</value>
+  </data>
+  <data name="connectorStateNotInstalled" xml:space="preserve">
+    <value>The connector is not installed.</value>
+  </data>
+  <data name="connectorStateForeign" xml:space="preserve">
+    <value>Another event_cmd.exe is in the folder (probably from a previous version of EventMessenger). Installing keeps it as event_cmd.exe.original; removing the connector puts it back.</value>
+  </data>
+  <data name="connectorStateOutdated" xml:space="preserve">
+    <value>An older version of the connector is installed. Press Update to replace it.</value>
+  </data>
+  <data name="connectorStateCurrent" xml:space="preserve">
+    <value>The connector is installed and up to date.</value>
+  </data>
+  <data name="connectorStateNewer" xml:space="preserve">
+    <value>A newer connector than the one in this program is installed. It is left as it is.</value>
+  </data>
+  <data name="connectorDetailInstalled" xml:space="preserve">
+    <value>Installed version: {0}</value>
+  </data>
+  <data name="connectorDetailPackaged" xml:space="preserve">
+    <value>Version in this program: {0}</value>
+  </data>
+  <data name="connectorDetailUndelivered" xml:space="preserve">
+    <value>The last event the connector could not hand over (EventMessenger was not running) is from {0:g}; see event_cmd_exe.txt in the folder.</value>
+  </data>
+  <data name="connectorInstall" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="connectorUpdate" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="connectorRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="connectorExport" xml:space="preserve">
+    <value>Copy to...</value>
+  </data>
+  <data name="connectorOpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="connectorRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="connectorClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="connectorExportTitle" xml:space="preserve">
+    <value>Copy the connector to this folder</value>
+  </data>
+  <data name="connectorResultInstalled" xml:space="preserve">
+    <value>The connector was installed. LSM starts it for the next event.</value>
+  </data>
+  <data name="connectorResultRemoved" xml:space="preserve">
+    <value>The connector was removed.</value>
+  </data>
+  <data name="connectorResultRestored" xml:space="preserve">
+    <value>The connector was removed and the event_cmd.exe that was there before is back.</value>
+  </data>
+  <data name="connectorResultLeftAlone" xml:space="preserve">
+    <value>The event_cmd.exe in the folder does not belong to EventMessenger and was left alone.</value>
+  </data>
+  <data name="connectorResultExported" xml:space="preserve">
+    <value>Copied to {0}</value>
+  </data>
+  <data name="connectorFailureSourceMissing" xml:space="preserve">
+    <value>This copy of EventMessenger does not contain the connector.</value>
+  </data>
+  <data name="connectorFailureFolderMissing" xml:space="preserve">
+    <value>LSM's folder does not exist: {0}</value>
+  </data>
+  <data name="connectorFailureAccessDenied" xml:space="preserve">
+    <value>This Windows account may not write to LSM's folder ({0}). Use "Copy to..." and ask an administrator to place event_cmd.exe there.</value>
+  </data>
+  <data name="connectorFailureInUse" xml:space="preserve">
+    <value>event_cmd.exe is in use by another program and could not be replaced. Try again in a moment. ({1})</value>
+  </data>
+  <data name="connectorFailureOther" xml:space="preserve">
+    <value>The connector could not be changed: {1}</value>
+  </data>
 </root>

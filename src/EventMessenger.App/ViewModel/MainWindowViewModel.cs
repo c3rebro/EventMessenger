@@ -69,11 +69,14 @@ namespace EventMessenger.ViewModel
         private bool configLoaded;
 		
 		private bool firstRun = true;
-		private bool runSilent = false;
 		private TaskbarIcon tb;
 		private MainWindow mw;
 		
-		private Mutex mutex;
+			private readonly ConnectorService connector;
+			private readonly StartupService startup;
+			private StartupState startupState = StartupState.NotPackaged;
+			private ConnectorDialogViewModel connectorDialog;
+			private bool noticesPending;
 		
 		
 		#endregion
@@ -93,20 +96,20 @@ namespace EventMessenger.ViewModel
 		/// <summary>
 		/// init main
 		/// </summary>
-		public MainWindowViewModel(ConfigService configService, TelegramService telegramService, ResponseService responseService)
+		public MainWindowViewModel(ConfigService configService, TelegramService telegramService, ResponseService responseService, ConnectorService connectorService, StartupService startupService)
 		{
 			config = configService;
 			telegram = telegramService;
 			responses = responseService;
+				connector = connectorService;
+				startup = startupService;
 			
-			RunMutex(this,null);
 			
 			try{
-				dialogs = new ObservableCollection<IDialogViewModel>();
-				dialogs.CollectionChanged += OnDialogsChanged;
+				dialogs = new DialogCollection();
+				((DialogCollection) dialogs).DialogRemoved += SaveConfiguration;       // not CollectionChanged: see DialogCollection
 
 				
-				runSilent = Environment.GetCommandLineArgs().Contains<string>("runSilent");
 			}
 			
 			catch(Exception e){
@@ -173,7 +176,6 @@ namespace EventMessenger.ViewModel
 			                        });
 
 			Application.Current.MainWindow.Closing += new CancelEventHandler(CloseThreads);
-			Application.Current.MainWindow.Activated += new EventHandler(LoadCompleted);
 			tb.TrayLeftMouseDown += new RoutedEventHandler(RestoreMainWindow);
 			tb.MouseDown += new MouseButtonEventHandler(RestoreMainWindow);
 
@@ -385,7 +387,7 @@ namespace EventMessenger.ViewModel
 		private void OnCloseRequest()
 		{
 			SaveConfiguration();
-			Environment.Exit(0);
+			ShutDown();
 		}
 		
 		#endregion
@@ -481,6 +483,36 @@ namespace EventMessenger.ViewModel
 		public ICommand ShowEventSimulatorCommand {
 			get { return showEventSimulatorCommand ?? (showEventSimulatorCommand = new RelayCommand(ShowEventSimulator)); }
 		}
+		/// <summary>Opens the dialog for the connector (event_cmd.exe) in LSM's folder.</summary>
+		public ICommand ShowConnectorDialogCommand {
+			get { return showConnectorDialogCommand ?? (showConnectorDialogCommand = new RelayCommand(ShowConnectorDialog)); }
+		}
+		private RelayCommand showConnectorDialogCommand;
+
+		/// <summary>Shows the folder with config.json and the log in Explorer.</summary>
+		public ICommand OpenDataFolderCommand {
+			get { return openDataFolderCommand ?? (openDataFolderCommand = new RelayCommand(OpenDataFolder)); }
+		}
+		private RelayCommand openDataFolderCommand;
+
+		/// <summary>Whether the program starts with Windows (the startup task of the package; the user may also switch it in Windows Settings).</summary>
+		public bool StartWithWindows {
+			get { return StartupService.IsOn(startupState); }
+			set { _ = ApplyStartWithWindowsAsync(value); }
+		}
+
+		/// <summary>False when it cannot be switched here: not the installed version, or Windows (the user, the organization) decided.</summary>
+		public bool StartWithWindowsAvailable {
+			get { return StartupService.CanChange(startupState); }
+		}
+
+		public string StartWithWindowsToolTip {
+			get {
+				return resLoader.getResource(startupState == StartupState.Enabled || startupState == StartupState.Disabled
+											? "menuItemStartWithWindowsToolTip"
+											: "startupToolTip" + startupState);
+			}
+		}
 		
 		/// <summary>
 		/// 
@@ -511,19 +543,6 @@ namespace EventMessenger.ViewModel
 		
 		#region Extensions
 		
-		//Only one instance is allowed due to the pipeserver listening for event_cmd.exe
-		private void RunMutex(object sender, StartupEventArgs e)
-		{
-			bool aIsNewInstance = false;
-			mutex = new Mutex(true, "App", out aIsNewInstance);
-			
-			if(!aIsNewInstance)
-			{
-				Environment.Exit(0);
-			}
-			
-		}
-
 		/// <summary>
 		/// Export the configuration to a file of the user's choice
 		/// </summary>
@@ -620,13 +639,6 @@ namespace EventMessenger.ViewModel
 			return DataGridSource.Collection.OfType<EventObjectModel>().ToList();
 		}
 
-		// every closed dialog may have changed a rule or a response: keep config.json current
-		private void OnDialogsChanged(object sender, NotifyCollectionChangedEventArgs e)
-		{
-			if (e.Action == NotifyCollectionChangedAction.Remove)
-				SaveConfiguration();
-		}
-
 		private void SaveConfiguration()
 		{
 			// nothing is saved before the stored configuration has been loaded, and never over a file that could not be read
@@ -677,6 +689,59 @@ namespace EventMessenger.ViewModel
 		}
 
 
+		private void ShowConnectorDialog()
+		{
+			if (connectorDialog != null)
+				return;
+
+			connectorDialog = new ConnectorDialogViewModel(connector, resLoader.getResource, ChooseFolder, OpenInExplorer);
+			connectorDialog.DialogClosing += (s, e) => connectorDialog = null;
+			Dialogs.Add(connectorDialog);
+		}
+
+		private string ChooseFolder()
+		{
+			var dialog = new Microsoft.Win32.OpenFolderDialog { Title = resLoader.getResource("connectorExportTitle") };
+			return dialog.ShowDialog() == true ? dialog.FolderName : null;
+		}
+
+		private static void OpenInExplorer(string folder)
+		{
+			Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true });
+		}
+
+		private void OpenDataFolder()
+		{
+			try
+			{
+				Directory.CreateDirectory(AppEnvironment.DataFolder);
+				OpenInExplorer(AppEnvironment.DataFolderOnDisk);
+			}
+			catch (Exception e)
+			{
+				LogWriter.CreateLogEntry("Data folder: " + e.Message);
+				ShowMessage("Error", e.Message);
+			}
+		}
+
+		private void SetStartupState(StartupState state)
+		{
+			startupState = state;
+			OnPropertyChanged(nameof(StartWithWindows));
+			OnPropertyChanged(nameof(StartWithWindowsAvailable));
+			OnPropertyChanged(nameof(StartWithWindowsToolTip));
+		}
+
+		private async Task ApplyStartWithWindowsAsync(bool enable)
+		{
+			var state = await startup.SetEnabledAsync(enable);
+			SetStartupState(state);
+			LogWriter.CreateLogEntry(string.Format("Start with Windows: {0} requested, startup task is now {1}", enable, state));
+
+			// Windows does not let a program override the user's or the organization's decision: say where it is made
+			if (enable && !StartupService.IsOn(state))
+				ShowMessage(resLoader.getResource("messageBoxStartupCaption"), resLoader.getResource("startupToolTip" + state));
+		}
 		private void ShowEventSimulator()
 		{
 			if (simulator != null)
@@ -725,9 +790,20 @@ namespace EventMessenger.ViewModel
 
 		private void RestoreMainWindow(object sender, RoutedEventArgs e)
 		{
-			mw.Show();
+			ShowMainWindow();
 		}
 		
+		/// <summary>The orderly end of the program: the pipe closes, what is queued gets a few seconds, timed relays are switched off.</summary>
+		private void ShutDown()
+		{
+		// close the pipe and give a running response a moment to finish (Wait is safe: the dispatcher never needs this thread)
+		dispatcher?.StopAsync(TimeSpan.FromSeconds(2)).Wait(TimeSpan.FromSeconds(5));
+		// what is still queued (a mail, a relay) gets a few seconds; timed relays that are on are switched off now
+		responses.ShutdownAsync(TimeSpan.FromSeconds(8)).Wait(TimeSpan.FromSeconds(20));
+		telegram.StopAsync(TimeSpan.FromSeconds(3)).Wait(TimeSpan.FromSeconds(5));
+		Environment.Exit(0);
+		}
+
 		private void CloseThreads(object sender, CancelEventArgs e)
 		{
 			if (new MessageBoxViewModel
@@ -747,34 +823,121 @@ namespace EventMessenger.ViewModel
 			else
 			{
 				SaveConfiguration();
-				// close the pipe and give a running response a moment to finish (Wait is safe: the dispatcher never needs this thread)
-				dispatcher?.StopAsync(TimeSpan.FromSeconds(2)).Wait(TimeSpan.FromSeconds(5));
-				// what is still queued (a mail, a relay) gets a few seconds; timed relays that are on are switched off now
-				responses.ShutdownAsync(TimeSpan.FromSeconds(8)).Wait(TimeSpan.FromSeconds(20));
-				telegram.StopAsync(TimeSpan.FromSeconds(3)).Wait(TimeSpan.FromSeconds(5));
-				Environment.Exit(0);
+					ShutDown();
 			}
 		}
 		
-		private void LoadCompleted(object sender, EventArgs e) {
-			
+		/// <summary>
+		/// Called once by the application when the window exists (shown, or not when the program was started to the tray): loads the
+		/// rules, starts the Telegram bots and lets the queued events through.
+		/// </summary>
+		public void Start(bool hidden)
+		{
+			if (!firstRun)
+				return;
+
+			firstRun = false;
+
 			mw = (MainWindow) Application.Current.MainWindow;
-			mw.Title= string.Format("EventMessenger {0}.{1} {3}", Version.Major, Version.Minor, Version.Build , Version.Minor <= 1 ? "beta" : "");
+			mw.Title = string.Format("EventMessenger {0}.{1} {3}", Version.Major, Version.Minor, Version.Build, Version.Minor <= 1 ? "beta" : "");
 
-			if(firstRun)
+			telegram.Start();
+			RestoreFromDB(config.CreateEventModels());
+			configLoaded = true;
+			dispatcher?.StartProcessing();
+
+			noticesPending = true;
+			_ = ReadStartupStateAsync(hidden);
+			_ = UpdateConnectorAsync();
+
+			if (hidden)
+				AnnounceProblemsFromTray();
+			else
+				ShowPendingNoticesSoon();
+		}
+
+		/// <summary>Brings the window back (tray icon, or the user started the program a second time).</summary>
+		public void ShowMainWindow()
+		{
+			if (mw == null)
+				return;
+
+			if (mw.WindowState == WindowState.Minimized)
+				mw.WindowState = WindowState.Normal;
+
+			mw.Show();
+			mw.Activate();
+			ShowPendingNoticesSoon();
+		}
+
+		// messages need the window to be there: they wait until it has been shown
+		private void ShowPendingNoticesSoon()
+		{
+			if (noticesPending)
+				mw.Dispatcher.BeginInvoke(new Action(ShowPendingNotices), DispatcherPriority.Loaded);
+		}
+
+		private void ShowPendingNotices()
+		{
+			if (!noticesPending)
+				return;
+
+			noticesPending = false;
+			ShowStartupNotices();
+			ShowConnectorHint();
+		}
+
+		// a program that starts to the tray must not hide that its configuration could not be read
+		private void AnnounceProblemsFromTray()
+		{
+			if (config.LoadError != null)
+				tb?.ShowBalloonTip(resLoader.getResource("messageBoxConfigErrorCaption"), string.Format(resLoader.getResource("messageBoxConfigErrorMessage"), config.LoadError), BalloonIcon.Error);
+		}
+
+		// asked once, never installed unasked
+		private void ShowConnectorHint()
+		{
+			if (!connector.IsHintDue())
+				return;
+
+			connector.MarkHintShown();
+
+			var answer = new MessageBoxViewModel
 			{
-				firstRun = false;
-				
-				if(runSilent)
-					mw.Hide();
-				
-				telegram.Start();
-				RestoreFromDB(config.CreateEventModels());
-				configLoaded = true;
-				dispatcher?.StartProcessing();
-				ShowStartupNotices();
-			}
+				Caption = resLoader.getResource("connectorHintCaption"),
+				Message = string.Format(resLoader.getResource("connectorHintMessage"), connector.TargetFolder),
+				Buttons = MessageBoxButton.YesNo,
+				Image = MessageBoxImage.Question
+			}.Show(this.Dialogs);
 
+			if (answer == MessageBoxResult.Yes)
+				ShowConnectorDialog();
+		}
+
+		// a connector the user installed before is kept current, in the background and without a question
+		private async Task UpdateConnectorAsync()
+		{
+			try
+			{
+				var result = await Task.Run(() => connector.UpdateIfManaged());
+
+				if (result != null && !result.Success)
+					tb?.ShowBalloonTip(resLoader.getResource("connectorUpdateFailedCaption"), string.Format(resLoader.getResource("connectorUpdateFailedMessage"), connector.TargetFolder), BalloonIcon.Warning);
+			}
+			catch (Exception e)
+			{
+				LogWriter.CreateLogEntry("Connector: update failed: " + e.Message);
+			}
+		}
+
+		private async Task ReadStartupStateAsync(bool hidden)
+		{
+			var state = await startup.GetStateAsync();
+			SetStartupState(state);
+
+			var connectorState = connector.GetStatus().State;
+			LogWriter.CreateLogEntry(string.Format("Start: EventMessenger {0}, packaged={1} ({2}), started to tray={3}, startup task={4}, connector={5}, data folder={6}",
+				Version, AppEnvironment.IsPackaged, AppEnvironment.PackageFamilyName ?? "-", hidden, state, connectorState, AppEnvironment.DataFolderOnDisk));
 		}
 		
 		/// <summary>
