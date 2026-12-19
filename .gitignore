@@ -31,3 +31,6 @@ _private/
 # build output of every project
 bin/
 obj/
+
+# build output of the MSIX tools
+artifacts/

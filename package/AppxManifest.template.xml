@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Package manifest of the Store build. tools\build-msix.ps1 fills in the placeholders between two at-signs and puts the result next to the published program as
+  AppxManifest.xml. For the Store the identity values (name, publisher) are the ones Partner Center shows for the reserved app name
+  (Product management > Product identity); the defaults of the build script are for development builds only.
+
+  What the manifest has to say, and why:
+  - runFullTrust: EventMessenger is a classic desktop (WPF) program. It listens on a named pipe for event_cmd.exe (started by LSM, a
+    process outside the package), writes the connector into the LSM folder under C:\ProgramData, and sends messages to Telegram, an
+    SMTP server and relays in the local network. None of that is possible from an AppContainer.
+  - The startup task is the only autostart a package may have; it is switched off until the user turns it on.
+  - No other capability is declared (the program makes ordinary outbound connections as a full-trust process).
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop rescap">
+
+  <Identity Name="@IDENTITY_NAME@" Publisher="@PUBLISHER@" Version="@VERSION@" ProcessorArchitecture="@ARCHITECTURE@" />
+
+  <Properties>
+    <DisplayName>EventMessenger</DisplayName>
+    <PublisherDisplayName>@PUBLISHER_DISPLAY_NAME@</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Notifications for SimonsVoss LSM events: unlocking, door and input events as Telegram messages, e-mails and relay switching.</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+    <Resource Language="de-de" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="EventMessenger.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="EventMessenger"
+        Description="Notifications for SimonsVoss LSM events"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+
+      <Extensions>
+        <desktop:Extension Category="windows.startupTask" Executable="EventMessenger.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="EventMessengerStartup" Enabled="false" DisplayName="EventMessenger" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
