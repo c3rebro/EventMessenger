@@ -33,6 +33,15 @@ namespace EventMessenger.Configuration
         /// the most powerful thing this program can do, so it has to be switched on deliberately.
         /// </summary>
         public bool AllowRunApp { get; set; }
+
+        /// <summary>
+        /// true once the user installed the connector (event_cmd.exe) from within this program. From then on an update of the program
+        /// that brings a newer connector installs it too; a connector the user never installed or has removed is never touched.
+        /// </summary>
+        public bool ConnectorManaged { get; set; }
+
+        /// <summary>The one-time hint that the connector is not installed yet was shown.</summary>
+        public bool ConnectorHintShown { get; set; }
     }
 
     // ------------------------------------------------------------------ Telegram bots
