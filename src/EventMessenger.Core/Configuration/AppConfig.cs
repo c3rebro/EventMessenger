@@ -45,6 +45,12 @@ namespace EventMessenger.Configuration
         public long ChatId { get; set; }
 
         public BotUserStatus Status { get; set; }
+
+        /// <summary>The name Telegram showed when the user first wrote to the bot (for the user list; null for users of the old database).</summary>
+        public string? Name { get; set; }
+
+        /// <summary>Telegram refused a message to this user (blocked the bot). Cleared as soon as the user writes to the bot again.</summary>
+        public bool Unreachable { get; set; }
     }
 
     public sealed class BotConfig
