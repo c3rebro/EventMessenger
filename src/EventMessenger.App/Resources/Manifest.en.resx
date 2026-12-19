@@ -816,4 +816,91 @@ Saving is switched off so that the file is not overwritten. Repair or remove the
   <data name="fileDialogTitleExportConfiguration" xml:space="preserve">
     <value>Export configuration</value>
   </data>
+  <data name="menuItemSendTestEvent" xml:space="preserve">
+    <value>_Send test event...</value>
+  </data>
+  <data name="menuItemPipeAllowAllUsers" xml:space="preserve">
+    <value>Allow all local users to send events</value>
+  </data>
+  <data name="menuItemPipeAllowAllUsersToolTip" xml:space="preserve">
+    <value>Off (recommended): only the Windows account that runs EventMessenger can send events to it. Switch on when LSM runs under another account. Then every local user can send events and thereby trigger responses (messages, relays).</value>
+  </data>
+  <data name="simulatorCaption" xml:space="preserve">
+    <value>Send Test Event</value>
+  </data>
+  <data name="simulatorIntro" xml:space="preserve">
+    <value>Sends the message below through the same pipe as event_cmd.exe and processes it like a real LSM event. Matching rules really run their responses (Telegram messages, e-mails, relays).</value>
+  </data>
+  <data name="simulatorSampleLabel" xml:space="preserve">
+    <value>Sample:</value>
+  </data>
+  <data name="simulatorMessageLabel" xml:space="preserve">
+    <value>Message (as LSM passes it to event_cmd.exe):</value>
+  </data>
+  <data name="simulatorSend" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="simulatorClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="simulatorResultDelivered" xml:space="preserve">
+    <value>Sent: EventMessenger accepted the message.</value>
+  </data>
+  <data name="simulatorResultNotRunning" xml:space="preserve">
+    <value>Nobody is listening on the pipe. The pipe server of EventMessenger is not running.</value>
+  </data>
+  <data name="simulatorResultRejected" xml:space="preserve">
+    <value>EventMessenger rejected the message (for example because its queue is full).</value>
+  </data>
+  <data name="simulatorResultTimedOut" xml:space="preserve">
+    <value>No answer in time.</value>
+  </data>
+  <data name="simulatorResultTooLarge" xml:space="preserve">
+    <value>The message is too large for the pipe protocol (at most 32768 characters).</value>
+  </data>
+  <data name="simulatorSample_UnlockGranted" xml:space="preserve">
+    <value>Unlocking: access granted</value>
+  </data>
+  <data name="simulatorSample_UnlockDenied" xml:space="preserve">
+    <value>Unlocking: access denied</value>
+  </data>
+  <data name="simulatorSample_Input1Rising" xml:space="preserve">
+    <value>Input 1: rising edge</value>
+  </data>
+  <data name="simulatorSample_Input1Falling" xml:space="preserve">
+    <value>Input 1: falling edge</value>
+  </data>
+  <data name="simulatorSample_Input2Rising" xml:space="preserve">
+    <value>Input 2: rising edge</value>
+  </data>
+  <data name="simulatorSample_Input2Falling" xml:space="preserve">
+    <value>Input 2: falling edge</value>
+  </data>
+  <data name="simulatorSample_Input3Rising" xml:space="preserve">
+    <value>Input 3: rising edge</value>
+  </data>
+  <data name="simulatorSample_Input3Falling" xml:space="preserve">
+    <value>Input 3: falling edge</value>
+  </data>
+  <data name="simulatorSample_DoorOpened" xml:space="preserve">
+    <value>Door monitoring: door opened</value>
+  </data>
+  <data name="simulatorSample_DoorClosed" xml:space="preserve">
+    <value>Door monitoring: door closed</value>
+  </data>
+  <data name="simulatorSample_DoorStaysOpenTooLong" xml:space="preserve">
+    <value>Door monitoring: door stays open too long</value>
+  </data>
+  <data name="simulatorSample_DoorLocked" xml:space="preserve">
+    <value>Door monitoring: door locked</value>
+  </data>
+  <data name="simulatorSample_DoorSecured" xml:space="preserve">
+    <value>Door monitoring: door secured</value>
+  </data>
+  <data name="simulatorSample_UnlockG1" xml:space="preserve">
+    <value>Unlocking with a G1 transponder (umlauts in the names)</value>
+  </data>
+  <data name="simulatorSample_GenericWnStats" xml:space="preserve">
+    <value>WaveNet statistics (WNGetStatCMD, assumed format)</value>
+  </data>
 </root>

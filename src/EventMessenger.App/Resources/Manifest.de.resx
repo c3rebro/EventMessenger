@@ -818,4 +818,91 @@ Das Speichern ist abgeschaltet, damit die Datei nicht überschrieben wird. Repar
   <data name="fileDialogTitleExportConfiguration" xml:space="preserve">
     <value>Konfiguration exportieren</value>
   </data>
+  <data name="menuItemSendTestEvent" xml:space="preserve">
+    <value>_Testereignis senden...</value>
+  </data>
+  <data name="menuItemPipeAllowAllUsers" xml:space="preserve">
+    <value>Alle lokalen Benutzer dürfen Ereignisse senden</value>
+  </data>
+  <data name="menuItemPipeAllowAllUsersToolTip" xml:space="preserve">
+    <value>Aus (empfohlen): Nur das Windows-Konto, unter dem EventMessenger läuft, kann Ereignisse an das Programm senden. Einschalten, wenn LSM unter einem anderen Konto läuft. Dann kann jeder lokale Benutzer Ereignisse senden und damit Antworten (Nachrichten, Relais) auslösen.</value>
+  </data>
+  <data name="simulatorCaption" xml:space="preserve">
+    <value>Testereignis senden</value>
+  </data>
+  <data name="simulatorIntro" xml:space="preserve">
+    <value>Sendet die Nachricht unten durch dieselbe Pipe wie event_cmd.exe und verarbeitet sie wie ein echtes LSM-Ereignis. Passende Regeln führen ihre Antworten wirklich aus (Telegram-Nachrichten, E-Mails, Relais).</value>
+  </data>
+  <data name="simulatorSampleLabel" xml:space="preserve">
+    <value>Beispiel:</value>
+  </data>
+  <data name="simulatorMessageLabel" xml:space="preserve">
+    <value>Nachricht (so, wie LSM sie an event_cmd.exe übergibt):</value>
+  </data>
+  <data name="simulatorSend" xml:space="preserve">
+    <value>Senden</value>
+  </data>
+  <data name="simulatorClose" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="simulatorResultDelivered" xml:space="preserve">
+    <value>Gesendet: EventMessenger hat die Nachricht angenommen.</value>
+  </data>
+  <data name="simulatorResultNotRunning" xml:space="preserve">
+    <value>Niemand hört auf der Pipe. Der Pipe-Server von EventMessenger läuft nicht.</value>
+  </data>
+  <data name="simulatorResultRejected" xml:space="preserve">
+    <value>EventMessenger hat die Nachricht abgelehnt (z. B. weil die Warteschlange voll ist).</value>
+  </data>
+  <data name="simulatorResultTimedOut" xml:space="preserve">
+    <value>Keine Antwort innerhalb der Zeit.</value>
+  </data>
+  <data name="simulatorResultTooLarge" xml:space="preserve">
+    <value>Die Nachricht ist für das Pipe-Protokoll zu groß (höchstens 32768 Zeichen).</value>
+  </data>
+  <data name="simulatorSample_UnlockGranted" xml:space="preserve">
+    <value>Öffnung: Zutritt gewährt</value>
+  </data>
+  <data name="simulatorSample_UnlockDenied" xml:space="preserve">
+    <value>Öffnung: Zutritt verweigert</value>
+  </data>
+  <data name="simulatorSample_Input1Rising" xml:space="preserve">
+    <value>Eingang 1: steigende Flanke</value>
+  </data>
+  <data name="simulatorSample_Input1Falling" xml:space="preserve">
+    <value>Eingang 1: fallende Flanke</value>
+  </data>
+  <data name="simulatorSample_Input2Rising" xml:space="preserve">
+    <value>Eingang 2: steigende Flanke</value>
+  </data>
+  <data name="simulatorSample_Input2Falling" xml:space="preserve">
+    <value>Eingang 2: fallende Flanke</value>
+  </data>
+  <data name="simulatorSample_Input3Rising" xml:space="preserve">
+    <value>Eingang 3: steigende Flanke</value>
+  </data>
+  <data name="simulatorSample_Input3Falling" xml:space="preserve">
+    <value>Eingang 3: fallende Flanke</value>
+  </data>
+  <data name="simulatorSample_DoorOpened" xml:space="preserve">
+    <value>Türüberwachung: Tür geöffnet</value>
+  </data>
+  <data name="simulatorSample_DoorClosed" xml:space="preserve">
+    <value>Türüberwachung: Tür geschlossen</value>
+  </data>
+  <data name="simulatorSample_DoorStaysOpenTooLong" xml:space="preserve">
+    <value>Türüberwachung: Tür zu lange offen</value>
+  </data>
+  <data name="simulatorSample_DoorLocked" xml:space="preserve">
+    <value>Türüberwachung: Tür verriegelt</value>
+  </data>
+  <data name="simulatorSample_DoorSecured" xml:space="preserve">
+    <value>Türüberwachung: Tür gesichert</value>
+  </data>
+  <data name="simulatorSample_UnlockG1" xml:space="preserve">
+    <value>Öffnung mit G1-Transponder (Umlaute in den Namen)</value>
+  </data>
+  <data name="simulatorSample_GenericWnStats" xml:space="preserve">
+    <value>WaveNet-Statistik (WNGetStatCMD, Format angenommen)</value>
+  </data>
 </root>

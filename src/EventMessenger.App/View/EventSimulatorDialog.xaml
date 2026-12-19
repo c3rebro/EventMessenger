@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+	x:Class="EventMessenger.View.EventSimulatorDialog"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:EventMessenger"
+	Title="{Binding Caption}"
+	WindowStartupLocation="CenterOwner"
+	ShowInTaskbar="False"
+	Height="440"
+	Width="620"
+	MinHeight="360"
+	MinWidth="480">
+
+	<Window.Resources>
+		<local:ResourceLoader x:Key="Localization" />
+	</Window.Resources>
+
+	<Grid Margin="12">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="*" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+		</Grid.RowDefinitions>
+
+		<TextBlock
+			Grid.Row="0"
+			TextWrapping="Wrap"
+			Margin="0,0,0,12"
+			Text="{Binding LocalizationResourceSet, Converter={StaticResource Localization}, ConverterParameter='simulatorIntro'}" />
+
+		<TextBlock
+			Grid.Row="1"
+			Margin="0,0,0,4"
+			Text="{Binding LocalizationResourceSet, Converter={StaticResource Localization}, ConverterParameter='simulatorSampleLabel'}" />
+		<ComboBox
+			Grid.Row="2"
+			Margin="0,0,0,12"
+			ItemsSource="{Binding Samples}"
+			DisplayMemberPath="Title"
+			SelectedItem="{Binding SelectedSample, Mode=TwoWay}" />
+
+		<DockPanel
+			Grid.Row="3">
+			<TextBlock
+				DockPanel.Dock="Top"
+				Margin="0,0,0,4"
+				Text="{Binding LocalizationResourceSet, Converter={StaticResource Localization}, ConverterParameter='simulatorMessageLabel'}" />
+			<TextBox
+				AcceptsReturn="True"
+				TextWrapping="Wrap"
+				VerticalScrollBarVisibility="Auto"
+				FontFamily="Consolas"
+				Text="{Binding MessageText, UpdateSourceTrigger=PropertyChanged}" />
+		</DockPanel>
+
+		<TextBlock
+			Grid.Row="4"
+			TextWrapping="Wrap"
+			Margin="0,12,0,0"
+			MinHeight="34"
+			Text="{Binding ResultText}" />
+
+		<StackPanel
+			Grid.Row="5"
+			Orientation="Horizontal"
+			HorizontalAlignment="Right"
+			Margin="0,12,0,0">
+			<Button
+				Width="110"
+				Margin="0,0,8,0"
+				Command="{Binding SendCommand}"
+				Content="{Binding LocalizationResourceSet, Converter={StaticResource Localization}, ConverterParameter='simulatorSend'}" />
+			<Button
+				Width="110"
+				IsCancel="True"
+				Command="{Binding CloseCommand}"
+				Content="{Binding LocalizationResourceSet, Converter={StaticResource Localization}, ConverterParameter='simulatorClose'}" />
+		</StackPanel>
+	</Grid>
+</Window>

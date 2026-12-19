@@ -6,7 +6,7 @@
 | 1 Characterization tests | done (`tests/EventMessenger.Tests`) |
 | 2 Dead-code purge | done (updater, installer, autostart helper, KNX, Task trigger, Itinerary/ANTLR/Quartz, hyperstack references) |
 | 3 SDK-style net10.0-windows port + architecture | **done** - SDK-style net10.0-windows app, CommunityToolkit.Mvvm + DI, `src/EventMessenger.Core` with config model, JSON `ConfigStore` (DPAPI secrets), `LegacyDatabaseImporter` (also run automatically on first start), `ConfigMapper`, `ConfigService`, hard-coded passphrase removed from the app, `src/` layout. Deferred: Microsoft.Extensions.Logging (static `LogWriter` kept), moving the matching engine into Core (phases 4-6). Bugs fixed on the way are listed in the commit messages |
-| 4 Pipe server + event_cmd rewrite | open |
+| 4 Pipe server + event_cmd rewrite | **done** - new framed UTF-16 protocol with ACK/NAK (`src/EventMessenger.Core/Pipe`: server, client, `LsmEventDispatcher`), `event_cmd` rewritten as plain Win32 C++ (`src/event_cmd`, `tools/build-event-cmd.ps1`, VERSIONINFO, fallback file), in-app event simulator (Help menu) replacing the debug console, `PipeAllowAllUsers` setting, old `PipeServer`/messenger path deleted. Verified end to end with the real app and the real exe. Open for later: connector install/remove UI and signing (phase 7), `FILE_FLAG_FIRST_PIPE_INSTANCE` hardening |
 | 5 Telegram on Telegram.Bot 22.x | open |
 | 6 Other responses (MailKit, KMTronic, RunApp) | open |
 | 7 MSIX + Store | open |
@@ -14,6 +14,8 @@
 
 Decisions taken during phase 2: repeating time windows no longer apply before their Begin date and "monthly" means calendar months
 (see `SchedulerTests`); the update server hyperstack.de is gone from the code (its domain is parked at a domain marketplace).
+
+Decisions taken during phase 4: no handshake token (it protected nothing); the pipe is limited to the current user and SYSTEM unless `PipeAllowAllUsers` is switched on; `event_cmd` returns non-zero exit codes when it could not deliver (LSM's reaction to that is unverified - it ignored exit codes so far); an oversize message cannot occur because a Windows command line is at most 32,767 characters = 65,534 bytes of UTF-16, below the 64 KB cap; the date field of a message is not interpreted (the app uses its own clock).
 
 The text below is the plan as approved before implementation started; where it says "delete" for things that are already deleted,
 the work is done.

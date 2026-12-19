@@ -8,8 +8,6 @@ using EventMessenger.Model;
 using EventMessenger.Model.ResponseObjects;
 using EventMessenger.Service;
 
-using CommunityToolkit.Mvvm.Messaging;
-using EventMessenger.Messages;
 
 using Hardcodet.Wpf.TaskbarNotification;
 
@@ -89,53 +87,49 @@ namespace EventMessenger.EventObjects
         #region methods
 
         /// <summary>
-        /// Register to PipeServer enableing to receive messages from lsm
+        /// Processes one message of LSM (or of WNGetStatCMD): the command line event_cmd.exe received, i.e. the fields
+        /// <c>version;eventId;date;wnAddr;serNumb;param1;param2;param3;saName;lockName;transName;</c> separated by ';'.
         /// </summary>
-        public async Task Register()
-		{
-			WeakReferenceMessenger.Default.Register<PipeServerMessage>(
-				this, async (recipient, nm) => {
-					string[] cmdLineArgs = nm.Value.Split(';');
+        /// <remarks>
+        /// Called by the <c>LsmEventDispatcher</c> strictly one message after the other, which is what makes the single
+        /// in-flight event (<c>dynamicEventObject</c>, <c>responseQueue</c>, <c>msgFromPipe</c>) safe. Never throws.
+        /// </remarks>
+        public async Task HandleAsync(string message)
+        {
+            try
+            {
+                string[] cmdLineArgs = message.Split(';');
+                msgFromPipe = cmdLineArgs;
 
-                    msgFromPipe = cmdLineArgs;
-					/* Processing the Message from LSM Or WNGetStatCMD
-					 
-					possible contents (copy of pipeserver):
-					 
-					int version = _ttoi(param[0]);
-					int eventId = _ttoi(param[1]);
-					CString date = param[2];
-					CString wnAddr = param[3];
-					CString serNumb = param[4];
-					CString param1 = param[5];
-					CString param2 = param[6];
-					CString param3 = param[7];
-					CString saName = param[8];
-					CString lockName = param[9];
-					CString transName = param[10];
-	
-					 */
-					
-					try
-					{
-                        await Task.Run(async () =>
-                         {
-                            var builtEvent = BuildDynamicEvent(cmdLineArgs);
-                            if (builtEvent != null)
-                            {
-                                dynamicEventObject = builtEvent;
-                                await EventComparer();
-                            }
-                        });
-						
-					}catch(Exception e)
-					{
-						LogWriter.CreateLogEntry(string.Format("Unable to Parse Message: {0}; {1}; {2}",DateTime.Now,e.Message, e.InnerException != null ? e.InnerException.Message : ""));
-						return;
-					}
-					
-				});
-		}
+                var builtEvent = BuildDynamicEvent(cmdLineArgs);
+
+                if (builtEvent == null)
+                {
+                    LogWriter.CreateLogEntry(string.Format("Ignored a message with an unknown event id: {0}", Shorten(message)));
+                    return;
+                }
+
+                dynamicEventObject = builtEvent;
+
+                // the one line that answers "did LSM deliver?" on a server; no names, only the kind of event and the number of rules it fires
+                LogWriter.CreateLogEntry(string.Format("LSM event {0} received, {1} matching rule(s)", builtEvent.Type,
+                                                       Rules.Snapshot().Sum(rule => CountMatches(rule, builtEvent))));
+
+                await EventComparer();
+            }
+            catch (Exception e)
+            {
+                LogWriter.CreateLogEntry(string.Format("Unable to Parse Message: {0}; {1}; {2}; message: {3}", DateTime.Now, e.Message,
+                                                       e.InnerException != null ? e.InnerException.Message : "", Shorten(message)));
+            }
+        }
+
+        // a message that could not be understood is worth keeping in the log (that is how a new message format shows up), but not endlessly long
+        private static string Shorten(string message)
+        {
+            var oneLine = message.Replace('\r', ' ').Replace('\n', ' ').Trim();
+            return oneLine.Length <= 300 ? oneLine : oneLine.Substring(0, 300) + "...";
+        }
 		
         /// <summary>
         /// Translates the semicolon-separated fields of an LSM message into a 'dynamic' event object.

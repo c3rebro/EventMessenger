@@ -30,6 +30,7 @@ using System.Windows.Controls;
 using RFiDGear.Model;
 using System.Windows.Threading;
 using EventMessenger.Service;
+using EventMessenger.Pipe;
 
 namespace EventMessenger.ViewModel
 {
@@ -58,7 +59,9 @@ namespace EventMessenger.ViewModel
 		
 		private readonly ResourceLoader resLoader;
 		private readonly ConfigService config;
-		private PipeServer pipeServer;
+		private LsmEventDispatcher dispatcher;
+		private EventSimulatorViewModel simulator;
+		private RelayCommand showEventSimulatorCommand;
         private List<TelegramBotService> telegramBotServices;
         private EventAndTaskService eventAndTaskHandlerModel;
 		private EventObjectHandler eventObjectHandler;
@@ -112,10 +115,16 @@ namespace EventMessenger.ViewModel
 			
 			try{
 				resLoader = new ResourceLoader();
-				pipeServer = new PipeServer();
                 eventAndTaskHandlerModel = new EventAndTaskService();
                 eventAndTaskHandlerModel.Collection.CollectionChanged += (s, e) => eventObjectHandler?.Rules.Replace(eventAndTaskHandlerModel.Collection);
 				eventObjectHandler = new EventObjectHandler(telegramBotServices);
+
+				// The pipe is opened right away so that no event of LSM is lost while the configuration loads; the events are queued and
+				// handled one after the other as soon as the rules are in place (LoadCompleted).
+				dispatcher = new LsmEventDispatcher(message => eventObjectHandler.HandleAsync(message.Text),
+				                                     new PipeServerOptions { AllowAllLocalUsers = config.Settings.PipeAllowAllUsers },
+				                                     line => LogWriter.CreateLogEntry("Pipe: " + line));
+				dispatcher.StartListening();
 				
 				tb = (TaskbarIcon) Application.Current.FindResource("TrayNotifyIcon");
 			}
@@ -430,17 +439,26 @@ namespace EventMessenger.ViewModel
 		
 
 		/// <summary>
-		/// 
+		/// May every local user hand events to the program through the pipe (default: only this Windows account)?
 		/// </summary>
-		public bool IsDebugWindowVisible {
-			get { return config.Settings.DebugConsole; }
+		public bool PipeAllowAllUsers {
+			get { return config.Settings.PipeAllowAllUsers; }
 			set {
-				config.Settings.DebugConsole = value;
-				config.SaveSettings();
-				RestartRequiredDialog();
-				OnPropertyChanged("IsDebugWindowVisible");
+				if (config.Settings.PipeAllowAllUsers == value)
+					return;
 
+				config.Settings.PipeAllowAllUsers = value;
+				config.SaveSettings();
+				OnPropertyChanged(nameof(PipeAllowAllUsers));
+				_ = ApplyPipeAccessAsync(value);
 			}
+		}
+
+		/// <summary>
+		/// Opens the dialog that sends test events through the pipe (only one at a time).
+		/// </summary>
+		public ICommand ShowEventSimulatorCommand {
+			get { return showEventSimulatorCommand ?? (showEventSimulatorCommand = new RelayCommand(ShowEventSimulator)); }
 		}
 		
 		/// <summary>
@@ -638,6 +656,30 @@ namespace EventMessenger.ViewModel
 		}
 
 
+		private void ShowEventSimulator()
+		{
+			if (simulator != null)
+				return;
+
+			simulator = new EventSimulatorViewModel(resLoader.getResource);
+			simulator.DialogClosing += (s, e) => simulator = null;
+			Dialogs.Add(simulator);
+		}
+
+		// the pipe is closed and opened again with the new access rights; a failure must not go unnoticed
+		private async Task ApplyPipeAccessAsync(bool allowAllLocalUsers)
+		{
+			try
+			{
+				await dispatcher.RestartListeningAsync(allowAllLocalUsers);
+			}
+			catch (Exception e)
+			{
+				LogWriter.CreateLogEntry(string.Format("Pipe: could not apply the new access setting: {0}", e.Message));
+				ShowMessage("Error", e.Message);
+			}
+		}
+
 		private void RestartRequiredDialog()
 		{
 			this.Dialogs.Add(new CustomDialogViewModel {
@@ -684,7 +726,8 @@ namespace EventMessenger.ViewModel
 			else
 			{
 				SaveConfiguration();
-				pipeServer.StopAllWorkers();
+				// close the pipe and give a running response a moment to finish (Wait is safe: the dispatcher never needs this thread)
+				dispatcher?.StopAsync(TimeSpan.FromSeconds(2)).Wait(TimeSpan.FromSeconds(5));
 				Environment.Exit(0);
 			}
 		}
@@ -697,13 +740,13 @@ namespace EventMessenger.ViewModel
 			if(firstRun)
 			{
 				firstRun = false;
-				await eventObjectHandler.Register();
 				
 				if(runSilent)
 					mw.Hide();
 				
 				await RestoreFromDB(config.CreateEventModels());
 				configLoaded = true;
+				dispatcher?.StartProcessing();
 				ShowStartupNotices();
 			}
 

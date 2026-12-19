@@ -131,6 +131,16 @@
 							IsChecked="{Binding RadioButtonEnglishLanguageSelectedState, Mode=TwoWay}"
 							Command="{Binding SwitchLanguageToEnglish}" />
 					</MenuItem>
+					<MenuItem
+						Header="{Binding LocalizationResourceSet,
+						Converter={StaticResource Localization},
+						ConverterParameter='menuItemPipeAllowAllUsers'}"
+						ToolTip="{Binding LocalizationResourceSet,
+						Converter={StaticResource Localization},
+						ConverterParameter='menuItemPipeAllowAllUsersToolTip'}"
+						IsCheckable="True"
+						IsChecked="{Binding PipeAllowAllUsers, Mode=TwoWay}">
+					</MenuItem>
 					
 				</MenuItem>
 				<MenuItem
@@ -141,9 +151,10 @@
 					VerticalAlignment="Top">
 					
 					<MenuItem
-						Header="Debug"
-						IsCheckable="True"
-						IsChecked="{Binding IsDebugWindowVisible, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">
+						Header="{Binding LocalizationResourceSet,
+						Converter={StaticResource Localization},
+						ConverterParameter='menuItemSendTestEvent'}"
+						Command="{Binding ShowEventSimulatorCommand}">
 					</MenuItem>
 				</MenuItem>
 			</Menu>

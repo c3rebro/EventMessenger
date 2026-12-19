@@ -15,6 +15,7 @@
 			<vm:ViewModelLocator x:Key="Locator" d:IsDataSource="True" xmlns:vm="clr-namespace:EventMessenger.ViewModel" />
 
 			<view:CustomDialogBox x:Key="{x:Type vm:CustomDialogViewModel}" x:Shared="False" />
+			<view:EventSimulatorDialog x:Key="{x:Type vm:EventSimulatorViewModel}" x:Shared="False" />
 			<view:ScheduleConfigurationDialog x:Key="{x:Type vm:ScheduleConfigurationDialogViewModel}" x:Shared="False" />
 			<view:EventEditorDialog x:Key="{x:Type vm:EventEditorDialogViewModel}" x:Shared="False" />
 			<view:ResponseEditorDialog x:Key="{x:Type vm:ResponseEditorDialogViewModel}" x:Shared="False" />
