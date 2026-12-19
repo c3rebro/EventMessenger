@@ -27,3 +27,7 @@ tests/**/obj/
 tests/**/TestResults/
 SERVER_COPY/
 _private/
+
+# build output of every project
+bin/
+obj/
