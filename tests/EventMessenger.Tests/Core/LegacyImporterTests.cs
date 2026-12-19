@@ -33,6 +33,13 @@ namespace EventMessenger.Tests.Core
             return writer.ToString();
         }
 
+        /// <summary>The original e-mail model exposed an encrypted Password property; put that element into the XML like it did.</summary>
+        private static string WithLegacyPassword(string xml, string plainPassword)
+        {
+            var cipher = LegacySecurity.SimpleEncryptWithPassword(plainPassword, "1q2w3e4r5t6z7u");
+            return xml.Replace("</SMTPServerName>", "</SMTPServerName><Password>" + cipher + "</Password>");
+        }
+
         private static ResponseObjectModel Response(object content, string name = "response")
         {
             return new ResponseObjectModel { ResponseObject = content, ResponseName = name, ResponseDescription = "desc", IsEnabled = true, HasConfiguration = true };
@@ -144,14 +151,13 @@ namespace EventMessenger.Tests.Core
             {
                 FromAddress = "a@example.org", ToAddress = "b@example.org;c@example.org", Subject = "Door", MessageBody = "text $lockname",
                 SMTPServerName = "smtp.example.org", PortNumber = 587, IsSSLEnabled = true, UseDefaultCredentials = false,
-                UserName = "mailuser",
-                Password = Security.SimpleEncryptWithPassword("MailPass-123", "1q2w3e4r5t6z7u")
+                UserName = "mailuser"
             };
             var rule = StaticEvents.UnlockAll("AccessGranted");
             rule.Name = "e";
             rule.ResponseCollection.Add(Response(mail, "mail"));
 
-            var result = LegacyDatabaseImporter.ImportXml(LegacyXml(rule));
+            var result = LegacyDatabaseImporter.ImportXml(WithLegacyPassword(LegacyXml(rule), "MailPass-123"));
 
             Assert.Empty(result.Warnings);
             var imported = Assert.IsType<EmailResponseConfig>(result.Config.Events.Single().Responses.Single());
@@ -171,12 +177,12 @@ namespace EventMessenger.Tests.Core
         [Fact]
         public void The_old_no_password_marker_is_not_imported_as_a_password()
         {
-            var mail = new EMailResponseObjectModel { SMTPServerName = "s", UseDefaultCredentials = true };   // getter then yields the encrypted "0x0"
+            var mail = new EMailResponseObjectModel { SMTPServerName = "s", UseDefaultCredentials = true };
             var rule = StaticEvents.UnlockAll("AccessGranted");
             rule.Name = "e";
             rule.ResponseCollection.Add(Response(mail));
 
-            var imported = (EmailResponseConfig)LegacyDatabaseImporter.ImportXml(LegacyXml(rule)).Config.Events.Single().Responses.Single();
+            var imported = (EmailResponseConfig)LegacyDatabaseImporter.ImportXml(WithLegacyPassword(LegacyXml(rule), "0x0")).Config.Events.Single().Responses.Single();
 
             Assert.False(imported.Password.HasValue);
             Assert.True(imported.UseDefaultCredentials);
@@ -185,7 +191,7 @@ namespace EventMessenger.Tests.Core
         [Fact]
         public void A_password_that_cannot_be_decrypted_becomes_a_warning()
         {
-            var xml = LegacyXml(EmailRule("x")).Replace("<Password>", "<Password>AAAA");   // prefixing garbage makes the ciphertext fail authentication
+            var xml = WithLegacyPassword(LegacyXml(EmailRule()), "x").Replace("<Password>", "<Password>AAAA");   // prefixing garbage makes the ciphertext fail authentication
 
             var result = LegacyDatabaseImporter.ImportXml(xml);
 
@@ -194,9 +200,9 @@ namespace EventMessenger.Tests.Core
             Assert.False(((EmailResponseConfig)result.Config.Events.Single().Responses.Single()).Password.HasValue);
         }
 
-        private static EventObjectModel EmailRule(string password)
+        private static EventObjectModel EmailRule()
         {
-            var mail = new EMailResponseObjectModel { SMTPServerName = "s", Password = Security.SimpleEncryptWithPassword(password, "1q2w3e4r5t6z7u") };
+            var mail = new EMailResponseObjectModel { SMTPServerName = "s" };
             var rule = StaticEvents.UnlockAll("AccessGranted");
             rule.Name = "e";
             rule.ResponseCollection.Add(Response(mail, "mail"));
@@ -354,7 +360,7 @@ namespace EventMessenger.Tests.Core
         [InlineData("0x0")]
         public void Passwords_written_by_the_old_program_can_be_decrypted(string plain)
         {
-            var cipher = Security.SimpleEncryptWithPassword(plain, LegacyPasswordCrypto.LegacyPassphrase);
+            var cipher = LegacySecurity.SimpleEncryptWithPassword(plain, LegacyPasswordCrypto.LegacyPassphrase);
 
             Assert.Equal(plain, LegacyPasswordCrypto.Decrypt(cipher));
         }
@@ -362,7 +368,7 @@ namespace EventMessenger.Tests.Core
         [Fact]
         public void A_wrong_passphrase_or_a_damaged_value_yields_null()
         {
-            var cipher = Security.SimpleEncryptWithPassword("secret-value", LegacyPasswordCrypto.LegacyPassphrase);
+            var cipher = LegacySecurity.SimpleEncryptWithPassword("secret-value", LegacyPasswordCrypto.LegacyPassphrase);
             var bytes = Convert.FromBase64String(cipher);
             bytes[bytes.Length / 2] ^= 0x01;
 

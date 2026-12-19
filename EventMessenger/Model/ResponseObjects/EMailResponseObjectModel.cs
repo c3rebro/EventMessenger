@@ -103,24 +103,6 @@ namespace EventMessenger.Model.ResponseObjects
 			}
 		}
 		
-		public string Password
-		{
-			get { return Security.SimpleEncryptWithPassword(SMTPCredentials?.Password ?? "0x0", "1q2w3e4r5t6z7u"); }
-			set {
-				SecureString pwd = new SecureString();
-				
-				Array.ForEach(Security.SimpleDecryptWithPassword(value, "1q2w3e4r5t6z7u").ToCharArray(), pwd.AppendChar);
-				
-				if(SMTPCredentials == null)
-					SMTPCredentials = new NetworkCredential();
-				
-				SMTPCredentials.SecurePassword = pwd;
-				
-				
-
-			}
-		}
-		
 		private NetworkCredential smtpCredentials;
 		[XmlIgnore]
 		public NetworkCredential SMTPCredentials

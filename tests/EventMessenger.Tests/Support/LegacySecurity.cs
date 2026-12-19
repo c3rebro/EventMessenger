@@ -1,4 +1,7 @@
-﻿/*
+// VERBATIM COPY of the encryption class of the original EventMessenger (DataAccessLayer/Security.cs, removed from the application).
+// It is kept here only so the tests can produce passwords exactly the way the old program stored them.
+#pragma warning disable SYSLIB0021, SYSLIB0023, SYSLIB0060, CS1591
+/*
  * This work (Modern Encryption of a String C#, by James Tuley), 
  * identified by James Tuley, is free of known copyright restrictions.
  * https://gist.github.com/4336842
@@ -10,13 +13,13 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace EventMessenger
+namespace EventMessenger.Tests.Support
 {
 	/// <summary>
 	/// Description of Security.
 	/// </summary>
 
-	public static class Security
+	public static class LegacySecurity
 	{
 		private static readonly RandomNumberGenerator Random = RandomNumberGenerator.Create();
 
